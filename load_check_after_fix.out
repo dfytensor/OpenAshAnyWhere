@@ -1,0 +1,13 @@
+dm_v2@40k            arch=v53dm      missing=0 unexpected=0 OK
+dme@40k(CORRUPT)     arch=v53dme     missing=0 unexpected=0 OK
+dme@80k              arch=v53dme_ns  missing=0 unexpected=0 OK
+dme@80k via v53dme   arch=v53dme     missing=0 unexpected=0 OK
+dme_t1024            arch=v53dme_ns  missing=0 unexpected=0 OK
+dms@40k              arch=v53dms     missing=0 unexpected=0 OK
+dms@80k              arch=v53dms     missing=0 unexpected=0 OK
+dmh@40k              arch=v53dmh     missing=0 unexpected=0 OK
+dmh@80k              arch=v53dmh     missing=0 unexpected=0 OK
+dml@80k              arch=v53dml     missing=0 unexpected=0 OK
+dmq@80k              arch=v53dmq     missing=0 unexpected=0 OK
+dms-bs16x2           arch=v53dms     missing=0 unexpected=0 OK
+load check: 12/12 clean

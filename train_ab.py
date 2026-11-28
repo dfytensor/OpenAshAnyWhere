@@ -307,6 +307,7 @@ def build(arch):
                           kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                           kv_decay_grad=True)
     if arch == 'v53dms':
+        # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DMS: dme + 侧记忆门控 delta（GDN 式输入调制衰减）——长程外推失败的架构正解：
         #        侧记忆本就是 GDN 几何却无衰减；给它 GDN 的外推机制。头间半衰期散布
         #        69/231/1386/13863 tok，a_proj 零初始化（起点=静态衰减）；+21.6K 参数等规模内
@@ -319,10 +320,10 @@ def build(arch):
                           short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
                           mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
-                          dm_state=True, kv_decay_spread=True,
-                          kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
+                          dm_state=True,
                           dm_gate=True)
     if arch == 'v53dml':
+        # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DML: dms + Loom 读端口移植——侧记忆→主头的读端口由静态逐头标量改为逐 token 门控
         #        route = σ(dm_route_h + x·w_h)，w 零初始化（起点 = dms 逐位等价）；+43K 参数
         #        依据：LoomFormer 消融中"读端口动态化"是最重要因素（去掉后只保留 75.4%）
@@ -335,10 +336,10 @@ def build(arch):
                           short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
                           mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
-                          dm_state=True, kv_decay_spread=True,
-                          kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
+                          dm_state=True,
                           dm_gate=True, dm_dynroute=True)
     if arch == 'v53dmq':
+        # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DMQ: dms + 侧记忆 query L2 归一化（与 k 同口径；GDN 的 l2norm 语义）——单旋钮对照 dms@40k
         #        侧记忆本就是 GDN 几何却无衰减；给它 GDN 的外推机制。头间半衰期散布
         #        69/231/1386/13863 tok，a_proj 零初始化（起点=静态衰减）；+21.6K 参数等规模内
@@ -351,10 +352,10 @@ def build(arch):
                           short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
                           mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
-                          dm_state=True, kv_decay_spread=True,
-                          kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
+                          dm_state=True,
                           dm_gate=True, dm_qnorm=True)
     if arch == 'v53dmh':
+        # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DMH: 混合侧记忆——前 2 头门控（GDN 式输入调制衰减，管外推）+ 后 2 头永久纯 delta
         #         （管召回）。dme（全永久）召回胜 GDN @128-384、dms（全门控）LM 胜——两头兼保的设计
         return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
@@ -366,9 +367,44 @@ def build(arch):
                           short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
                           mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
-                          dm_state=True, kv_decay_spread=True,
-                          kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
+                          dm_state=True,
                           dm_gate=2)
+    if arch == 'v53dn':
+        # v5.3DN：MEM 永久头消融——dms 的真实配方（统一初值）+ mem_heads=0：
+        #        前 3 个头不再强制零衰减/β=1，8 个头全部学习衰减（单旋钮，对照 dms@80k）。
+        #        state_split 保留（aux 读出 o_read/o_mix 不变）。参数量与 dms 相同。
+        # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
+        # v5.3DMS: dme + 侧记忆门控 delta（GDN 式输入调制衰减）——长程外推失败的架构正解：
+        #        侧记忆本就是 GDN 几何却无衰减；给它 GDN 的外推机制。头间半衰期散布
+        #        69/231/1386/13863 tok，a_proj 零初始化（起点=静态衰减）；+21.6K 参数等规模内
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=0, mem_force=False, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True,
+                          dm_gate=True)
+    if arch == 'v53dme_ns':
+        # v5.3DME_NS：v53dme 的统一初值版（散布未生效时的实际配方）——复现 dme@80k / dme_t1024 的训练；
+        #        dme@40k 本身在 bug 之前训练（带散布），仍由 v53dme 复现
+        # v5.3DME: 等规模 DMDA——dm_v2（111.2M）裁剪至 ≤GDN 106.3M：FFN 2048→1792（−12.5%）
+        #         + kv256→240（−6.25%，饱和律 ≥192 召回安全）；侧记忆 4×96/衰减分化/对称写入
+        #         全部不动（承重墙+制胜机制）；105.18M = GDN 98.9%，比 f1（105.8M）还小。
+        #         目标：f1 9.85 的等规模纪录正面挑战（预注册已成文）
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True)
     if arch == 'v53rf1':
         # v5.3RF1: ASH-F1 + 回看通道（ReadChannel，O(1) 逐字回访窗 512 + 2头×64 读注意力
         #         + 零初始化门）——人类式"有限工作记忆 + 返回去看"机制；数学 CoT 试金石。

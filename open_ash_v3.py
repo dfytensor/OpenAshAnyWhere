@@ -193,13 +193,9 @@ class MaxStateSuper(torch.nn.Module):
                     dim_size, self.heads * (self.kv_dh - self.d_head), bias=False)
             theta0 = math.log(math.expm1(-math.log(kv_decay)))
             self.kv_decay_spread = kv_decay_spread
-            if kv_decay_spread:
-                # v5.3DM: 逐头多尺度衰减初始化——γ 对数均匀散布 [γ_lo, γ_hi]；
-                #        kv_loga_h = softplus_inv(-log γ_h) = log(expm1(-log γ_h))（正域公式）
-                g_hi = -math.log(kv_decay_spread_hi)
-                g_lo = -math.log(kv_decay_spread_lo)
-                self.kv_loga = nn.Parameter(
-                    torch.log(torch.expm1(torch.linspace(g_hi, g_lo, heads))))
+            # 三者互斥：深度分级先验 > 逐头散布 > 常数。
+            # 修复（2026-11-28）：2026-11-22 的 kv_decay_grad 补丁把 else 接到了 if kv_decay_grad 上，
+            #   导致 kv_decay_spread=True 且未开 decay_grad 的变体，其散布初始化被常数初始化静默覆盖。
             if kv_decay_grad:
                 # v5.3DMG: 深度分级衰减先验——GDN 40k 实测配方（L0 1.4tok → L4 16.1tok 的
                 #        深度梯度；我方全层平坦 3.7tok 是利用曲线/2048 差距的主嫌）。
@@ -208,6 +204,13 @@ class MaxStateSuper(torch.nn.Module):
                 g_center = math.log(2.0) / hl
                 fac = torch.linspace(0.5, 2.5, heads)
                 self.kv_loga = nn.Parameter(torch.log(torch.expm1(g_center * fac)))
+            elif kv_decay_spread:
+                # v5.3DM: 逐头多尺度衰减初始化——γ 对数均匀散布 [γ_lo, γ_hi]；
+                #        kv_loga_h = softplus_inv(-log γ_h) = log(expm1(-log γ_h))（正域公式）
+                g_hi = -math.log(kv_decay_spread_hi)
+                g_lo = -math.log(kv_decay_spread_lo)
+                self.kv_loga = nn.Parameter(
+                    torch.log(torch.expm1(torch.linspace(g_hi, g_lo, heads))))
             else:
                 self.kv_loga = nn.Parameter(torch.full((heads,), theta0))
             self.kv_gate = nn.Parameter(torch.tensor(0.0))
