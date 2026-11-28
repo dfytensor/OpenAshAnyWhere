@@ -1,0 +1,14 @@
+=== CPU ===
+28
+model name	: Intel(R) Core(TM) i7-14700KF
+28
+=== 内存 ===
+               total        used        free      shared  buff/cache   available
+Mem:              31           6          22           0           2          24
+=== torch / Python 版本 ===
+torch 2.11.0+cu128 | python 3.12.16 | cuda 12.8
+torch threads 14 | interop 14
+cuda available (not used): True
+=== 训练进程当前线程数 / CPU ===
+pid=473 threads=45
+    473   45 97.1   19499    18934 python
