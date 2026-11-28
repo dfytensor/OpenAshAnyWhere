@@ -1,0 +1,7 @@
+[fastdata] no usable cache for /mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt -> building (one-time, about 14 min)
+[fastdata] built flat cache in 613s (crc 215s | zip load 312s | save+verify+hash 86s): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+first call: 357442165 tokens, dtype torch.int64, first 8 ids [895, 235, 6989, 20932, 22502, 3166, 20934, 22047], last 8 ids [35, 71, 102, 35, 20916, 22481, 1340, 1340]
+[fastdata] loaded flat cache in 40s (sha256 20s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+second call wall time: 39.8 s | 357442165 tokens
+index: {'/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt': {'size': 3220869013, 'mtime_ns': 1795647805680735800, 'zip_sha256': 'c25cb8320d35846f', 'flat': '/mnt/e/OpenASH_l', 'flat_sha256': '821c8b8a56068313', 'numel': 357442165, 'members': 1270231}}
+FASTDATA BUILD DONE

@@ -26,10 +26,9 @@ CKPTS = {'v3.0 pure': (r'/mnt/f/OpenASH2605/minimind_v30_pure/v3_minimind.pt', F
 VOC, HID, HEADS, LAYERS = 23004, 768, 8, 12
 
 torch.manual_seed(2024)
-from ckpt_guard import assert_zip_integrity
-assert_zip_integrity(DATA, 'data cache')   # 完整性门：CRC 坏则拒载（PyTorch 不校验 CRC）
-raw = torch.load(DATA, map_location='cpu', weights_only=True)
-stream = torch.cat([d.long() for d in raw]).cuda()
+# 完整性门 + 快速加载（2026-11-29）：对实际加载的文件做整文件 SHA-256（失败即拒载），详见 fastdata.py
+from fastdata import load_stream
+stream = load_stream(DATA).cuda()
 val_stream = stream[-200_000:]
 print(f'val tokens: {val_stream.shape[0]:,}')
 

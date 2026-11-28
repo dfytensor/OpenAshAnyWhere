@@ -700,10 +700,10 @@ def main():
     L = args.seq_len
 
     torch.manual_seed(2024)
-    from ckpt_guard import assert_zip_integrity
-    assert_zip_integrity(args.data, 'training data cache')   # 完整性门：坏 token 不得进训练
-    raw = torch.load(args.data, map_location='cpu', weights_only=True)
-    stream = torch.cat([d.long() for d in raw]).cuda()
+    # 完整性门 + 快速加载（v5.3 启动优化，2026-11-29）：实际被加载的文件每次启动做整文件 SHA-256（失败即拒载，
+    #   不依赖 mtime）；首次展开 flat 缓存约 14 分钟，之后约 2 分钟。原路径 = 逐成员 CRC 约 4 分钟 + 逐成员读取约 10 分钟。
+    from fastdata import load_stream
+    stream = load_stream(args.data).cuda()
     n_val = 200_000
     val_stream = stream[-n_val:]
     train_stream = stream[:-n_val]
