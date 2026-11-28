@@ -26,10 +26,10 @@ CKPTS = {'v3.0 pure': (r'/mnt/f/OpenASH2605/minimind_v30_pure/v3_minimind.pt', F
 VOC, HID, HEADS, LAYERS = 23004, 768, 8, 12
 
 torch.manual_seed(2024)
-from ckpt_guard import assert_zip_integrity
-assert_zip_integrity(DATA, 'data cache')   # 完整性门：CRC 坏则拒载（PyTorch 不校验 CRC）
-raw = torch.load(DATA, map_location='cpu', weights_only=True)
-stream = torch.cat([d.long() for d in raw]).cuda()
+# 完整性门 + 快速加载（2026-11-29）：对实际加载的文件做整文件 SHA-256（失败即拒载），详见 fastdata.py
+from fastdata import load_stream
+from ckpt_guard import assert_zip_integrity   # 模型 checkpoint 的完整性门（load_model 使用；数据门在 fastdata 内）
+stream = load_stream(DATA).cuda()
 val_stream = stream[-200_000:]
 print(f'val tokens: {val_stream.shape[0]:,}')
 
@@ -74,6 +74,8 @@ def load_model(key):
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),
+                    # MEM 永久头消融（dms 的真实配方 + mem_heads=0）
+                    ('full_v53dn_80k', 'v53dn'),
                     ('scale_v53dmep_15k', 'v53dmep'),
                     ('scale_v53dm_15k_v2', 'v53dm'),
                     ('scale_v53dm_15k', 'v53dm'), ('scale_v53w_15k', 'v53w'),
@@ -85,6 +87,9 @@ def load_model(key):
             if key.startswith(pre):
                 arch = a
                 break
+        if arch is None and (key.startswith('full_v53d') or key.startswith('scale_v53d')):
+            # DMDA 系目录必须显式登记：前缀匹配不中会静默回落到下方的 v3 基础探针（错探）
+            raise SystemExit(f'[bench] REFUSING: {key} looks like a DMDA-family checkpoint but has no ARCH_MAP entry')
         if arch is not None:
             torch.manual_seed(2024)
             m = tab_build(arch)
@@ -182,7 +187,7 @@ def per_token_ce(m, ids):
 
 # ============================ Test A: 长度扩展 PPL ============================
 print('\n===== A. 上下文长度扩展 PPL =====')
-MODEL_KEYS = ['full_v53dml_80k', 'full_v53dmq_80k', 'full_gdn_160k', 'full_v53dms_80k']
+MODEL_KEYS = ['full_v53dn_80k', 'full_v53dms_80k', 'full_gdn_160k']   # dn@80k 对局：内部对照 dms@80k + 对手 GDN@160k
 models = {k: load_model(k) for k in MODEL_KEYS}
 wrapper_keys = {k for k in MODEL_KEYS if not hasattr(models[k], 'decoder_layers')}
 lengths = [64, 128, 256, 384, 512, 1024, 2048]

@@ -21,13 +21,12 @@ from ckpt_guard import assert_zip_integrity
 DEV = 'cuda'
 t0 = time.time()
 DATA = '/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt'
-assert_zip_integrity(DATA, 'data cache')
+# 完整性门 + 快速加载（2026-11-29）：对实际加载的文件做整文件 SHA-256（失败即拒载）；数据流留在内存
+from fastdata import load_stream
 torch.manual_seed(2024)
-raw = torch.load(DATA, map_location='cpu', weights_only=True)
-stream = torch.cat([d.long() for d in raw])
+stream = load_stream(DATA)
 val = stream[-200_000:]
 print('data ready in %.0fs | stream on %s, %d tokens' % (time.time() - t0, stream.device, stream.shape[0]), flush=True)
-del raw
 
 
 def load(arch, path):

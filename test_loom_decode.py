@@ -5,6 +5,7 @@ O(1) 证据三项：逐 token 延迟、携带状态字节数、进程显存随�
 教训（2026-11-28）：量延迟的循环曾漏写 no_grad → 每步构建自动求导图且新状态依赖旧状态 → 64 步涨 9GB。
       模型解码路径本身无泄漏（decode_leak_probe：60 步显存逐位不变）。"""
 import math
+import os
 import sys
 import time
 
@@ -15,15 +16,13 @@ sys.path.insert(0, r'/mnt/f/OpenASH2605')
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 from train_ab import build
 from ckpt_guard import assert_zip_integrity
+from fastdata import load_stream
 
 DEV = 'cuda'
 torch.manual_seed(2024)
 DATA = '/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt'
-assert_zip_integrity(DATA, 'data cache')
-raw = torch.load(DATA, map_location='cpu', weights_only=True)
-stream = torch.cat([d.long() for d in raw]).cuda()
+stream = load_stream(DATA).cuda()      # 完整性门 + 快速加载（对实际加载文件做整文件 SHA-256，见 fastdata.py）
 val = stream[-200_000:]
-del raw
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
 
 
@@ -110,8 +109,11 @@ def o1_evidence(m, long_ids):
         (torch.cuda.memory_allocated() - a0) / 1e6, state_bytes(st) / 1e6), flush=True)
 
 
-MODELS = [('dml@80k', 'v53dml', '/mnt/e/OpenASH_loom/full_v53dml_80k/model.pt'),
-          ('dmq@80k', 'v53dmq', '/mnt/e/OpenASH_loom/full_v53dmq_80k/model.pt')]
+# 被测模型可用环境变量 DECODE_MODELS 覆盖："tag:arch:path;tag:arch:path"（默认 dml/dmq@80k）
+MODELS = [tuple(x.split(':')) for x in os.environ.get(
+    'DECODE_MODELS',
+    'dml@80k:v53dml:/mnt/e/OpenASH_loom/full_v53dml_80k/model.pt;'
+    'dmq@80k:v53dmq:/mnt/e/OpenASH_loom/full_v53dmq_80k/model.pt').split(';') if x]
 long_ids_all = val[5000:5000 + 2048 + 80].view(1, -1)
 print('=== 6) 解码一致性（全序列前向 vs prefill 256 + 逐 token 256 步；autocast bf16）===')
 for tag, arch, path in MODELS:
