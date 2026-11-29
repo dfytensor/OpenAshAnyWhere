@@ -1,0 +1,33 @@
+total params: 105197148
+  attention (all): 52395847 (49.8%)
+  side memory (dm_*): 8301356 (7.9%)
+  ffn: 28947982 (27.5%)
+  embedding/head: 0 (0.0%)
+
+--- side memory tensors ---
+  attn.dm_k                                      2064384
+  attn.dm_q                                      2064384
+  attn.dm_v                                      2064384
+  attn.dm_o                                      2064384
+  attn.dm_beta_w                                   21504
+  attn.dm_a_proj                                   21504
+  attn.dm_norm_g                                     672
+  attn.dm_route                                       56
+  attn.dm_beta                                        28
+  attn.dm_A_log                                       28
+  attn.dm_dt_bias                                     28
+--- top tensors ---
+  ffn                                           28947982   27.5%
+  other.head_score                              17667072   16.8%
+  attn.combined                                 12386304   11.8%
+  attn.q_proj                                   10321920    9.8%
+  attn.state_em                                 10305792    9.8%
+  attn.k_extra_proj                              6193152    5.9%
+  other.em.E                                     4416768    4.2%
+  attn.o_read                                    3225600    3.1%
+  attn.dm_k                                      2064384    2.0%
+  attn.dm_q                                      2064384    2.0%
+  attn.dm_v                                      2064384    2.0%
+  attn.dm_o                                      2064384    2.0%
+  other.pos_em                                   1572864    1.5%
+  attn.W_out_state                               1290240    1.2%

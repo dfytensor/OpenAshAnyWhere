@@ -1,0 +1,9 @@
+new run val steps: 25 points, last at step 200000 | old run val steps: [8000, 16000, 24000, '...', 152000, 160000]
+
+phase-matched pair            new        old | token 翻倍带来的变化
+50%  new@160k/old@80k        8.60       9.04 | -4.86%
+75%  new@240k/old@120k          -       8.12 | (尚未到)
+100% new@320k/old@160k          -       8.10 | (尚未到)
+
+new run, every 20k steps (epoch multiples of 0.25):
+  40k:10.08  80k:9.35  120k:8.71  160k:8.60  200k:8.33
