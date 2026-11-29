@@ -694,6 +694,12 @@ def main():
                     help='梯度累积微批数（等效 batch = batch_size × accum；优化步数/调度/Token 量不变）')
     ap.add_argument('--save_every', type=int, default=0,
                     help='中途 checkpoint：每隔多少步另存 model_step{N}.pt（0=关闭；终点仍存 model.pt）')
+    ap.add_argument('--resume_every', type=int, default=0,
+                    help='续训存档：每隔多少步把完整训练状态（模型/优化器/步数/采样器/RNG/日志）原子写入 resume_latest.pt（0=关闭）')
+    ap.add_argument('--resume_from', type=str, default='',
+                    help='从指定的 resume_latest.pt 续训（须与原 run 的 --steps 等参数一致）')
+    ap.add_argument('--stop_after', type=int, default=0,
+                    help='测试专用：到这一步（存完续训状态后）直接退出，不写终点产物，用来模拟"存档后崩溃"')
     args = ap.parse_args()
     arch = args.arch
     os.makedirs(args.out, exist_ok=True)
@@ -776,9 +782,21 @@ def main():
         return args.lr * 0.5 * (1.0 + math.cos(math.pi * p)) * 0.9 + args.lr * 0.1
 
     it = crop(args.batch_size)
-    log, t0 = [], time.time()
+    log, t0, t_off, start_step = [], time.time(), 0.0, 1
+    if args.resume_from:
+        # 续训（2026-11-29）：恢复模型/优化器/数据采样器/RNG 状态与日志，从存档的下一步接着跑。
+        #   与不中断的运行数值等价：数据顺序由 gen 的状态决定，LR 调度只依赖 step，模型无其他随机性；
+        #   等价性由 test_resume.sh 实测（不中断 300 步 对 150 步 + 续训 150 步，逐位比对）。
+        st = torch.load(args.resume_from, map_location='cpu', weights_only=True)
+        model.load_state_dict(st['model'])
+        opt.load_state_dict(st['opt'])
+        gen.set_state(st['gen_state'])
+        torch.set_rng_state(st['torch_rng'])
+        torch.cuda.set_rng_state_all(st['cuda_rng'])
+        log, start_step, t_off = st['log'], int(st['step']) + 1, float(st['elapsed'])
+        print(f'[{args.arch}] resumed from {args.resume_from} (saved at step {st["step"]}) -> continuing at step {start_step}')
     model.train()
-    for step in range(1, args.steps + 1):
+    for step in range(start_step, args.steps + 1):
         lr = lr_at(step)
         for gp in opt.param_groups:
             gp['lr'] = lr
@@ -795,11 +813,10 @@ def main():
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         if step % 100 == 0 or step == 1:
+            ms_step = ((time.time() - t0) + t_off) / step * 1000      # t_off：续训前已用的墙钟时间
             log.append({'step': step, 'loss': loss.item(), 'lr': lr,
-                        'anchor': float(anchor_loss()),
-                        'ms_per_step': (time.time() - t0) / step * 1000})
-            print(f'[{args.arch}] step {step:5d} | loss {loss.item():.3f} | lr {lr:.2e} | '
-                  f'{(time.time() - t0) / step * 1000:.0f} ms/step')
+                        'anchor': float(anchor_loss()), 'ms_per_step': ms_step})
+            print(f'[{args.arch}] step {step:5d} | loss {loss.item():.3f} | lr {lr:.2e} | {ms_step:.0f} ms/step')
         if step % args.eval_every == 0 or step == args.steps:
             vl = evaluate()
             log[-1]['val_loss'] = vl
@@ -807,6 +824,17 @@ def main():
         if args.save_every and step % args.save_every == 0 and step != args.steps:
             torch.save(model.state_dict(), os.path.join(args.out, f'model_step{step}.pt'))
             print(f'[{args.arch}]   checkpoint saved: model_step{step}.pt')
+        if args.resume_every and step % args.resume_every == 0:
+            rp = os.path.join(args.out, 'resume_latest.pt')
+            torch.save({'model': model.state_dict(), 'opt': opt.state_dict(), 'step': step,
+                        'gen_state': gen.get_state(), 'torch_rng': torch.get_rng_state(),
+                        'cuda_rng': torch.cuda.get_rng_state_all(), 'log': [dict(r) for r in log],
+                        'elapsed': (time.time() - t0) + t_off}, rp + '.tmp')
+            os.replace(rp + '.tmp', rp)                 # 原子替换：崩溃也只会留下完整的旧档或完整的新档
+            print(f'[{args.arch}]   resume state saved (step {step})')
+        if args.stop_after and step >= args.stop_after:
+            print(f'[{args.arch}] stop_after={args.stop_after} reached - exiting without final artifacts (test-only)')
+            raise SystemExit(0)
 
     torch.save(model.state_dict(), os.path.join(args.out, 'model.pt'))
     json.dump({'arch': args.arch, 'params': n_params, 'log': log},

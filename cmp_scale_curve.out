@@ -1,0 +1,16 @@
+=== GDN：新 run（320k 调度）对旧 GDN@160k（160k 调度）===
+  phase-matched pair               new       old | token 翻倍带来的变化
+  50%  new@160k / old@80k         8.60      9.04 | -4.86%
+  75%  new@240k / old@120k        8.03      8.12 | -1.12%
+  100% new@320k / old@160k        7.85      8.10 | -3.13%
+=== dms：新 run（160k 调度）对旧 dms@80k（80k 调度）===
+  phase-matched pair               new       old | token 翻倍带来的变化
+  25%  new@40k / old@20k             -         - | (尚未到)
+  50%  new@80k / old@40k             -      9.33 | (尚未到)
+  75%  new@120k / old@60k            -         - | (尚未到)
+
+新 run 每 20k 步的验证 ppl（GDN 每 80k 步 = 1 epoch；dms 每 40k 步 = 1 epoch）
+  GDN: 40k:10.08  80k:9.35  120k:8.71  160k:8.60  200k:8.33  240k:8.03  280k:8.07  320k:7.85
+  dms: 
+
+GDN@320k 终值（训练期 val）：7.85

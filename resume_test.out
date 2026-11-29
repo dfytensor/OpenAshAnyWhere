@@ -1,0 +1,14 @@
+A: reusing the uninterrupted 300-step run from the previous test pass
+B1: 300-step schedule, crash-emulated exit after the step-150 resume save  start 23:59:27
+B1 exit=0 00:06:22
+B2: resume -> 300 steps  start 00:06:22
+B2 exit=0 00:11:52
+/mnt/e/OpenASH_loom/resume_test/b1.log:[v53dms]   resume state saved (step 150)
+/mnt/e/OpenASH_loom/resume_test/b2.log:[v53dms] resumed from /mnt/e/OpenASH_loom/resume_test/B/resume_latest.pt (saved at step 150) -> continuing at step 151
+/mnt/e/OpenASH_loom/resume_test/b2.log:[v53dms]   resume state saved (step 300)
+A entries: [(1, 10.191525, None), (100, 5.197091, None), (200, 4.721957, None), (300, 4.539228, 4.617716729640961)]
+B entries: [(1, 10.191525, None), (100, 5.197091, None), (200, 4.721957, None), (300, 4.539228, 4.617716729640961)]
+log identical (loss / lr / val at every logged step): True
+final weights: max abs diff 0.000e+00 (largest weight scale 9.889) | bitwise equal: True
+RESUME TEST PASS
+resume test finished 00:12:34
