@@ -1,0 +1,10 @@
+[fastdata] loaded flat cache in 40s (sha256 21s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== 6) 解码一致性（全序列前向 vs prefill 256 + 逐 token 256 步；autocast bf16）===
+  dn@80k   窗口@1000  logits|Δ| mean 0.0473（logits std 的 1.6%）max 1.312（45%）| argmax 一致 99.22% | ppl 全序列 11.014 vs 解码 11.021 | 256 步显存变化 -8.9 MB
+  dn@80k   窗口@40000 logits|Δ| mean 0.0403（logits std 的 1.0%）max 0.312（8%）| argmax 一致 98.83% | ppl 全序列 6.363 vs 解码 6.371 | 256 步显存变化 -8.9 MB
+  O(1) 证据（batch 1，eager，no_grad）：
+     @ctx=128  40.6 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=1024 40.4 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=2048 40.4 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=2048 连续解码 72 步后进程显存变化 -166.4 MB | 状态 14.01 MB
+LOOM DECODE TEST DONE
