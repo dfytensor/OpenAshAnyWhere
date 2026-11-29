@@ -25,6 +25,8 @@ ap.add_argument('--batch_size', type=int, default=16)
 ap.add_argument('--eval_every', type=int, default=8000)
 ap.add_argument('--data', type=str, default='/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')
 ap.add_argument('--out', type=str, default='/mnt/f/OpenASH2605/full_gdn_160k')
+ap.add_argument('--save_every', type=int, default=0,
+                help='中途 checkpoint：每隔多少步另存 model_step{N}.pt（0=关闭；终点仍存 model.pt）')
 args = ap.parse_args()
 
 DEV = 'cuda'
@@ -105,6 +107,9 @@ for step in range(1, args.steps + 1):
             ppl = math.exp(v)
             rec['val'] = v
             print('[gdn]   >> val %.4f | ppl %.2f' % (v, ppl))
+    if args.save_every and step % args.save_every == 0 and step != args.steps:
+        torch.save(model.state_dict(), os.path.join(args.out, 'model_step%d.pt' % step))
+        print('[gdn]   checkpoint saved: model_step%d.pt' % step, flush=True)
 
 torch.save(model.state_dict(), os.path.join(args.out, 'model.pt'))
 json.dump({'arch': 'gdn', 'params': n_params, 'steps': args.steps, 'log': log},

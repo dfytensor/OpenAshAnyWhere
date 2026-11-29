@@ -692,6 +692,8 @@ def main():
                     help='训练窗长（v5.3 长窗协议：384→1024，同 token 预算下 bs 等比缩减）')
     ap.add_argument('--accum', type=int, default=1,
                     help='梯度累积微批数（等效 batch = batch_size × accum；优化步数/调度/Token 量不变）')
+    ap.add_argument('--save_every', type=int, default=0,
+                    help='中途 checkpoint：每隔多少步另存 model_step{N}.pt（0=关闭；终点仍存 model.pt）')
     args = ap.parse_args()
     arch = args.arch
     os.makedirs(args.out, exist_ok=True)
@@ -802,6 +804,9 @@ def main():
             vl = evaluate()
             log[-1]['val_loss'] = vl
             print(f'[{args.arch}]   >> val {vl:.4f} | ppl {math.exp(min(vl, 20)):.2f}')
+        if args.save_every and step % args.save_every == 0 and step != args.steps:
+            torch.save(model.state_dict(), os.path.join(args.out, f'model_step{step}.pt'))
+            print(f'[{args.arch}]   checkpoint saved: model_step{step}.pt')
 
     torch.save(model.state_dict(), os.path.join(args.out, 'model.pt'))
     json.dump({'arch': args.arch, 'params': n_params, 'log': log},

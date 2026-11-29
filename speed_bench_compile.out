@@ -1,0 +1,118 @@
+GPU before start: 3716 MiB used of 24564 MiB
+[fastdata] loaded flat cache in 47s (sha256 24s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+batches: {1: 65, 2: 65, 4: 65, 8: 65, 16: 65, 32: 65}
+probe tensor: decoder_layers.0.self_attention_linear.combined.weight
+=== compile ===
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp_rwup9iu/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp_rwup9iu/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp4e4_3kbb/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp4e4_3kbb/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpgtpl0u29/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpgtpl0u29/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/lowering.py:7836: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] Graph break from `Tensor.item()`, consider setting:
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] or:
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] to include these operations in the captured graph.
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] 
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] Graph break: from user code at:
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]   File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1240, in torch_dynamo_resume_in_forward_loss_at_1236
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]     loss = FusedCrossEntropy.apply(x.reshape(-1, x.shape[-1]) * logit_scale, w,
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]   File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1124, in backward
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0]     scale = float(g) / N   # forward 返回 mean，这里补 1/N
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] 
+W1129 14:50:13.809000 2393 wsl_venv/lib/python3.12/site-packages/torch/_dynamo/variables/tensor.py:1379] [10/0] 
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/lowering.py:7836: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp7coqcy49/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp7coqcy49/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp57j1zd01/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp57j1zd01/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+   bs32 compile        loss 最大差 2.08e-04 | 第 5 步后 combined 最大差 7.59e-04（尺度 0.038）  | 编译+前 5 步 146s | 唯一图数量 9
+compile bs32        713.4 ms/step |  1.72 万 tok/s | CPU 100% of one core
+   [bs32] 相对 eager nan ms：×nan
+   (compile 总用时 196s)
+=== reduce-overhead ===
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/lowering.py:7836: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/lowering.py:7836: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+   bs32 reduce-overhead loss 最大差 2.08e-04 | 第 5 步后 combined 最大差 7.59e-04（尺度 0.038）  | 编译+前 5 步 35s | 唯一图数量 18
+reduce-overhead bs32  737.4 ms/step |  1.67 万 tok/s | CPU 100% of one core
+   [bs32] 相对 eager nan ms：×nan
+   (reduce-overhead 总用时 79s)
+eager ms/step by bs: {}
+SPEED BENCH DONE
+speed_bench exit=0
