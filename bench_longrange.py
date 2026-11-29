@@ -76,6 +76,8 @@ def load_model(key):
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),
                     # MEM 永久头消融（dms 的真实配方 + mem_heads=0）
                     ('full_v53dn_80k', 'v53dn'),
+                    # 散布初始化去混淆（dme 的统一初值版）
+                    ('full_v53dme_ns_40k', 'v53dme_ns'),
                     ('scale_v53dmep_15k', 'v53dmep'),
                     ('scale_v53dm_15k_v2', 'v53dm'),
                     ('scale_v53dm_15k', 'v53dm'), ('scale_v53w_15k', 'v53w'),
