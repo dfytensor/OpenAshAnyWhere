@@ -1,0 +1,8 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_dme_ns40k.json
+config-drift lines: 0
+[load full_v53dme_ns_40k] arch=v53dme_ns params=105,175,588 missing=0 unexpected=0
+[load full_v53dms_40k] arch=v53dms params=105,197,148 missing=0 unexpected=0
+[load full_v53dme_40k_t1024] arch=v53dme params=105,175,588 missing=0 unexpected=0
+[load full_v53dme_80k] arch=v53dme params=105,175,588 missing=0 unexpected=0
+结果已存 longrange_results.json

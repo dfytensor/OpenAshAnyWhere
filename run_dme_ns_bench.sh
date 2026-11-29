@@ -3,6 +3,7 @@
 # 结果归档到 v35_release/results/longrange_results_dme_ns40k.json
 cd /mnt/f/OpenASH2605
 export CKPT_ROOT=/mnt/e/OpenASH_loom
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 if pgrep -f "train_ab.py" > /dev/null; then echo "REFUSING: a train_ab.py process is alive"; exit 3; fi
 wsl_venv/bin/python -u bench_longrange.py > probe_dme_ns_bench.out 2>&1
 rc=$?

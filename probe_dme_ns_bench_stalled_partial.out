@@ -1,0 +1,15 @@
+[fastdata] loaded flat cache in 46s (sha256 25s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+val tokens: 200,000
+
+===== A. 上下文长度扩展 PPL =====
+[load full_v53dme_ns_40k] arch=v53dme_ns params=105,175,588 missing=0 unexpected=0
+[load full_v53dms_40k] arch=v53dms params=105,197,148 missing=0 unexpected=0
+[load full_v53dme_40k_t1024] arch=v53dme params=105,175,588 missing=0 unexpected=0
+[load full_v53dme_80k] arch=v53dme params=105,175,588 missing=0 unexpected=0
+     Lfull_v53dme_ns_40kfull_v53dms_40kfull_v53dme_40k_t1024full_v53dme_80kfull_gdn_80k_fixed
+    64      12.82ppl      12.64ppl      13.42ppl      11.41ppl      12.07ppl
+   128      11.08ppl      10.91ppl      11.52ppl       9.69ppl      10.15ppl
+   256       9.92ppl       9.79ppl      10.24ppl       8.60ppl       8.89ppl
+   384       9.51ppl       9.37ppl       9.76ppl       8.20ppl       8.42ppl
+   512       9.34ppl       9.17ppl       9.54ppl       8.02ppl       8.19ppl
+  1024       9.10ppl       8.82ppl       9.11ppl       7.76ppl       7.70ppl

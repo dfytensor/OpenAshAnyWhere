@@ -159,7 +159,12 @@ def load_model(key):
 
 
 @torch.no_grad()
-def eval_len(m, L, n_win=512, bs=32):
+def eval_len(m, L, n_win=512, bs=None):
+    # 评估批随窗长缩放（2026-11-29）：L=2048 时 bs=32（6.5 万 token/批）在同场装 5 个模型时把显存顶到天花板，
+    #   触发分配器"分配失败→释放→重试"风暴（实测约 40 s/批，为 L=1024 的 25 倍，功耗仅 100W）。
+    #   只改变分批方式，不改变被评估的窗口集合；数值只有浮点舍入级差异。L ≤ 1024 保持 bs=32（与归档协议一致）。
+    if bs is None:
+        bs = 32 if L <= 1024 else max(2, (32 * 384) // L)
     n = min(n_win, (val_stream.shape[0] - 1) // (L + 1))
     stride = max(1, (val_stream.shape[0] - L - 1) // n)
     starts = torch.arange(0, n, device=DEV) * stride
