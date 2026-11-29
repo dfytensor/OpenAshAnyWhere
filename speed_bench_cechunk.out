@@ -1,0 +1,26 @@
+GPU before start: 1253 MiB used of 24564 MiB
+[fastdata] loaded flat cache in 40s (sha256 20s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+batches: {1: 65, 2: 65, 4: 65, 8: 65, 16: 65, 32: 600}
+probe tensor: decoder_layers.0.self_attention_linear.combined.weight
+=== ce-chunk ===
+ce_chunk=256 bs32   440.0 ms/step |  2.79 万 tok/s | CPU 100% of one core
+   [bs32] ce_chunk=256   loss 10.16602 9.80398 9.29821 8.76872 8.11740 | 相对 256 的 loss 最大差 0.00e+00 | 相对 256 的步时 ×1.00
+ce_chunk=1024 bs32  415.9 ms/step |  2.95 万 tok/s | CPU 100% of one core
+   [bs32] ce_chunk=1024  loss 10.16602 9.80400 9.29823 8.76871 8.11744 | 相对 256 的 loss 最大差 3.72e-05 | 相对 256 的步时 ×0.95
+ce_chunk=4096 bs32  411.9 ms/step |  2.98 万 tok/s | CPU 100% of one core
+   [bs32] ce_chunk=4096  loss 10.16602 9.80399 9.29823 8.76875 8.11743 | 相对 256 的 loss 最大差 3.34e-05 | 相对 256 的步时 ×0.94
+ce_chunk=12288 bs32  409.9 ms/step |  3.00 万 tok/s | CPU 100% of one core
+   [bs32] ce_chunk=12288 loss 10.16602 9.80398 9.29818 8.76867 8.11741 | 相对 256 的 loss 最大差 5.34e-05 | 相对 256 的步时 ×0.93
+   (ce-chunk 总用时 101s)
+=== ce-chunk-long ===
+   [bs32] ce_chunk=256   600 步：445 ms/step（含每步 .item() 同步）| 末 100 步均值 0.1873 | 首步 10.16602 末步 0.12663
+   [bs32] ce_chunk=4096  600 步：436 ms/step（含每步 .item() 同步）| 末 100 步均值 0.1874 | 首步 10.16602 末步 0.12734
+   步   0– 50：Δloss(4096−256) 均值 -0.00070 | |Δ| 均值 0.00077 | |Δ| 最大 0.00482
+   步  50–150：Δloss(4096−256) 均值 -0.00524 | |Δ| 均值 0.00724 | |Δ| 最大 0.02325
+   步 150–300：Δloss(4096−256) 均值 -0.01391 | |Δ| 均值 0.01602 | |Δ| 最大 0.04616
+   步 300–600：Δloss(4096−256) 均值 -0.00438 | |Δ| 均值 0.00934 | |Δ| 最大 0.05308
+   → 判读：!! 不满足等价标准，需人工复核（标准：末 300 步 |Δ| 均值 < 0.01 且带符号均值 |·| < 0.003）
+   (ce-chunk-long 总用时 530s)
+eager ms/step by bs: {32: 440.0}
+SPEED BENCH DONE
+speed_bench exit=0

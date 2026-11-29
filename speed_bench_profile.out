@@ -1,0 +1,156 @@
+GPU before start: 1237 MiB used of 24564 MiB
+[fastdata] loaded flat cache in 40s (sha256 21s, verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+batches: {1: 65, 2: 65, 4: 65, 8: 65, 16: 65, 32: 65}
+probe tensor: decoder_layers.0.self_attention_linear.combined.weight
+=== profile ===
+eager bs16          218.3 ms/step |  2.81 万 tok/s | CPU 100% of one core
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+   [bs16] 剖析 10 步：GPU 上 kernel 时间合计 213.0 ms/步 | kernel 5413 个/步 | CPU 侧合计 205.9 ms/步（含剖析开销）
+   [bs16] 未剖析步时 218.3 ms → GPU 忙碌占比 98%，步内 GPU 空闲 ≈ 5 ms
+   [bs16] GPU 时间按类别（ms/步 | 占比 | 发射次数/步）：
+      elementwise/reduction             59.0 ms |  29.1% |   2952 次
+      FLA chunked delta rule            49.8 ms |  24.6% |     28 次
+      GEMM (mm/bmm/addmm)               45.5 ms |  22.4% |    519 次
+      cast/copy/layout                  20.8 ms |  10.3% |   1373 次
+      optimizer                         11.6 ms |   5.7% |     11 次
+      decay scan                         9.0 ms |   4.4% |     14 次
+      other                              6.4 ms |   3.2% |    842 次
+      embedding/index                    0.7 ms |   0.4% |     42 次
+   [bs16] （类别合计 202.8 ms；kernel 合计 213.0 ms）
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         9.61%     197.812ms        11.96%     246.148ms      63.769us     394.342ms        19.44%     394.342ms     102.161us          3860  
+                    ChunkGatedDeltaRuleFunctionBackward         6.66%     137.038ms         8.70%     179.026ms       1.279ms     390.227ms        19.24%     410.956ms       2.935ms           140  
+                                              aten::mul         3.66%      75.393ms         6.99%     143.819ms      18.182us     266.734ms        13.15%     266.764ms      33.725us          7910  
+                                            aten::copy_         3.71%      76.463ms         9.76%     201.043ms      15.196us     186.924ms         9.22%     186.934ms      14.130us         13230  
+                                             aten::add_         1.04%      21.331ms         2.12%      43.733ms       7.042us     143.343ms         7.07%     143.343ms      23.083us          6210  
+                                 chunk_bwd_kernel_dqkwg         0.00%       0.000us         0.00%       0.000us       0.000us     127.555ms         6.29%     127.555ms     911.107us           140  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     120.648ms         5.95%     120.648ms      38.301us          3150  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     110.771ms         5.46%     110.771ms      42.118us          2630  
+                            ChunkGatedDeltaRuleFunction         4.08%      84.065ms         5.35%     110.150ms     786.786us     108.079ms         5.33%     126.006ms     900.040us           140  
+         chunk_gated_delta_rule_fwd_kernel_h_blockdim64         0.00%       0.000us         0.00%       0.000us       0.000us     106.137ms         5.23%     106.137ms     379.062us           280  
+       chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64         0.00%       0.000us         0.00%       0.000us       0.000us     105.275ms         5.19%     105.275ms     751.965us           140  
+                              Optimizer.step#AdamW.step         0.00%       0.000us         0.00%       0.000us       0.000us     101.505ms         5.00%     101.505ms      10.150ms            10  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      77.289ms         3.81%      77.289ms      13.418us          5760  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      70.472ms         3.47%      70.472ms      71.184us           990  
+                                 ampere_sgemm_128x64_tn         0.00%       0.000us         0.00%       0.000us       0.000us      68.338ms         3.37%      68.338ms     284.742us           240  
+void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_...         0.00%       0.000us         0.00%       0.000us       0.000us      66.746ms         3.29%      66.746ms     278.110us           240  
+                                    DecayScanFnBackward         0.93%      19.046ms         2.67%      54.954ms     785.051us      63.919ms         3.15%      94.947ms       1.356ms            70  
+                                      _decay_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us      63.919ms         3.15%      63.919ms     913.122us            70  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      61.300ms         3.02%      61.300ms      79.611us           770  
+                                 ampere_sgemm_128x64_nt         0.00%       0.000us         0.00%       0.000us       0.000us      55.265ms         2.72%      55.265ms     230.271us           240  
+                             prepare_wy_repr_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us      53.072ms         2.62%      53.072ms     379.087us           140  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      52.249ms         2.58%      52.249ms       9.858us          5300  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      45.097ms         2.22%      45.097ms      23.366us          1930  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      44.764ms         2.21%      44.764ms      58.135us           770  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      44.362ms         2.19%      44.362ms      50.991us           870  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.059s
+Self CUDA time total: 2.028s
+
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       cudaLaunchKernel        18.65%     383.911ms        19.13%     393.833ms       8.965us       0.000us         0.00%      53.278us       0.001us         43930  
+                                               aten::mm         9.61%     197.812ms        11.96%     246.148ms      63.769us     394.342ms        19.44%     394.342ms     102.161us          3860  
+                    ChunkGatedDeltaRuleFunctionBackward         6.66%     137.038ms         8.70%     179.026ms       1.279ms     390.227ms        19.24%     410.956ms       2.935ms           140  
+                            ChunkGatedDeltaRuleFunction         4.08%      84.065ms         5.35%     110.150ms     786.786us     108.079ms         5.33%     126.006ms     900.040us           140  
+                                            aten::copy_         3.71%      76.463ms         9.76%     201.043ms      15.196us     186.924ms         9.22%     186.934ms      14.130us         13230  
+                                              aten::mul         3.66%      75.393ms         6.99%     143.819ms      18.182us     266.734ms        13.15%     266.764ms      33.725us          7910  
+                                    aten::empty_strided         3.01%      61.927ms         3.01%      61.927ms       3.686us       0.000us         0.00%       0.000us       0.000us         16800  
+                                            aten::addmm         2.51%      51.692ms         2.81%      57.817ms     117.994us      29.130ms         1.44%      29.130ms      59.450us           490  
+                                              aten::sum         2.34%      48.174ms         4.28%      88.054ms      26.051us      41.072ms         2.03%      41.072ms      12.151us          3380  
+                                              aten::bmm         2.24%      46.044ms         2.87%      59.047ms      70.294us      31.661ms         1.56%      34.892ms      41.538us           840  
+                                         aten::_to_copy         1.86%      38.266ms        11.98%     246.608ms      22.019us       0.000us         0.00%     132.729ms      11.851us         11200  
+                                         cuLaunchKernel         1.61%      33.125ms         1.61%      33.125ms       8.302us       0.000us         0.00%       0.000us       0.000us          3990  
+                                        cudaMemsetAsync         1.28%      26.358ms         1.28%      26.358ms       7.048us       0.000us         0.00%       0.000us       0.000us          3740  
+                              Optimizer.step#AdamW.step         1.27%      26.050ms         2.81%      57.789ms       5.779ms       0.000us         0.00%     100.248ms      10.025ms            10  
+                                            aten::empty         1.23%      25.366ms         1.23%      25.366ms       4.059us       0.000us         0.00%       0.000us       0.000us          6250  
+                                       cuLaunchKernelEx         1.23%      25.343ms         1.23%      25.343ms      12.484us       0.000us         0.00%       0.000us       0.000us          2030  
+                                            DecayScanFn         1.21%      24.911ms         3.09%      63.619ms     908.849us      25.969ms         1.28%      62.324ms     890.344us            70  
+autograd::engine::evaluate_function: ToCopyBackward0...         1.17%      24.053ms         6.66%     137.038ms      31.431us       0.000us         0.00%      78.850ms      18.085us          4360  
+                                  cudaDeviceSynchronize         1.09%      22.479ms         1.09%      22.479ms      11.240ms       0.000us         0.00%       0.000us       0.000us             2  
+                                             aten::add_         1.04%      21.331ms         2.12%      43.733ms       7.042us     143.343ms         7.07%     143.343ms      23.083us          6210  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.059s
+Self CUDA time total: 2.028s
+
+eager bs32          440.2 ms/step |  2.79 万 tok/s | CPU 100% of one core
+   [bs32] 剖析 10 步：GPU 上 kernel 时间合计 437.3 ms/步 | kernel 6119 个/步 | CPU 侧合计 497.9 ms/步（含剖析开销）
+   [bs32] 未剖析步时 440.2 ms → GPU 忙碌占比 99%，步内 GPU 空闲 ≈ 3 ms
+   [bs32] GPU 时间按类别（ms/步 | 占比 | 发射次数/步）：
+      elementwise/reduction            146.0 ms |  31.2% |   3360 次
+      FLA chunked delta rule            99.9 ms |  21.3% |     28 次
+      GEMM (mm/bmm/addmm)               89.6 ms |  19.2% |    615 次
+      cast/copy/layout                  47.5 ms |  10.2% |   1493 次
+      driver wait (WSL)                 41.1 ms |   8.8% |    695 次
+      decay scan                        17.7 ms |   3.8% |     14 次
+      other                             13.2 ms |   2.8% |    890 次
+      optimizer                         11.9 ms |   2.5% |     11 次
+      embedding/index                    0.9 ms |   0.2% |     66 次
+   [bs32] （类别合计 467.9 ms；kernel 合计 437.3 ms）
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                    ChunkGatedDeltaRuleFunctionBackward         3.06%     152.467ms         3.94%     196.382ms       1.403ms     791.835ms        18.56%     840.403ms       6.003ms           140  
+                                               aten::mm         4.88%     243.095ms        11.28%     561.399ms     116.473us     774.445ms        18.15%     785.818ms     163.033us          4820  
+                                              aten::mul         1.67%      83.220ms         6.99%     348.124ms      41.493us     639.368ms        14.98%     655.126ms      78.084us          8390  
+                                            aten::copy_         1.73%      86.320ms        15.32%     762.697ms      52.855us     431.825ms        10.12%     463.316ms      32.108us         14430  
+                                    Command Buffer Full        32.31%        1.609s        32.31%        1.609s     231.577us     411.428ms         9.64%     411.428ms      59.224us          6947  
+                                             aten::add_         0.51%      25.236ms         2.04%     101.413ms      15.159us     351.704ms         8.24%     351.903ms      52.601us          6690  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     314.026ms         7.36%     314.026ms      76.405us          4110  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     267.649ms         6.27%     267.649ms     101.768us          2630  
+                                 chunk_bwd_kernel_dqkwg         0.00%       0.000us         0.00%       0.000us       0.000us     248.636ms         5.83%     248.636ms       1.776ms           140  
+         chunk_gated_delta_rule_fwd_kernel_h_blockdim64         0.00%       0.000us         0.00%       0.000us       0.000us     219.735ms         5.15%     219.735ms     784.768us           280  
+       chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64         0.00%       0.000us         0.00%       0.000us       0.000us     210.698ms         4.94%     210.698ms       1.505ms           140  
+                            ChunkGatedDeltaRuleFunction         1.81%      90.319ms         2.62%     130.318ms     930.844us     207.030ms         4.85%     351.411ms       2.510ms           140  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     180.365ms         4.23%     180.365ms      28.909us          6239  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     137.030ms         3.21%     137.030ms     129.273us          1060  
+                                 ampere_sgemm_128x64_tn         0.00%       0.000us         0.00%       0.000us       0.000us     136.825ms         3.21%     136.825ms     285.053us           480  
+void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_...         0.00%       0.000us         0.00%       0.000us       0.000us     134.476ms         3.15%     134.476ms     280.159us           480  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     133.145ms         3.12%     133.145ms      68.987us          1930  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     131.809ms         3.09%     131.809ms     143.271us           920  
+                                    DecayScanFnBackward         0.40%      19.822ms         1.12%      55.956ms     799.376us     124.978ms         2.93%     216.482ms       3.093ms            70  
+                                      _decay_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     124.978ms         2.93%     124.978ms       1.785ms            70  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us     119.259ms         2.79%     119.259ms      21.527us          5540  
+                                 ampere_sgemm_128x64_nt         0.00%       0.000us         0.00%       0.000us       0.000us     113.319ms         2.66%     113.319ms     236.081us           480  
+                             prepare_wy_repr_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     107.081ms         2.51%     107.081ms     764.861us           140  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     106.232ms         2.49%     106.232ms      95.705us          1110  
+                              Optimizer.step#AdamW.step         0.00%       0.000us         0.00%       0.000us       0.000us     106.180ms         2.49%     106.180ms      10.618ms            10  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.979s
+Self CUDA time total: 4.267s
+
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                    Command Buffer Full        32.31%        1.609s        32.31%        1.609s     231.577us     411.428ms         9.64%     411.428ms      59.224us          6947  
+                                       cudaLaunchKernel        20.16%        1.004s        34.80%        1.732s      34.726us       0.000us         0.00%     290.284ms       5.818us         49890  
+                                         cuLaunchKernel         5.06%     252.025ms         5.83%     290.109ms      72.709us       0.000us         0.00%      16.578ms       4.155us          3990  
+                                               aten::mm         4.88%     243.095ms        11.28%     561.399ms     116.473us     774.445ms        18.15%     785.818ms     163.033us          4820  
+                                  cudaStreamSynchronize         3.44%     171.456ms         3.44%     171.456ms      17.146ms       0.000us         0.00%       0.000us       0.000us            10  
+                    ChunkGatedDeltaRuleFunctionBackward         3.06%     152.467ms         3.94%     196.382ms       1.403ms     791.835ms        18.56%     840.403ms       6.003ms           140  
+                            ChunkGatedDeltaRuleFunction         1.81%      90.319ms         2.62%     130.318ms     930.844us     207.030ms         4.85%     351.411ms       2.510ms           140  
+                                  cudaDeviceSynchronize         1.78%      88.781ms         1.78%      88.781ms      44.391ms       0.000us         0.00%       0.000us       0.000us             2  
+                                            aten::copy_         1.73%      86.320ms        15.32%     762.697ms      52.855us     431.825ms        10.12%     463.316ms      32.108us         14430  
+                                              aten::mul         1.67%      83.220ms         6.99%     348.124ms      41.493us     639.368ms        14.98%     655.126ms      78.084us          8390  
+                                    aten::empty_strided         1.36%      67.907ms         1.36%      67.907ms       3.876us       0.000us         0.00%       0.000us       0.000us         17520  
+                                        cudaMemsetAsync         1.25%      62.353ms         1.25%      62.353ms      15.025us       0.000us         0.00%       0.000us       0.000us          4150  
+                                              aten::sum         1.14%      56.595ms         4.15%     206.711ms      53.552us     104.534ms         2.45%     105.831ms      27.417us          3860  
+                                            aten::addmm         1.06%      52.768ms         1.67%      83.086ms     169.564us      57.537ms         1.35%      71.596ms     146.113us           490  
+                                              aten::bmm         0.93%      46.071ms         1.36%      67.710ms      80.607us      64.318ms         1.51%      74.716ms      88.947us           840  
+                                         aten::_to_copy         0.80%      39.715ms        15.34%     763.762ms      64.074us       0.000us         0.00%     337.999ms      28.356us         11920  
+                              FusedCrossEntropyBackward         0.71%      35.512ms         7.32%     364.475ms      36.447ms       0.000us         0.00%     605.016ms      60.502ms            10  
+                                            aten::empty         0.57%      28.445ms         0.57%      28.445ms       4.081us       0.000us         0.00%       0.000us       0.000us          6970  
+                                      FusedCrossEntropy         0.56%      27.983ms        10.02%     498.970ms      49.897ms       0.000us         0.00%     147.946ms      14.795ms            10  
+                                       cuLaunchKernelEx         0.54%      26.848ms         0.62%      31.023ms      15.282us       0.000us         0.00%     104.579ms      51.517us          2030  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.979s
+Self CUDA time total: 4.267s
+
+   (profile 总用时 93s)
+eager ms/step by bs: {16: 218.3, 32: 440.2}
+SPEED BENCH DONE
+speed_bench exit=0
