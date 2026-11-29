@@ -189,7 +189,8 @@ def per_token_ce(m, ids):
 
 # ============================ Test A: 长度扩展 PPL ============================
 print('\n===== A. 上下文长度扩展 PPL =====')
-MODEL_KEYS = ['full_v53dn_80k', 'full_v53dms_80k', 'full_gdn_160k']   # dn@80k 对局：内部对照 dms@80k + 对手 GDN@160k
+MODEL_KEYS = ['full_v53dme_ns_40k', 'full_v53dms_40k', 'full_v53dme_40k_t1024', 'full_v53dme_80k', 'full_gdn_80k_fixed']
+# dme_ns@40k 去混淆对局：后四个为有归档值的模型，同场重测作 bench 路径的复现性校验（dme@40k 本身已损坏隔离，只比对归档值）
 models = {k: load_model(k) for k in MODEL_KEYS}
 wrapper_keys = {k for k in MODEL_KEYS if not hasattr(models[k], 'decoder_layers')}
 lengths = [64, 128, 256, 384, 512, 1024, 2048]
