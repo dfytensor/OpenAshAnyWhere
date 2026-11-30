@@ -1,0 +1,10 @@
+[fastdata] loaded flat cache in 2s (sha256 1s, verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+GPU free 24.2 GB of 25.8 GB
+v53dms   params 105197148 = 98.97% of GDN | side memory 8301356 (7.9%) | ffn 28947982 (27.5%) | dm_heads=4 dm_dim=96
+   bs32 x 384: peak allocated 15.97 GB | 422 ms/step | last loss 7.656
+   decode: argmax agree 100.00% | |Δ| mean 1.22e-03 | state tensors 28, 14.01 MB | side-memory state shapes (layer 0) []
+v53dms8  params 105233072 = 99.00% of GDN | side memory 16601984 (15.8%) | ffn 20683278 (19.7%) | dm_heads=8 dm_dim=96
+   grads (layer 0): dm_k old-heads 4.730e-02 new-heads 4.693e-02 | dm_v 4.221e-02 / 4.326e-02 | dm_a_proj 9.750e-04 / 1.118e-03 | dm_A_log 2.1e-04 -3.2e-04 -2.0e-04 -3.2e-05 4.6e-04 -2.6e-04 -2.7e-04 -2.7e-05
+   bs32 x 384: peak allocated 16.26 GB | 435 ms/step | last loss 7.661
+   decode: argmax agree 100.00% | |Δ| mean 1.40e-03 | state tensors 28, 15.04 MB | side-memory state shapes (layer 0) []
+DMS8 SMOKE DONE

@@ -73,6 +73,8 @@ def load_model(key):
                     ('full_v53dms_40k', 'v53dms'), ('full_v53dms_80k', 'v53dms'),
                     # SCALE-终局（4 epoch 等 token 对局 + 3 epoch 中途点）
                     ('full_v53dms_120k', 'v53dms'), ('full_v53dms_160k', 'v53dms'),
+                    # RECALL-终局（侧记忆做大）
+                    ('full_v53dms8_120k', 'v53dms8'), ('full_v53dms8_160k', 'v53dms8'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),
@@ -198,8 +200,8 @@ def per_token_ce(m, ids):
 
 # ============================ Test A: 长度扩展 PPL ============================
 print('\n===== A. 上下文长度扩展 PPL =====')
-MODEL_KEYS = ['full_v53dms_160k', 'full_gdn_320k', 'full_v53dms_120k', 'full_gdn_240k']
-# SCALE-终局：4 epoch 等 token 对局（dms@160k vs GDN@320k）+ 3 epoch 中途对照（dms@120k vs GDN@240k）
+MODEL_KEYS = ['full_v53dms8_160k', 'full_gdn_320k', 'full_v53dms_160k', 'full_v53dms8_120k', 'full_gdn_240k', 'full_v53dms_120k']
+# RECALL-终局：侧记忆做大 dms8@160k 对 GDN@320k（召回轴）与 dms@160k（LM 代价）；后三个为 3 epoch 中途对照
 models = {k: load_model(k) for k in MODEL_KEYS}
 wrapper_keys = {k for k in MODEL_KEYS if not hasattr(models[k], 'decoder_layers')}
 lengths = [64, 128, 256, 384, 512, 1024, 2048]

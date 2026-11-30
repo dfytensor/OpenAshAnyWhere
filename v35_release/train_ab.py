@@ -322,6 +322,22 @@ def build(arch):
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
                           dm_state=True,
                           dm_gate=True)
+    if arch == 'v53dms8':
+        # v5.3DMS8：侧记忆做大——召回假说：侧记忆（GDN 几何，4头×96）的容量是召回的瓶颈。
+        #        v53dms 的配方原样，侧记忆 4头×96 → 8头×96（状态容量翻倍，门控衰减初值表按 4 头模式循环两遍）；
+        #        多出的约 8.26M 参数用 FFN 抵（隐层 1792 → 1280），总参数 ≤ GDN 106.3M（等规模货币 = FFN）。
+        #        单旋钮对照 v53dms@160k（LM 代价）与 GDN@320k（召回）；其余（统一初值、门控、3 MEM 头、anchor）逐项相同。
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1280, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True, dm_heads=8,
+                          dm_gate=True)
     if arch == 'v53dml':
         # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DML: dms + Loom 读端口移植——侧记忆→主头的读端口由静态逐头标量改为逐 token 门控

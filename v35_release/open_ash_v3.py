@@ -116,7 +116,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -252,7 +252,7 @@ class MaxStateSuper(torch.nn.Module):
                 #        内容寻址 payload 为多步 CoT 的中间量提供专用内容寻址存储。
                 self.dm_state = dm_state
                 if dm_state:
-                    self.dm_heads = 4
+                    self.dm_heads = dm_heads   # dm_heads 可配置（2026-11-30）；默认 4，与此前全部 checkpoint 逐位一致
                     self.dm_dim = 96
                     self.dm_k = nn.Linear(dim_size, self.dm_heads * self.dm_dim, bias=False)
                     self.dm_q = nn.Linear(dim_size, self.dm_heads * self.dm_dim, bias=False)
@@ -282,7 +282,9 @@ class MaxStateSuper(torch.nn.Module):
                         self.register_buffer('dm_gmask', torch.tensor(
                             [1.0] * self.dm_n_gated + [0.0] * (self.dm_heads - self.dm_n_gated)),
                             persistent=False)
-                        gam = torch.tensor([0.99, 0.997, 0.9995, 0.99995])[:self.dm_heads]
+                        # 头间半衰期散布初值（69/231/1386/13863 tok）；头数 > 4 时按同一模式循环
+                        gam = torch.tensor([0.99, 0.997, 0.9995, 0.99995]).repeat(
+                            (self.dm_heads + 3) // 4)[:self.dm_heads]
                         self.dm_A_log = nn.Parameter(torch.log(-torch.log(gam)))
                         self.dm_dt_bias = nn.Parameter(torch.full((self.dm_heads,), 0.5413))
                         self.dm_a_proj = nn.Linear(dim_size, self.dm_heads, bias=False)
@@ -968,7 +970,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -998,7 +1000,7 @@ class DecoderLayer(torch.nn.Module):
                                                     kv_decay_grad=kv_decay_grad,
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
-                                                    dm_qnorm=dm_qnorm)
+                                                    dm_qnorm=dm_qnorm, dm_heads=dm_heads)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1147,7 +1149,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1191,7 +1193,7 @@ class OpenASH_V3(torch.nn.Module):
                           kv_decay_grad=kv_decay_grad,
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
-                          dm_qnorm=dm_qnorm)
+                          dm_qnorm=dm_qnorm, dm_heads=dm_heads)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights
