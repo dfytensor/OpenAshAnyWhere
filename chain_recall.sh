@@ -8,7 +8,7 @@ ROOT=/mnt/e/OpenASH_loom
 ST="$ROOT/recall_status.txt"
 OUT="$ROOT/full_v53dms8_160k"
 LOG="$ROOT/full_v53dms8_160k_wsl.log"
-echo "recall chain start $(date '+%F %T')" > "$ST"
+echo "recall chain start $(date '+%F %T')" >> "$ST"     # 追加：重新拉起时不抹掉历史（2026-12-01 WSL 故障后由监督进程重启）
 fail() { echo "recall chain FAILED at $1 $(date '+%F %T')" >> "$ST"; exit 1; }
 
 gpu_ok() {
