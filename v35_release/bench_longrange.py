@@ -151,7 +151,9 @@ def load_model(key):
                                    or key.startswith('big_v36b1') or key.startswith('big_v37')
                                    or key.startswith('scale_v37') or key.startswith('full_v37') else None),
                            kv_backend=backend, kv_beta_init=beta_init, short_conv=('v37' in key))
-    _p = os.path.join(key, 'model.pt') if key not in CKPTS else CKPTS[key][0]
+    # 2026-11-30 修复：此处曾重新拼接 key 路径，丢掉了上面的 CKPT_ROOT 回退，导致放在 E: 盘的 GDN 基线
+    #   （如 full_gdn_320k）无法加载（此前所有 GDN checkpoint 都在 F: 盘，bug 潜伏未暴露）。path 已含回退逻辑。
+    _p = path
     assert_zip_integrity(_p, key)
     sd = torch.load(_p, map_location='cpu', weights_only=True)
     m.load_state_dict(sd)

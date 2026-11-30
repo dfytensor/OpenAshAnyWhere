@@ -1,0 +1,9 @@
+exit=0
+  dms@160k 窗口@1000  logits|Δ| mean 0.0786（logits std 的 2.0%）max 4.996（125%）| argmax 一致 98.44% | ppl 全序列 11.475 vs 解码 11.496 | 256 步显存变化 -8.9 MB
+  dms@160k 窗口@40000 logits|Δ| mean 0.0824（logits std 的 2.1%）max 0.938（24%）| argmax 一致 97.27% | ppl 全序列 5.931 vs 解码 5.912 | 256 步显存变化 -8.9 MB
+  O(1) 证据（batch 1，eager，no_grad）：
+     @ctx=128  40.6 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=1024 41.9 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=2048 40.6 ms/token | 状态 14.01 MB | 64 步解码进程显存变化 +0.0 MB
+     @ctx=2048 连续解码 72 步后进程显存变化 -166.4 MB | 状态 14.01 MB
+LOOM DECODE TEST DONE
