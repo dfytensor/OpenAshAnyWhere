@@ -39,6 +39,15 @@ def file_sha256(path, bufsize=16 << 20):
     return h.hexdigest()
 
 
+def raw_sha256(stream):
+    """对实际加载进内存的张量字节做哈希（不经磁盘）。
+    2026-12-01 加：此前只校验"做文件哈希的那次读"，而随后的 torch.load 是另一次读取——两次读到的不一致时门拦不住。
+    """
+    h = hashlib.sha256()
+    h.update(stream.contiguous().numpy())
+    return h.hexdigest()
+
+
 def _load_index():
     if os.path.exists(INDEX):
         with open(INDEX, encoding='utf-8') as f:
@@ -80,7 +89,8 @@ def build(zip_path):
     st = os.stat(zip_path)
     idx = _load_index()
     idx[os.path.abspath(zip_path)] = dict(size=st.st_size, mtime_ns=st.st_mtime_ns, zip_sha256=zsha,
-                                          flat=flat, flat_sha256=fsha, numel=int(stream.numel()), members=n)
+                                          flat=flat, flat_sha256=fsha, numel=int(stream.numel()), members=n,
+                                          raw_sha256=raw_sha256(stream))
     _save_index(idx)
     print('[fastdata] built flat cache in %.0fs (crc %.0fs | zip load %.0fs | save+verify+hash %.0fs): %s'
           ' (%d tokens)' % (time.time() - t0, t1 - t0, t2 - t1, time.time() - t2, flat, stream.numel()), flush=True)
@@ -106,7 +116,19 @@ def load_stream(zip_path):
         stream = torch.load(ent['flat'], map_location='cpu', weights_only=True)
         if stream.dtype != torch.int64 or int(stream.numel()) != ent['numel']:
             raise RuntimeError('[fastdata] flat cache dtype/numel mismatch - refusing to load')
-        print('[fastdata] loaded flat cache in %.0fs (sha256 %.0fs, verified): %s (%d tokens)' % (
+        # 第二道门：对实际加载进内存的张量字节做哈希（与文件哈希相互独立）
+        raw = raw_sha256(stream)
+        if 'raw_sha256' in ent:
+            if raw != ent['raw_sha256']:
+                raise RuntimeError(
+                    '[fastdata] INTEGRITY FAILURE: the loaded tensor bytes of %s do not match the recorded raw hash '
+                    '(expected %s..., got %s...). Refusing to load. The file hash passed, so the read path itself '
+                    'returned different data - treat this machine\'s storage/memory as untrustworthy until explained.'
+                    % (ent['flat'], ent['raw_sha256'][:16], raw[:16]))
+        else:
+            ent['raw_sha256'] = raw          # 旧索引条目（本字段加入前建立的缓存）：首次成功加载时补记
+            _save_index(idx)
+        print('[fastdata] loaded flat cache in %.0fs (sha256 %.0fs, file + loaded-tensor hashes verified): %s (%d tokens)' % (
             time.time() - t0, th, ent['flat'], stream.numel()), flush=True)
         return stream
     print('[fastdata] no usable cache for %s -> building (one-time, about 14 min)' % key, flush=True)
