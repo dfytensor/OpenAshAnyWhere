@@ -1,0 +1,22 @@
+C-Eval val：1250 题，48 科目，5-shot 字母 logit
+
+阶段             dms@160k   GDN@320k |      Δpp | 正确题数 dms / GDN
+预训               24.48%     26.56% |   -2.08  | 306 / 332
++SFT             24.40%     25.44% |   -1.04  | 305 / 318
++GRPO 200        27.60%     28.40% |   -0.80  | 345 / 355
++续训 500          26.80%     26.08% |   +0.72  | 335 / 326
+
+=== 预注册判读（机械执行）===
+1. SFT 健康度：dms SFT 验证 loss 逐点 1.281 1.163 1.096 1.062 1.048 → 末值 1.0481（首值 1.2812）；单调下降 4/4 段 → PASS
+2. SFT 后 C-Eval：dms 24.40% 对 GDN 25.44%，Δ -1.04pp → 劣于 GDN；统计上不可区分（|Δ| < 1.5pp）
+3. dms 链单调性：SFT 24.40 → GRPO 27.60 → 续训 26.80 → FAIL（非单调）
+   GDN 链：SFT 25.44% → GRPO 28.40% → 续训 26.08%
+4. 终点对比：dms 26.80% 对 GDN 26.08%，Δ +0.72pp（正确题 335 对 326，z≈0.35）→ 不劣于 GDN；统计上不可区分（z < 2）
+5. 参照（不同底座，仅作量级参考）：F1 旗舰的四阶段链 23 → 24.08 → 25.36 → 26.56%；随机线 25%
+6. 诚实条款：绝对水平受 0.5–2B token 预训练规模的本底限制；有效信号是同题配对差与链的单调性
+
+=== 逐科配对（终点阶段，dms 正确率 − GDN 正确率，pp；前 8 / 后 8）===
+  dms 领先最大：middle_school_geography +25  ideological_and_moral_cultivation +21  high_school_chinese +21  middle_school_physics +16  basic_medicine +16  veterinary_medicine +13  physician +10  teacher_qualification +9
+  dms 落后最大：college_physics -26  advanced_mathematics -21  high_school_biology -21  discrete_mathematics -19  operating_system -16  middle_school_politics -14  clinical_medicine -14  college_chemistry -12
+
+VERDICT: 链完整 | SFT 后 劣于 GDN | 终点 不劣于 GDN
