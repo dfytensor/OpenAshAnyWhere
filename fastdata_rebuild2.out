@@ -1,0 +1,4 @@
+[fastdata] INTEGRITY FAILURE: flat cache sha256 mismatch (expected 821c8b8a56068313..., got 9f10eaddb78163ea...). Quarantined as /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt.CORRUPT_20261202_074024; rebuilding from the source zip.
+[fastdata] building (/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt)
+[fastdata] built flat cache in 678s (crc 339s | zip load 271s | save+verify+hash 68s): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+cache ok: 357442165 torch.int64 | first 8 [895, 235, 6989, 20932, 22502, 3166, 20934, 22047]

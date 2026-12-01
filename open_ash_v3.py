@@ -116,7 +116,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -251,6 +251,9 @@ class MaxStateSuper(torch.nn.Module):
                 #        状态 + 独立读出），与身份记忆并列；逐头路由门（零初始化）决定混合比。
                 #        内容寻址 payload 为多步 CoT 的中间量提供专用内容寻址存储。
                 self.dm_state = dm_state
+                # v5.3 移位写入开关（默认关闭）：dm_shift=侧记忆、kv_shift=主记忆 MEM 头
+                self.dm_shift = bool(dm_shift) and bool(dm_state)
+                self.kv_shift = bool(kv_shift)
                 if dm_state:
                     self.dm_heads = dm_heads   # dm_heads 可配置（2026-11-30）；默认 4，与此前全部 checkpoint 逐位一致
                     self.dm_dim = 96
@@ -601,6 +604,12 @@ class MaxStateSuper(torch.nn.Module):
                     mh = self.mem_heads
                     g_f = torch.cat([torch.zeros_like(g_f[..., :mh]), g_f[..., mh:]], dim=-1)
                     beta_f = torch.cat([torch.ones_like(beta_f[..., :mh]), beta_f[..., mh:]], dim=-1)
+                    if self.kv_shift:
+                        # v5.3DMK: MEM 永久头移位写入——前一位置的键 → 当前 token 的值；其余头与非 MEM 路径不变。
+                        #          MEM 头的查询绑定当前位置自己的键（与写入键同源，匹配精确）
+                        k_shift = torch.cat([kk_f[:, :1, :mh], kk_f[:, :-1, :mh]], dim=1)
+                        qq_f = torch.cat([kk_f[:, :, :mh], qq_f[:, :, mh:]], dim=2)
+                        kk_f = torch.cat([k_shift, kk_f[:, :, mh:]], dim=2)
                 if self.kv_backend == 'delta_chunk':
                     # v3.9: 自研分块实现（纯 torch，autograd 反向；test_delta_chunk.py 全 PASS）
                     from delta_chunk import chunked_delta_rule
@@ -647,7 +656,14 @@ class MaxStateSuper(torch.nn.Module):
                     from fla.ops.delta_rule import chunk_delta_rule
                     d_k = self.dm_k(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     d_k = (d_k / (d_k.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
-                    d_q = self.dm_q(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_q = None
+                    if self.dm_shift:
+                        # v5.3DSK: 移位写入——用前一位置的键写当前 token 的值（上下文 → 下一 token 的转移记忆）；
+                        #          查询绑定当前位置自己的键（与写入键同源，匹配精确；dm_q 在此模式下不参与）
+                        d_q = d_k
+                        d_k = torch.cat([d_k[:, :1], d_k[:, :-1]], dim=1)
+                    if d_q is None:
+                        d_q = self.dm_q(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     if self.dm_qnorm:
                         d_q = (d_q / (d_q.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
                     d_v = self.dm_v(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
@@ -970,7 +986,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1000,7 +1016,7 @@ class DecoderLayer(torch.nn.Module):
                                                     kv_decay_grad=kv_decay_grad,
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
-                                                    dm_qnorm=dm_qnorm, dm_heads=dm_heads)
+                                                    dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1149,7 +1165,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1193,7 +1209,7 @@ class OpenASH_V3(torch.nn.Module):
                           kv_decay_grad=kv_decay_grad,
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
-                          dm_qnorm=dm_qnorm, dm_heads=dm_heads)
+                          dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights

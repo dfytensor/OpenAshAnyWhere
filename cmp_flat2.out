@@ -1,0 +1,10 @@
+differing bytes (current vs first-corrupt): 6
+  26516257 337 317
+  26516261  20   0
+  26516265  63  43
+  26516269  20   0
+1477718977  24   4
+1477719013   0  20
+current rebuilt-in-place file: tokens 357442165 | invalid token ids: 2 | at indices [3314436, 3314437]
+  token[184714776] = 18964  (correct values: 18964 / 21823)
+  token[184714780] = 21823  (correct values: 18964 / 21823)

@@ -109,10 +109,17 @@ def load_stream(zip_path):
         fsha = file_sha256(ent['flat'])
         th = time.time() - t0
         if fsha != ent['flat_sha256']:
-            raise RuntimeError(
-                '[fastdata] INTEGRITY FAILURE: flat cache %s sha256 mismatch (expected %s..., got %s...). '
-                'Refusing to load. Delete the flat file to rebuild from the source zip.'
-                % (ent['flat'], ent['flat_sha256'][:16], fsha[:16]))
+            # 2026-12-02：本机的缓存文件两次在 mtime 不变的情况下内容改变（单比特翻转簇）。
+            #   不再只报错：把坏文件改名隔离（保留取证），从源 zip（全量 CRC）重建。
+            bad = ent['flat'] + '.CORRUPT_' + time.strftime('%Y%m%d_%H%M%S')
+            os.replace(ent['flat'], bad)
+            del idx[key]
+            _save_index(idx)
+            print('[fastdata] INTEGRITY FAILURE: flat cache sha256 mismatch (expected %s..., got %s...). '
+                  'Quarantined as %s; rebuilding from the source zip.' % (ent['flat_sha256'][:16], fsha[:16], bad),
+                  flush=True)
+            print('[fastdata] building (%s)' % key, flush=True)
+            return build(zip_path)
         stream = torch.load(ent['flat'], map_location='cpu', weights_only=True)
         if stream.dtype != torch.int64 or int(stream.numel()) != ent['numel']:
             raise RuntimeError('[fastdata] flat cache dtype/numel mismatch - refusing to load')

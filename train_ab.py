@@ -338,6 +338,35 @@ def build(arch):
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
                           dm_state=True, dm_heads=8,
                           dm_gate=True)
+    if arch == 'v53dsk':
+        # v5.3DSK: 侧记忆移位写入——召回假说：把侧记忆从"同位置自联想"改成显式的"上下文 → 下一 token"转移记忆。
+        #        侧记忆用前一位置的键写当前 token 的值（k_{t-1} → v_t）；查询与键同源于一个上下文，匹配精确。
+        #        dms 的配方原样，零新增参数（105,197,148）；对照 dms@80k / dms@160k。
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True,
+                          dm_gate=True, dm_shift=True)
+    if arch == 'v53dmk':
+        # v5.3DMK: 主记忆 MEM 永久头移位写入——永久头存"上下文 → 下一 token"的转移表（永不遗忘），
+        #        其余 5 个学习衰减头保持对称写入（身份自命中不变）。dms 的配方原样，零新增参数。
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True,
+                          dm_gate=True, kv_shift=True)
     if arch == 'v53dml':
         # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DML: dms + Loom 读端口移植——侧记忆→主头的读端口由静态逐头标量改为逐 token 门控
@@ -724,9 +753,10 @@ def main():
     L = args.seq_len
 
     torch.manual_seed(2024)
-    # 完整性门 + 快速加载（v5.3 启动优化，2026-11-29）：实际被加载的文件每次启动做整文件 SHA-256（失败即拒载，
-    #   不依赖 mtime）；首次展开 flat 缓存约 14 分钟，之后约 2 分钟。原路径 = 逐成员 CRC 约 4 分钟 + 逐成员读取约 10 分钟。
+    # 完整性门 + 快速加载（v5.3 启动优化，2026-11-29）：实际被加载的文件每次启动做整文件 SHA-256
+    #   （缓存损坏时自动隔离并从源重建，不依赖 mtime）；原路径 = 逐成员 CRC 约 4 分钟 + 逐成员读取约 10 分钟。
     from fastdata import load_stream
+    from ckpt_guard import assert_zip_integrity
     stream = load_stream(args.data).cuda()
     n_val = 200_000
     val_stream = stream[-n_val:]
@@ -803,6 +833,7 @@ def main():
         # 续训（2026-11-29）：恢复模型/优化器/数据采样器/RNG 状态与日志，从存档的下一步接着跑。
         #   与不中断的运行数值等价：数据顺序由 gen 的状态决定，LR 调度只依赖 step，模型无其他随机性；
         #   等价性由 test_resume.sh 实测（不中断 300 步 对 150 步 + 续训 150 步，逐位比对）。
+        assert_zip_integrity(args.resume_from, 'resume state')
         st = torch.load(args.resume_from, map_location='cpu', weights_only=True)
         model.load_state_dict(st['model'])
         opt.load_state_dict(st['opt'])
@@ -811,6 +842,12 @@ def main():
         torch.cuda.set_rng_state_all(st['cuda_rng'])
         log, start_step, t_off = st['log'], int(st['step']) + 1, float(st['elapsed'])
         print(f'[{args.arch}] resumed from {args.resume_from} (saved at step {st["step"]}) -> continuing at step {start_step}')
+    def save_verified(obj, path):
+        # 写后即验（2026-12-02）：本机出现过多起"写入后数小时内、mtime 不变的静默损坏"。
+        #   落盘的模型与续训状态写完后立即做全量 CRC；失败即中止，不让坏档被后续流程沿用。
+        torch.save(obj, path)
+        assert_zip_integrity(path, os.path.basename(path))
+
     model.train()
     for step in range(start_step, args.steps + 1):
         lr = lr_at(step)
@@ -838,21 +875,21 @@ def main():
             log[-1]['val_loss'] = vl
             print(f'[{args.arch}]   >> val {vl:.4f} | ppl {math.exp(min(vl, 20)):.2f}')
         if args.save_every and step % args.save_every == 0 and step != args.steps:
-            torch.save(model.state_dict(), os.path.join(args.out, f'model_step{step}.pt'))
+            save_verified(model.state_dict(), os.path.join(args.out, f'model_step{step}.pt'))
             print(f'[{args.arch}]   checkpoint saved: model_step{step}.pt')
         if args.resume_every and step % args.resume_every == 0:
             rp = os.path.join(args.out, 'resume_latest.pt')
-            torch.save({'model': model.state_dict(), 'opt': opt.state_dict(), 'step': step,
-                        'gen_state': gen.get_state(), 'torch_rng': torch.get_rng_state(),
-                        'cuda_rng': torch.cuda.get_rng_state_all(), 'log': [dict(r) for r in log],
-                        'elapsed': (time.time() - t0) + t_off}, rp + '.tmp')
+            save_verified({'model': model.state_dict(), 'opt': opt.state_dict(), 'step': step,
+                           'gen_state': gen.get_state(), 'torch_rng': torch.get_rng_state(),
+                           'cuda_rng': torch.cuda.get_rng_state_all(), 'log': [dict(r) for r in log],
+                           'elapsed': (time.time() - t0) + t_off}, rp + '.tmp')
             os.replace(rp + '.tmp', rp)                 # 原子替换：崩溃也只会留下完整的旧档或完整的新档
             print(f'[{args.arch}]   resume state saved (step {step})')
         if args.stop_after and step >= args.stop_after:
             print(f'[{args.arch}] stop_after={args.stop_after} reached - exiting without final artifacts (test-only)')
             raise SystemExit(0)
 
-    torch.save(model.state_dict(), os.path.join(args.out, 'model.pt'))
+    save_verified(model.state_dict(), os.path.join(args.out, 'model.pt'))
     json.dump({'arch': args.arch, 'params': n_params, 'log': log},
               open(os.path.join(args.out, 'train_log.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
