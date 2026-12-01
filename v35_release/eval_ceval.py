@@ -18,6 +18,7 @@ sys.path.insert(0, r'F:\OpenASH2605')
 from open_ash_voc import OpenASHVoc
 from open_ash_v3 import OpenASH_V3
 from config import agent_voc_path
+from ckpt_guard import assert_zip_integrity   # 完整性门（2026-12-01 补：此前为裸 torch.load）
 
 CEVAL = r'F:\OpenASH2605\ceval_data'
 DEV = 'cuda'
@@ -43,10 +44,12 @@ def build(arch):
 
 
 def load_ckpt(m, path):
+    assert_zip_integrity(path, 'ceval checkpoint')
     sd = torch.load(path, map_location='cpu', weights_only=True)
     missing, unexpected = m.load_state_dict(sd, strict=False)
-    if missing:
-        print(f'  [warn] missing keys: {len(missing)} (e.g. {missing[:2]})')
+    if missing or unexpected:
+        raise SystemExit(f'[ceval] CONFIG DRIFT loading {path}: missing={missing[:3]} '
+                         f'unexpected={unexpected[:3]} - refusing')
 
 
 def main():

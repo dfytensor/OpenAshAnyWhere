@@ -18,10 +18,20 @@ sys.path.insert(0, r'F:\OpenASH2605')
 from open_ash_voc import OpenASHVoc
 from config import agent_voc_path
 from train_ab import build
+from ckpt_guard import assert_zip_integrity   # 完整性门（2026-12-01 补：此前为裸 torch.load）
 
 DEV = 'cuda'
 CEVAL = r'F:\OpenASH2605\ceval_data'
 LETTERS = ['A', 'B', 'C', 'D']
+
+
+def load_gated(m, path, label):
+    assert_zip_integrity(path, label)
+    ret = m.load_state_dict(torch.load(path, map_location='cpu', weights_only=True), strict=False)
+    if ret.missing_keys or ret.unexpected_keys:
+        raise SystemExit(f'[grpo] CONFIG DRIFT loading {label}: missing={ret.missing_keys[:3]} '
+                         f'unexpected={ret.unexpected_keys[:3]} - refusing')
+    print(f'{label} loaded clean from {path}')
 
 
 def fmt_row(r, with_ans):
@@ -29,6 +39,15 @@ def fmt_row(r, with_ans):
     if with_ans:
         s += r['answer'] + '\n\n'
     return s
+
+
+def logits_fwd(model, rows):
+    """logits 前向。FlaLMWrapper.forward 带 @torch.no_grad()（评测用），策略梯度需要带梯度的路径：
+    对该封装类直接调用内层模型（2026-12-01 补：GRPO 此前只跑过自家模型，GDN 基线首次进入该脚本时在此失败）。"""
+    if type(model).__name__ == 'FlaLMWrapper':
+        return model.model(input_ids=rows).logits
+    out, _ = model(rows)
+    return out
 
 
 def load_dev_pool(voc, n_rot=5):
@@ -78,15 +97,12 @@ def main():
 
     torch.manual_seed(2024)
     model = build(args.arch).to(DEV)
-    sd = torch.load(args.init, map_location='cpu', weights_only=True)
-    missing, unexpected = model.load_state_dict(sd, strict=False)
-    print(f'base loaded | missing={len(missing)} unexpected={len(unexpected)}')
+    load_gated(model, args.init, 'RL init')
     model.train()
 
     # KL 参照（冻结）：RL 起始策略，防 dev 过拟合漂移
     ref = build(args.arch).to(DEV)
-    ref.load_state_dict(torch.load(args.ref, map_location='cpu', weights_only=True),
-                        strict=False)
+    load_gated(ref, args.ref, 'KL reference')
     ref.eval()
     for p in ref.parameters():
         p.requires_grad_(False)
@@ -118,7 +134,7 @@ def main():
             rewards = (choices == gold).float()                     # (G,)
             adv = (rewards - rewards.mean()) / (rewards.std() + 1e-6)                     # (G,)
             # ---- 策略梯度：带梯度重前向（rollout 的 no-grad logits 仅用于采样）----
-            logits_g, _ = model(rows)
+            logits_g = logits_fwd(model, rows)
             lp_full = torch.log_softmax(logits_g[:, -1].float(), -1)  # (G,V)
             tok_lp = lp_full.gather(-1, letter_ids[choices].unsqueeze(-1)).squeeze(-1)  # logπ(选中)
             loss_pg = -(adv * tok_lp).sum() / args.group

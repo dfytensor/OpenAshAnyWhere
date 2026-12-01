@@ -1,0 +1,14 @@
+recorded hash of the ORIGINAL build (2026-11-29): 821c8b8a5606831397681262fe4b541c0084a9fe665d33c9582368c3a8d8556a
+recorded hash of the REBUILD      (2026-12-01): 821c8b8a5606831397681262fe4b541c0084a9fe665d33c9582368c3a8d8556a
+rebuild reproduces the original build exactly: True
+shapes (357442165,) (357442165,) | dtypes torch.int64 torch.int64
+differing token indices: [184714776, 184714780]
+  token[184714776]: bad id = 18948 | good id = 18964 | valid
+     good context ids  : [69, 20921, 21861, 2135, 18964, 18816, 12856, 20942, 21823]
+     bad  context ids  : [69, 20921, 21861, 2135, 18948, 18816, 12856, 20942, 68719498559]
+  token[184714780]: bad id = 68719498559 | good id = 21823 | OUT OF VOCAB
+     good context ids  : [18964, 18816, 12856, 20942, 21823, 150, 21068, 22190, 5872]
+     bad  context ids  : [18948, 18816, 12856, 20942, 68719498559, 150, 21068, 22190, 5872]
+invalid tokens: bad file 1 | good file 0 (vocab 23004)
+bad file is in the training portion (not the 200k val tail): True
+raw tensor sha256 of the rebuilt stream: 1697833783976793497e7c7cca0184b2f97f69d9884f832161bbf94cb5a8c86a

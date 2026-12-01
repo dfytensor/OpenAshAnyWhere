@@ -13,6 +13,7 @@ import torch
 
 sys.path.insert(0, r'F:\OpenASH2605')
 from train_ab import build
+from ckpt_guard import assert_zip_integrity   # 完整性门（2026-12-01 补：此前为裸 torch.load）
 
 DEV = 'cuda'
 SFT_DATA = r'F:\OpenASH2605\minimind_data\sft_cached_60000_384.pt'
@@ -36,6 +37,7 @@ def main():
     L = 384
 
     torch.manual_seed(2024)
+    assert_zip_integrity(args.data, 'sft data cache')
     sft = torch.load(args.data, map_location='cpu', weights_only=True)
     if isinstance(sft, (tuple, list)):
         sft = sft[0]
@@ -52,11 +54,12 @@ def main():
 
     torch.manual_seed(2024)
     model = build(args.arch).to(DEV)
+    assert_zip_integrity(args.base, 'sft base checkpoint')
     sd = torch.load(args.base, map_location='cpu', weights_only=True)
     missing, unexpected = model.load_state_dict(sd, strict=False)
     print(f'[{args.arch}] base loaded | missing={len(missing)} unexpected={len(unexpected)}')
-    if missing:
-        print('  missing e.g.:', missing[:3])
+    if missing or unexpected:
+        raise SystemExit(f'[sft] CONFIG DRIFT loading the base: missing={missing[:3]} unexpected={unexpected[:3]} - refusing')
 
     @torch.no_grad()
     def evaluate(n_win=256, bs=32):

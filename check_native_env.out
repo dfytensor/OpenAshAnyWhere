@@ -1,0 +1,36 @@
+torch 2.12.0+cu130 | cuda 13.0
+data CRC ok (100s)
+data loaded: 357442165 tokens (373s)
+remark: chunk_fwd.py:40:0: 2523 instructions in function
+remark: chunk_fwd.py:40:0: 2258 instructions in function
+remark: chunk_fwd.py:40:0: 2063 instructions in function
+remark: chunk_fwd.py:40:0: 2701 instructions in function
+remark: chunk_fwd.py:40:0: 2372 instructions in function
+remark: chunk_fwd.py:40:0: 2135 instructions in function
+remark: wy_fast.py:43:0: 5667 instructions in function
+remark: wy_fast.py:43:0: 5891 instructions in function
+remark: wy_fast.py:43:0: 6019 instructions in function
+remark: wy_fast.py:43:0: 3192 instructions in function
+remark: wy_fast.py:43:0: 3321 instructions in function
+remark: wy_fast.py:43:0: 3385 instructions in function
+remark: wy_fast.py:43:0: 1737 instructions in function
+remark: wy_fast.py:43:0: 1817 instructions in function
+remark: wy_fast.py:43:0: 1849 instructions in function
+remark: chunk_delta_h.py:59:0: 2719 instructions in function
+remark: chunk_delta_h.py:59:0: 3983 instructions in function
+remark: chunk_delta_h.py:59:0: 2150 instructions in function
+remark: chunk_delta_h.py:59:0: 3350 instructions in function
+remark: chunk_delta_h.py:59:0: 1660 instructions in function
+remark: chunk_delta_h.py:59:0: 2434 instructions in function
+remark: chunk_delta_h.py:59:0: 1348 instructions in function
+remark: chunk_delta_h.py:59:0: 2095 instructions in function
+remark: chunk_o.py:58:0: 1888 instructions in function
+remark: chunk_o.py:58:0: 1335 instructions in function
+remark: chunk_o.py:58:0: 1381 instructions in function
+remark: cumsum.py:34:0: 79 instructions in function
+remark: cumsum.py:34:0: 61 instructions in function
+remark: cumsum.py:34:0: 65 instructions in function
+remark: cumsum.py:34:0: 65 instructions in function
+(1) train-protocol val loss: native 2.0181 vs recorded 2.0182 | rel dev 0.006%
+(2) official bench @384    : native 7.5503 vs recorded 7.5506 | rel dev 0.004%
+NATIVE ENV CHECK: PASS - the Windows stack agrees with the training stack (tolerance 0.3%)
