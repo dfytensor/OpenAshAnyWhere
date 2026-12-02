@@ -1,0 +1,7 @@
+file bytes 2859539054 | differing bytes: 2
+offset span: 1319891096 .. 1319891120 (25 bytes) | clusters (gap>64B): 1
+  offset  1319891096: good d5 corrupt c5 | xor 10 (1 bit) | resume_latest.pt byte here: n/a
+  offset  1319891120: good 17 corrupt 07 | xor 10 (1 bit) | resume_latest.pt byte here: n/a
+total flipped bits: 2 | differing bytes: 2 | corrupt bytes equal to resume file at the same offset: 0
+token[164986387]: good 21461 -> corrupt 21445 (vocab 23004; valid: good=True corrupt=True)
+token[164986390]: good 22295 -> corrupt 22279 (vocab 23004; valid: good=True corrupt=True)
