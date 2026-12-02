@@ -22,6 +22,14 @@ if pgrep -f "train_ab.py|train_gdn160k.py" > /dev/null; then
 fi
 echo "recall4 precondition met: RECALL-3 verdict out and its chain finished $(date '+%F %T')" >> "$ST"
 
+# ---- 源码完整性门（2026-12-03）：本机出现多起 mtime 不变的静默数据损坏；发射前确认被跟踪的源码与 HEAD 一致 ----
+if ! git diff --quiet HEAD -- '*.py' '*.sh'; then
+  echo "recall4: tracked source files differ from git HEAD - refusing to launch $(date '+%F %T')" >> "$ST"
+  git diff --stat HEAD -- '*.py' '*.sh' >> "$ST" 2>&1
+  fail 0-source-drift
+fi
+echo "recall4 source integrity gate passed (tracked .py/.sh == HEAD $(git rev-parse --short HEAD)) $(date '+%F %T')" >> "$ST"
+
 gpu_ok() {
   wsl_venv/bin/python -c "import torch; x = torch.ones(64, 64, device='cuda'); assert float((x @ x).sum().item()) == 262144.0" > /dev/null 2>&1
 }
