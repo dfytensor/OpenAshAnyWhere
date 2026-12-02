@@ -1,0 +1,7 @@
+[fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+v53dsb dm_shift=True kv_shift=True | params 105197148
+逐 token 256 步     : |Δ| 均值 0.0009（std 的 0.2%）max 0.016 | argmax 一致 99.61%
+续块 128 + 解码 128: |Δ| 均值 0.0009（std 的 0.2%）max 0.016 | argmax 一致 100.00%
+state kv slot: s_kv (1, 8, 240, 240) s_dm (1, 4, 96, 96) k_prev (1, 3, 240) (1, 4, 96) | 携带状态 14.04 MB
+peak VRAM allocated: 0.81 GB
+DSB DECODE INIT TEST DONE

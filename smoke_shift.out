@@ -1,7 +1,12 @@
 [fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
-v53dms   params 105197148 (= dms) | 1 train step @bs8: loss 10.2034 | grads all finite: True | dm_shift=False kv_shift=False
-v53dsk   params 105197148 (= dms) | 1 train step @bs8: loss 10.1798 | grads all finite: True | dm_shift=True kv_shift=False
-v53dmk   params 105197148 (= dms) | 1 train step @bs8: loss 10.1820 | grads all finite: True | dm_shift=False kv_shift=True
-same-init forward |Δ| vs v53dms: v53dsk   0.0488（应明显大于 0）
-same-init forward |Δ| vs v53dms: v53dmk   0.0040（应明显大于 0）
+v53dms   params 105197148 (= dms) | 1 train step @bs1: loss 10.2628 | grads all finite: True | dm_shift=False kv_shift=False
+v53dsk   params 105197148 (= dms) | 1 train step @bs1: loss 10.1948 | grads all finite: True | dm_shift=True kv_shift=False
+v53dmk   params 105197148 (= dms) | 1 train step @bs1: loss 10.2399 | grads all finite: True | dm_shift=False kv_shift=True
+v53dsb   params 105197148 (= dms) | 1 train step @bs1: loss 10.1812 | grads all finite: True | dm_shift=True kv_shift=True
+same-init forward |Δ| v53dsk   vs v53dms  : 0.0490（应明显大于 0）
+same-init forward |Δ| v53dmk   vs v53dms  : 0.0040（应明显大于 0）
+same-init forward |Δ| v53dsb   vs v53dms  : 0.0493（应明显大于 0）
+same-init forward |Δ| v53dsb   vs v53dsk  : 0.0172（应明显大于 0）
+same-init forward |Δ| v53dsb   vs v53dmk  : 0.0493（应明显大于 0）
+peak VRAM allocated: 1.64 GB
 SHIFT SMOKE DONE

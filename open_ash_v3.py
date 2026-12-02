@@ -427,10 +427,20 @@ class MaxStateSuper(torch.nn.Module):
         if self.mem_extra and isinstance(s_kv, tuple):
             s_kv, S_mem_prev = s_kv
         # v5.3DM-decode: 侧记忆状态打包在 kv 槽位 (s_kv, s_dm)——O(1) 解码线程化
+        # v5.3DSK/DMK-decode（2026-12-03）：移位写入变体在 kv 槽位多带一位 k_prev = (MEM 头前一位置的键, 侧记忆前一位置的键)，
+        #   解码/续块时首位置用前一位置的键写入（与整段路径的移位语义一致）；非移位变体的状态布局不变
         s_dm_prev = None
+        k_prev = None
         if self.dm_state and isinstance(s_kv, tuple):
-            s_kv, s_dm_prev = s_kv
+            if len(s_kv) == 3:
+                s_kv, s_dm_prev, k_prev = s_kv
+            else:
+                s_kv, s_dm_prev = s_kv
+        elif (self.kv_shift or self.dm_shift) and isinstance(s_kv, tuple) and not torch.is_tensor(s_kv[1]):
+            s_kv, k_prev = s_kv
         s_dm_new = s_dm_prev
+        k_prev_new = (k_prev[0] if k_prev is not None else None,
+                      k_prev[1] if k_prev is not None else None)
         d_out_dec = None
         qq = None
         if self.kv_channel:
@@ -607,9 +617,16 @@ class MaxStateSuper(torch.nn.Module):
                     if self.kv_shift:
                         # v5.3DMK: MEM 永久头移位写入——前一位置的键 → 当前 token 的值；其余头与非 MEM 路径不变。
                         #          MEM 头的查询绑定当前位置自己的键（与写入键同源，匹配精确）
-                        k_shift = torch.cat([kk_f[:, :1, :mh], kk_f[:, :-1, :mh]], dim=1)
+                        #          序列首位置（无前一位置）写自己的键；续块时首位置用状态携带的前一位置的键
+                        mem_k_last = kk_f[:, -1, :mh]
+                        if k_prev is not None and k_prev[0] is not None:
+                            first_k = k_prev[0].to(kk_f.dtype).unsqueeze(1)
+                        else:
+                            first_k = kk_f[:, :1, :mh]
+                        k_shift = torch.cat([first_k, kk_f[:, :-1, :mh]], dim=1)
                         qq_f = torch.cat([kk_f[:, :, :mh], qq_f[:, :, mh:]], dim=2)
                         kk_f = torch.cat([k_shift, kk_f[:, :, mh:]], dim=2)
+                        k_prev_new = (mem_k_last, k_prev_new[1])
                 if self.kv_backend == 'delta_chunk':
                     # v3.9: 自研分块实现（纯 torch，autograd 反向；test_delta_chunk.py 全 PASS）
                     from delta_chunk import chunked_delta_rule
@@ -660,8 +677,14 @@ class MaxStateSuper(torch.nn.Module):
                     if self.dm_shift:
                         # v5.3DSK: 移位写入——用前一位置的键写当前 token 的值（上下文 → 下一 token 的转移记忆）；
                         #          查询绑定当前位置自己的键（与写入键同源，匹配精确；dm_q 在此模式下不参与）
+                        #          序列首位置写自己的键；续块时首位置用状态携带的前一位置的键
                         d_q = d_k
-                        d_k = torch.cat([d_k[:, :1], d_k[:, :-1]], dim=1)
+                        if k_prev is not None and k_prev[1] is not None:
+                            first_dk = k_prev[1].to(d_k.dtype).unsqueeze(1)
+                        else:
+                            first_dk = d_k[:, :1]
+                        d_k = torch.cat([first_dk, d_k[:, :-1]], dim=1)
+                        k_prev_new = (k_prev_new[0], d_q[:, -1])
                     if d_q is None:
                         d_q = self.dm_q(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     if self.dm_qnorm:
@@ -713,7 +736,13 @@ class MaxStateSuper(torch.nn.Module):
                                        + self.kv_beta_b.view(1, -1).float()).to(qq.dtype)
                 else:
                     bd = torch.sigmoid(self.kv_beta_fla).view(1, -1).to(qq.dtype)  # (B,H)
-                sv = torch.einsum('bhd,bhdv->bhv', kd, s_kv.to(qq.dtype))
+                kd_w = kd                                                 # 写入键
+                if self.kv_shift:
+                    # v5.3DMK-decode: MEM 头的写入键 = 前一位置的键（状态携带；无携带时写自己的键，即序列首位置语义）
+                    kp = (k_prev[0] if (k_prev is not None and k_prev[0] is not None)
+                          else kd[:, :self.mem_heads])
+                    kd_w = torch.cat([kp.to(kd.dtype), kd[:, self.mem_heads:]], dim=1)
+                sv = torch.einsum('bhd,bhdv->bhv', kd_w, s_kv.to(qq.dtype))
                 if self.state_split:
                     # v4.2: MEM 头组（0:2）在解码侧同样强制零衰减 + β=1（与训练一致）
                     mh = self.mem_heads
@@ -734,10 +763,14 @@ class MaxStateSuper(torch.nn.Module):
                     vd = kd
                 corr = vd - a_step.unsqueeze(-1) * sv                  # (B,H,D)
                 s_new = a_step[..., None, None] * s_kv.to(qq.dtype) \
-                    + (kd * bd.unsqueeze(-1)).unsqueeze(-1) * corr.unsqueeze(-2)  # (B,H,D,V)
+                    + (kd_w * bd.unsqueeze(-1)).unsqueeze(-1) * corr.unsqueeze(-2)  # (B,H,D,V)
                 qq_r = qq.to(qq.dtype).squeeze(2)
                 if self.kv_q_l2norm:
                     qq_r = qq_r / (qq_r.norm(dim=-1, keepdim=True) + 1e-6)
+                if self.kv_shift:
+                    # v5.3DMK-decode: MEM 头的查询 = 当前位置自己的键（与整段路径一致）
+                    qq_r = torch.cat([kd[:, :self.mem_heads], qq_r[:, self.mem_heads:]], dim=1)
+                    k_prev_new = (kd[:, :self.mem_heads].float(), k_prev_new[1])
                 r = torch.einsum('bhd,bhdv->bhv', qq_r, s_new) \
                     * float(self.kv_dh) ** -0.5                         # 锚定 chunk_fwd_o scale
                 if self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh:
@@ -763,7 +796,15 @@ class MaxStateSuper(torch.nn.Module):
                     #   输入按 prefill 同样口径取 bf16（q/k/v/β/g 均先舍入），递推本身 fp32。
                     d_k1 = self.dm_k(x).view(b, 1, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     d_k1 = (d_k1 / (d_k1.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
-                    d_q1 = self.dm_q(x).view(b, 1, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_q1 = None
+                    if self.dm_shift:
+                        # v5.3DSK-decode: 写入键 = 前一位置的键（状态携带；无携带时写自己的键），查询 = 当前位置自己的键
+                        d_q1 = d_k1
+                        d_k1 = (k_prev[1].to(d_q1.dtype).unsqueeze(1)
+                                if (k_prev is not None and k_prev[1] is not None) else d_q1)
+                        k_prev_new = (k_prev_new[0], d_q1[:, -1])
+                    if d_q1 is None:
+                        d_q1 = self.dm_q(x).view(b, 1, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     if self.dm_qnorm:
                         d_q1 = (d_q1 / (d_q1.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
                     d_v1 = self.dm_v(x).view(b, 1, self.dm_heads, self.dm_dim).to(torch.bfloat16)
@@ -866,7 +907,11 @@ class MaxStateSuper(torch.nn.Module):
         out = out_l.transpose(1, 2).contiguous().view(b, s, d)
 
         if self.kv_channel:
-            return out, (e[:, :, -1:], (s_kv_new, s_dm_new) if self.dm_state else s_kv_new)
+            kv_slot = (s_kv_new, s_dm_new) if self.dm_state else s_kv_new
+            if self.kv_shift or self.dm_shift:
+                # v5.3DSK/DMK-decode: 状态多带前一位置的键（MEM 头 / 侧记忆），供下一步解码或续块的首位置移位写入
+                kv_slot = (s_kv_new, s_dm_new, k_prev_new) if self.dm_state else (s_kv_new, k_prev_new)
+            return out, (e[:, :, -1:], kv_slot)
         return out, e[:, :, -1:]
 
     def gen_model(self, a, b, c, d, e):

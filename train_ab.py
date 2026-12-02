@@ -367,6 +367,21 @@ def build(arch):
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
                           dm_state=True,
                           dm_gate=True, kv_shift=True)
+    if arch == 'v53dsb':
+        # v5.3DSB: 合并移位写入——侧记忆（dsk）与主记忆 MEM 永久头（dmk）同时移位，两处都存"上下文 → 下一 token"的转移。
+        #        RECALL-2 筛选里两处单独生效（dmk 在 5/5 gap 领先 GDN@160k，dsk 3/5），改的是不同部件；本变体测二者是否叠加。
+        #        dms 的配方原样，零新增参数（105,197,148）；对照 dmk@80k / dms@80k / GDN@160k。
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True,
+                          dm_gate=True, dm_shift=True, kv_shift=True)
     if arch == 'v53dml':
         # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DML: dms + Loom 读端口移植——侧记忆→主头的读端口由静态逐头标量改为逐 token 门控
