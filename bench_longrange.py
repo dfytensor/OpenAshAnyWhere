@@ -78,6 +78,8 @@ def load_model(key):
                     ('full_v53dms8_120k', 'v53dms8'), ('full_v53dms8_160k', 'v53dms8'),
                     # RECALL-2 筛选（移位写入）
                     ('full_v53dsk_80k', 'v53dsk'), ('full_v53dmk_80k', 'v53dmk'),
+                    # RECALL-3 终局（主记忆 MEM 头移位写入，4 epoch 等 token 对局 + 3 epoch 中途点）
+                    ('full_v53dmk_120k', 'v53dmk'), ('full_v53dmk_160k', 'v53dmk'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

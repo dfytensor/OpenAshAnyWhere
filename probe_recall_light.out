@@ -1,0 +1,10 @@
+data loaded on CPU in 481s (357442165 tokens)
+remark: cumsum.py:34:0: 81 instructions in function
+remark: cumsum.py:34:0: 63 instructions in function
+remark: cumsum.py:34:0: 67 instructions in function
+remark: cumsum.py:34:0: 67 instructions in function
+dsk@80k   A@384 ppl 7.97 (53s) | recall g32 rep 2.37 gain +1.43  g64 rep 2.43 gain +1.43  g128 rep 3.04 gain +0.81  g256 rep 3.50 gain +0.43  g384 rep 3.76 gain +0.04  | 223s
+dms@80k   A@384 ppl 8.10 (51s) | recall g32 rep 2.59 gain +1.18  g64 rep 2.70 gain +1.20  g128 rep 3.16 gain +0.69  g256 rep 3.65 gain +0.36  g384 rep 3.83 gain +0.00  | 213s
+GDN@160k  A@384 ppl 8.10 (24s) | recall g32 rep 2.35 gain +1.39  g64 rep 2.39 gain +1.38  g128 rep 2.93 gain +0.78  g256 rep 3.37 gain +0.48  g384 rep 3.69 gain +0.07  | 91s
+peak VRAM allocated by this probe: 0.80 GB
+LIGHT RECALL PROBE DONE -> probe_recall_light.json

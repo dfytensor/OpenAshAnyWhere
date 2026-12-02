@@ -1,0 +1,7 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_recall2_screen.json
+config-drift lines: 0
+[load full_v53dsk_80k] arch=v53dsk params=105,197,148 missing=0 unexpected=0
+[load full_v53dmk_80k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dms_80k] arch=v53dms params=105,197,148 missing=0 unexpected=0
+结果已存 longrange_results.json
