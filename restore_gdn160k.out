@@ -1,0 +1,24 @@
+current: 425203462 bytes | backup: 425203462 bytes
+backup CRC: OK
+differing bytes (backup vs current): 18
+  offset  162079492: good bf corrupt af | xor 10 (1 bit)
+  offset  162079504: good 6d corrupt 7d | xor 10 (1 bit)
+  offset  162079508: good c5 corrupt d5 | xor 10 (1 bit)
+  offset  162079516: good 10 corrupt 00 | xor 10 (1 bit)
+  offset  162079528: good 95 corrupt 85 | xor 10 (1 bit)
+  offset  162079540: good d1 corrupt c1 | xor 10 (1 bit)
+  offset  162079552: good 4b corrupt 5b | xor 10 (1 bit)
+  offset  162079604: good 0b corrupt 1b | xor 10 (1 bit)
+  offset  162079656: good 1f corrupt 0f | xor 10 (1 bit)
+  offset  162079660: good a4 corrupt b4 | xor 10 (1 bit)
+  offset  162079680: good e8 corrupt f8 | xor 10 (1 bit)
+  offset  162079736: good 7f corrupt 6f | xor 10 (1 bit)
+  offset  162081568: good 40 corrupt 50 | xor 10 (1 bit)
+  offset  162081572: good e1 corrupt f1 | xor 10 (1 bit)
+  offset  162081576: good e6 corrupt f6 | xor 10 (1 bit)
+  offset  162081580: good b8 corrupt a8 | xor 10 (1 bit)
+  offset  162081732: good c4 corrupt d4 | xor 10 (1 bit)
+  offset  162081752: good b2 corrupt a2 | xor 10 (1 bit)
+quarantined current file -> /mnt/f/OpenASH2605/full_gdn_160k/model.pt.CORRUPT_20261204_073348
+restored from backup; CRC of the restored file: OK
+RESTORE DONE

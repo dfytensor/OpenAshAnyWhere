@@ -1,0 +1,4 @@
+92aa431ecff951217c80d673f96d5a78e9642daf63af9779b4efe048876ca00d  /mnt/e/OpenASH_loom/full_v53dmk_160k/model.pt
+92aa431ecff951217c80d673f96d5a78e9642daf63af9779b4efe048876ca00d  /mnt/f/OpenASH2605/full_v53dmk_160k/model.pt
+17d883cbf6e662412b250596a90bc17856d288e89f51581cd4c6ec699a5101fe  /mnt/e/OpenASH_loom/full_v53dmk_160k/model_step120000.pt
+17d883cbf6e662412b250596a90bc17856d288e89f51581cd4c6ec699a5101fe  /mnt/f/OpenASH2605/full_v53dmk_160k/model_step120000.pt
