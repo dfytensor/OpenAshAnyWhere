@@ -1,0 +1,6 @@
+torch 2.12.0+cu130 | cuda 13.0
+data CRC ok (146s)
+data loaded: 357442165 tokens (521s)
+(1) train-protocol val loss: native 2.0313 vs recorded 2.0313 | rel dev 0.002%
+(2) official bench @384    : native 7.6396 vs recorded 7.6396 | rel dev 0.001%
+NATIVE ENV CHECK (dmk@160k): PASS - the Windows stack agrees with the training stack (tolerance 0.3%)
