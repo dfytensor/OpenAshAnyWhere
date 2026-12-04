@@ -1,0 +1,9 @@
+[fastdata] loaded flat cache in 39s (sha256 20s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+L=2048 windows=97 | MEM heads 0..2 of 8 | pos clamp 383
+a_mem 1.0  a_write 1.0  a_dm 1.0  | overall ppl 6.998 | near(64-384) 7.310 | far(1024-2048) 6.926
+a_mem 0.9  a_write 1.0  a_dm 1.0  | overall ppl 6.963 | near(64-384) 7.310 | far(1024-2048) 6.867
+a_mem 0.5  a_write 1.0  a_dm 1.0  | overall ppl 7.053 | near(64-384) 7.310 | far(1024-2048) 6.961
+a_mem 0.0  a_write 1.0  a_dm 1.0  | overall ppl 7.300 | near(64-384) 7.310 | far(1024-2048) 7.262
+a_mem 1.0  a_write 1.0  a_dm 0.0  | overall ppl 7.390 | near(64-384) 7.310 | far(1024-2048) 7.403
+a_mem 1.0  a_write 0.5  a_dm 1.0  | overall ppl 7.005 | near(64-384) 7.310 | far(1024-2048) 6.937
+saved -> diag_mem_decay_ablate.json | DIAG MEM DECAY ABLATE DONE
