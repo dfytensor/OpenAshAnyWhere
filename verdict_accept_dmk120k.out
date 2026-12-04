@@ -1,0 +1,22 @@
+C-Eval val：1250 题，48 科目，5-shot 字母 logit
+
+阶段              dmk@120k   GDN@320k |      Δpp | 正确题数 dmk120k / GDN | dmk@160k（参照）
+预训                23.36%     26.56% |   -3.20  | 292 / 332 | 23.12%
++SFT              23.44%     25.44% |   -2.00  | 293 / 318 | 22.72%
++GRPO 200         27.44%     28.40% |   -0.96  | 343 / 355 | 26.24%
++续训 500           28.40%     26.08% |   +2.32  | 355 / 326 | 27.36%
+
+=== 预注册判读（机械执行）===
+0. SFT 健康度：验证 loss 逐点 1.277 1.160 1.095 1.062 1.048 → 末值 1.0479（首值 1.2768）；单调下降 4/4 段 → PASS
+1. 【主判据】底座检验：dmk@120k 底座的 SFT 终点验证 loss 1.0479  对  dmk@160k 底座的 1.0370（+0.0109）；参照 dms 1.0481、GDN 0.9775 → 不成立：预训练困惑度的优势没有传导到下游
+2. SFT 后 C-Eval（只记录）：dmk@120k 23.44% 对 GDN 25.44%（Δ -2.00pp）；dmk@160k 底座为 22.72%
+3. 链单调性：SFT 23.44 → GRPO 27.44 → 续训 28.40 → PASS（单调不降）（dmk@160k 底座：22.72 → 26.24 → 27.36）
+4. 终点：dmk@120k 28.40% 对 GDN 26.08%，Δ +2.32pp（正确题 355 对 326，z≈1.11）→ 不劣于 GDN；统计上不可区分（z < 2）
+5. 旗舰候选规则：主判据成立 且 链单调 且 终点不劣于 GDN → dmk@120k 列为旗舰候选（待第二种子确认后替换 dmk@160k）；否则 dmk@160k 不变
+   → dmk@160k 保持为旗舰
+
+=== 逐科配对（终点阶段，dmk@120k 正确率 − GDN 正确率，pp；前 8 / 后 8）===
+  dmk@120k 领先最大：middle_school_geography +25  teacher_qualification +23  law +17  ideological_and_moral_cultivation +16  art_studies +15  fire_engineer +13  high_school_mathematics +11  operating_system +11
+  dmk@120k 落后最大：computer_network -32  college_chemistry -25  college_physics -21  accountant -16  chinese_language_and_literature -9  veterinary_medicine -9  high_school_biology -5  high_school_chemistry -5
+
+VERDICT: 链完整 | SFT 健康 PASS | 底座检验 不成立 | 链单调 PASS | 终点 不劣于 GDN
