@@ -1,0 +1,16 @@
+﻿鎬诲弬鏁?105197148
+璇嶅祵鍏ワ紙鍥犲瓙鍖?E 23004脳192 + P 192脳768锛?                       4,564,224    4.3%
+杈撳嚭澶?head_score锛?68 鈫?23004锛屼笉涓庤瘝宓屽叆缁戝畾锛?                   17,667,072   16.8%
+浣嶇疆宓屽叆 pos_em锛?048 脳 768锛?                                1,572,864    1.5%
+姣忓眰路鐮佹湰 state_em + state_proj锛?3004脳64 鈫?768锛?           10,649,856   10.1%
+姣忓眰路琛板噺鏈€澶у€奸€氶亾锛坈ombined + 铻嶅悎绯绘暟 + decay锛?                   12,399,331   11.8%
+姣忓眰路鐭嵎绉?                                                    26,880    0.0%
+姣忓眰路涓昏蹇?鍐欏叆渚э紙q_proj / k_extra_proj / 尾锛?                 16,528,736   15.7%
+姣忓眰路涓昏蹇?璇诲嚭渚э紙W_out_state / aux / 杈撳嚭闂?/ kv_out锛?           4,516,568    4.3%
+姣忓眰路渚ц蹇嗭紙dm_k/q/v/o + 闂ㄦ帶琛板噺 + 璺敱锛?                         8,301,356    7.9%
+姣忓眰路MoE-FFN锛? 涓撳 脳 896 + 璺敱锛?                           28,947,982   27.5%
+姣忓眰路Norm                                                    22,272    0.0%
+鏈綊绫? {'decoder_layers.0.self_attention_linear.kv_gate': 1, 'decoder_layers.1.self_attention_linear.kv_gate': 1, 'decoder_layers.2.self_attention_linear.kv_gate': 1, 'decoder_layers.3.self_attention_linear.kv_gate': 1, 'decoder_layers.4.self_attention_linear.kv_gate': 1, 'decoder_layers.5.self_attention_linear.kv_gate': 1, 'decoder_layers.6.self_attention_linear.kv_gate': 1}
+姣忓眰鎼哄甫鐘舵€侊細涓昏蹇?MEM 澶?172,800 + WRITE 澶?288,000 + 渚ц蹇?36,864 + 鏈€澶у€肩姸鎬?768 + 鍗风Н缂撳啿 2304 = 500,736 涓诞鐐规暟
+鍏ㄦā鍨嬫惡甯︾姸鎬?鈮?14.02 MB锛坒p32锛屼笉鍚Щ浣嶉敭涓?norm锛?
+缁撴瀯锛氳瘝琛?23004 | 闅愮淮 768 | 灞傛暟 7 | 澶?8 脳 96 | 涓昏蹇嗛敭瀹?240锛堣韩浠?96 + 瀛︿範 144锛墊 MEM 澶?3 / WRITE 澶?5 | 渚ц蹇?4 澶?脳 96 | 鐭嵎绉牳 4 | FFN 涓撳 2 脳 896锛坱op-2锛屽叏閮ㄦ縺娲伙級| 浣嶇疆宓屽叆 2048 琛?
