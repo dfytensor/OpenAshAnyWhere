@@ -56,6 +56,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ckpt', required=True)
     ap.add_argument('--arch', default='v35')
+    # 诊断用参数（2026-12-04）：默认值 = 官方口径（该科目 dev 全部样例做 few-shot、截到最后 1500 token），文件名不带后缀
+    ap.add_argument('--shots', type=int, default=-1, help='few-shot 样例数；-1 = dev 全部（官方口径）')
+    ap.add_argument('--max_len', type=int, default=1500, help='提示保留的最后 N 个 token')
+    ap.add_argument('--dump_preds', default='', help='诊断用：把逐题预测 (subject, gold, pred) 存成 json；默认不存')
     args = ap.parse_args()
 
     voc = OpenASHVoc(agent_voc_path=agent_voc_path)
@@ -65,11 +69,11 @@ def main():
     m.eval()
 
     ans_tok = {L: voc.encode(L)[0] for L in LETTERS}
-    print('letter token ids:', ans_tok)
+    print('letter token ids:', ans_tok, '| shots:', args.shots, '| max_len:', args.max_len)
 
     @torch.no_grad()
     def answer_letter(model, prompt):
-        ids = voc.encode(prompt)[-1500:]
+        ids = voc.encode(prompt)[-args.max_len:]
         x = torch.tensor([ids], device=DEV)
         with torch.autocast('cuda', dtype=torch.bfloat16):
             logits, _ = model(x)
@@ -86,6 +90,7 @@ def main():
     subjects = [os.path.basename(f).replace('_dev.parquet', '') for f in files]
 
     per_subject, total_correct, total_n = {}, 0, 0
+    preds = []
     for si, subj in enumerate(subjects):
         dev = pd.read_parquet(os.path.join(CEVAL, f'{subj}_dev.parquet'))
         val_pq = os.path.join(CEVAL, f'{subj}_val.parquet')
@@ -103,11 +108,14 @@ def main():
         val = pd.read_parquet(val_pq)
         if 'answer' not in val.columns:
             continue
-        shots = ''.join(fmt_row(r, True) for _, r in dev.iterrows())
+        dev_rows = list(dev.iterrows())
+        shot_rows = dev_rows if args.shots < 0 else dev_rows[:args.shots]
+        shots = ''.join(fmt_row(r, True) for _, r in shot_rows)
         correct = 0
         for _, r in val.iterrows():
             prompt = shots + fmt_row(r, False)
             pred = answer_letter(m, prompt)
+            preds.append({'subject': subj, 'gold': r['answer'], 'pred': pred})
             correct += (pred == r['answer'])
         acc = correct / len(val)
         per_subject[subj] = acc
@@ -124,10 +132,17 @@ def main():
         print(f'  top: {s} {a * 100:.0f}%')
     for s, a in sorted(per_subject.items(), key=lambda x: x[1])[:8]:
         print(f'  low: {s} {a * 100:.0f}%')
-    out = {'ckpt': args.ckpt, 'acc': acc, 'n': total_n, 'per_subject': per_subject}
+    out = {'ckpt': args.ckpt, 'acc': acc, 'n': total_n, 'per_subject': per_subject,
+           'shots': args.shots, 'max_len': args.max_len}
     base = os.path.basename(os.path.dirname(args.ckpt)) or os.path.splitext(os.path.basename(args.ckpt))[0]
+    if not (args.shots < 0 and args.max_len == 1500):          # 非官方口径的文件名带后缀，不覆盖官方结果
+        base += f'_s{max(args.shots, 0)}_l{args.max_len}'
+    if args.dump_preds:
+        base += '_preds'
     json.dump(out, open(f'ceval_{base}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'saved ceval_{base}.json')
+    if args.dump_preds:
+        json.dump(preds, open(args.dump_preds, 'w', encoding='utf-8'), ensure_ascii=False)
 
 
 if __name__ == '__main__':
