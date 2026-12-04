@@ -1,0 +1,18 @@
+﻿2026-12-04 07:58:01 accept-dmk chain start (paired: dmk@160k now vs GDN@320k chain of 2026-12-01)
+2026-12-04 07:58:01 sft_dmk start
+2026-12-04 09:15:58 sft_dmk exit=0
+2026-12-04 09:15:58 ceval_pre_dmk start
+2026-12-04 09:22:52 ceval_pre_dmk exit=0
+2026-12-04 09:22:52 ceval_sft_dmk start
+2026-12-04 09:29:40 ceval_sft_dmk exit=0
+2026-12-04 09:29:40 grpo_dmk start
+2026-12-04 10:07:16 grpo_dmk exit=0
+2026-12-04 10:07:16 ceval_grpo_dmk start
+2026-12-04 10:14:00 ceval_grpo_dmk exit=0
+2026-12-04 10:14:00 grpo_c_dmk start
+2026-12-04 14:00:15 grpo_c_dmk exit=0
+2026-12-04 14:00:15 ceval_grpo_c_dmk start
+2026-12-04 14:07:04 ceval_grpo_c_dmk exit=0
+2026-12-04 14:07:04 verdict_dmk start
+2026-12-04 14:07:05 verdict_dmk exit=0
+2026-12-04 14:07:05 accept-dmk chain DONE

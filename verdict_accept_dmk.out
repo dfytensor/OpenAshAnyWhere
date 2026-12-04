@@ -1,0 +1,22 @@
+C-Eval val：1250 题，48 科目，5-shot 字母 logit
+
+阶段             dmk@160k   GDN@320k |      Δpp | 正确题数 dmk / GDN | dms@160k（参照）
+预训               23.12%     26.56% |   -3.44  | 289 / 332 | 24.48%
++SFT             22.72%     25.44% |   -2.72  | 284 / 318 | 24.40%
++GRPO 200        26.24%     28.40% |   -2.16  | 328 / 355 | 27.60%
++续训 500          27.36%     26.08% |   +1.28  | 342 / 326 | 26.80%
+
+=== 预注册判读（机械执行；条文与 ACCEPT-终局逐字相同）===
+1. SFT 健康度：dmk SFT 验证 loss 逐点 1.268 1.150 1.085 1.051 1.037 → 末值 1.0370（首值 1.2676）；单调下降 4/4 段 → PASS
+2. SFT 后 C-Eval：dmk 22.72% 对 GDN 25.44%，Δ -2.72pp → 劣于 GDN；差异超出噪声带
+3. dmk 链单调性：SFT 22.72 → GRPO 26.24 → 续训 27.36 → PASS（单调不降）
+   GDN 链：SFT 25.44% → GRPO 28.40% → 续训 26.08%
+4. 终点对比：dmk 27.36% 对 GDN 26.08%，Δ +1.28pp（正确题 342 对 326，z≈0.62）→ 不劣于 GDN；统计上不可区分（z < 2）
+5. 参照（不同底座，仅作量级参考）：F1 旗舰的四阶段链 23 → 24.08 → 25.36 → 26.56%；随机线 25%
+6. 诚实条款：绝对水平受 0.5–2B token 预训练规模的本底限制；有效信号是同题配对差与链的单调性
+
+=== 逐科配对（终点阶段，dmk 正确率 − GDN 正确率，pp；前 8 / 后 8）===
+  dmk 领先最大：middle_school_mathematics +26  middle_school_geography +25  legal_professional +22  ideological_and_moral_cultivation +21  middle_school_physics +11  high_school_geography +11  basic_medicine +11  business_administration +9
+  dmk 落后最大：college_physics -26  computer_network -26  college_chemistry -25  advanced_mathematics -16  middle_school_politics -14  chinese_language_and_literature -13  education_science -10  art_studies -9
+
+VERDICT: 链完整 | SFT 健康 PASS | SFT 后 劣于 GDN | 链单调 PASS | 终点 不劣于 GDN
