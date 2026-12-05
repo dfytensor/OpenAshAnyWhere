@@ -11,8 +11,8 @@ $cp = Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0'
 "CPU {0}" -f $cp.ProcessorNameString.Trim()
 function Rev($bytes) { if ($bytes -and $bytes.Length -ge 4) { '0x' + ((($bytes[3], $bytes[2], $bytes[1], $bytes[0]) | ForEach-Object { '{0:X2}' -f $_ }) -join '') } else { '(none)' } }   # first DWORD, little-endian in the registry
 $cur = Rev $cp.'Update Revision'; $prev = Rev $cp.'Previous Update Revision'
-"microcode revision (current): 0x$cur"
-"microcode revision (previous): 0x$prev"
+"microcode revision (current): $cur"
+"microcode revision (previous): $prev"
 "before the update the loaded microcode was 0x011F; the fixes for 13th/14th-gen instability are in 0x12B (and later 0x12F)"
 "=== memory as configured now ==="
 Get-CimInstance Win32_PhysicalMemory | Select-Object -First 4 | ForEach-Object { "{0}  {1} GB  configured {2} MHz" -f $_.DeviceLocator, [math]::Round($_.Capacity / 1GB), $_.ConfiguredClockSpeed }

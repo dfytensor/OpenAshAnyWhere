@@ -1,11 +1,11 @@
-﻿=== now 2026-12-05 11:32:59 ===
-last boot 2026-10-26 18:31:56  (up 57,181.1 min)
+﻿=== now 2026-12-05 11:34:09 ===
+last boot 2026-10-26 18:31:56  (up 57,182.2 min)
 === BIOS ===
 BIOS version 1604  released 2023-12-15   (target: 1846; before: 1604 / 2023-12-15)
 === CPU / microcode ===
 CPU Intel(R) Core(TM) i7-14700KF
-microcode revision (current): 0x0x0000011F
-microcode revision (previous): 0x0x0000011F
+microcode revision (current): 0x0000011F
+microcode revision (previous): 0x0000011F
 before the update the loaded microcode was 0x011F; the fixes for 13th/14th-gen instability are in 0x12B (and later 0x12F)
 === memory as configured now ===
 Controller0-DIMM0  16 GB  configured 4200 MHz
