@@ -1,16 +1,16 @@
-[fastdata] loaded flat cache in 43s (sha256 21s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[fastdata] loaded flat cache in 39s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 === A. 定律 #5：HEAD 版 vs 工作区版（训练/bench 路径逐位；dms 另查 60 步解码）===
   v53dms  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（28 个共同张量）| 解码 60 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
-  v53dmk  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（28 个共同张量）| 解码 0 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
-  v53dsk  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（28 个共同张量）| 解码 0 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
+  v53dmk  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（35 个共同张量）| 解码 0 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
+  v53dsk  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（35 个共同张量）| 解码 0 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
 
 === B. 解码一致性（整段前向 vs 增量；autocast bf16；偏差 = logits |Δ| 均值 / 整段 logits 标准差）===
   v53dms  HEAD | 逐 token 256 步: |Δ| 均值 0.0786（std 的  1.9%）max 4.996 | argmax 一致 98.44% | 续块 128 + 解码 128: |Δ| 均值 0.0891（std 的  2.1%）max 4.414 | argmax 一致 97.66% | 
   v53dms  工作区 | 逐 token 256 步: |Δ| 均值 0.0786（std 的  1.9%）max 4.996 | argmax 一致 98.44% | 续块 128 + 解码 128: |Δ| 均值 0.0891（std 的  2.1%）max 4.414 | argmax 一致 97.66% | 
-  v53dmk  HEAD | 逐 token 256 步: |Δ| 均值 1.4440（std 的 47.0%）max 15.438 | argmax 一致 65.23% | 续块 128 + 解码 128: |Δ| 均值 0.8388（std 的 27.3%）max 16.875 | argmax 一致 81.25% | 
+  v53dmk  HEAD | 逐 token 256 步: |Δ| 均值 0.0360（std 的  1.2%）max 0.320 | argmax 一致 99.61% | 续块 128 + 解码 128: |Δ| 均值 0.0518（std 的  1.7%）max 3.672 | argmax 一致 99.61% | 
   v53dmk  工作区 | 逐 token 256 步: |Δ| 均值 0.0360（std 的  1.2%）max 0.320 | argmax 一致 99.61% | 续块 128 + 解码 128: |Δ| 均值 0.0518（std 的  1.7%）max 3.672 | argmax 一致 99.61% | 
-  v53dsk  HEAD | 逐 token 256 步: |Δ| 均值 2.5790（std 的 79.6%）max 26.281 | argmax 一致 39.84% | 续块 128 + 解码 128: |Δ| 均值 1.2646（std 的 39.0%）max 25.469 | argmax 一致 71.48% | 
+  v53dsk  HEAD | 逐 token 256 步: |Δ| 均值 0.0452（std 的  1.4%）max 0.344 | argmax 一致 99.61% | 续块 128 + 解码 128: |Δ| 均值 0.0603（std 的  1.9%）max 3.062 | argmax 一致 98.83% | 
   v53dsk  工作区 | 逐 token 256 步: |Δ| 均值 0.0452（std 的  1.4%）max 0.344 | argmax 一致 99.61% | 续块 128 + 解码 128: |Δ| 均值 0.0603（std 的  1.9%）max 3.062 | argmax 一致 98.83% | 
 
 SHIFT DECODE REGRESSION (law #5 layer): PASS
-peak VRAM allocated: 1.44 GB
+peak VRAM allocated: 1.40 GB

@@ -1,5 +1,6 @@
 import time
 import math
+import contextlib
 
 import torch
 import torch.nn.functional as F
@@ -88,6 +89,29 @@ class ReadChannel(torch.nn.Module):
                                    vt.transpose(1, 2).reshape(B, 1, -1)], 1)[:, -self.window:])
         o = o.transpose(1, 2).reshape(B, T, -1)
         return x + self.gate * self.W_o(o), new_ring
+
+
+class _PosCodeLookup(torch.autograd.Function):
+    """v5.3DMP（2026-12-05）：位置码本查表——前向与 F.embedding 逐位相同（checkpoint 格式不变）；
+    反向用 float64 的 one-hot 矩阵乘做固定顺序的累加。
+    背景：nn.Embedding 的 CUDA 反向对"同一行被多个样本命中"的贡献用原子加累加，顺序不定
+    （位置码本的每一行被 32 个序列各命中一次），使续训后该参数有末位差异（实测每层 1–9 个元素、≤ 3.7e-9）。"""
+
+    @staticmethod
+    def forward(ctx, weight, idx):
+        ctx.save_for_backward(idx)
+        ctx.num_embeddings = weight.shape[0]
+        return F.embedding(idx, weight)
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        (idx,) = ctx.saved_tensors
+        ac = torch.autocast('cuda', enabled=False) if grad_out.is_cuda else contextlib.nullcontext()
+        with ac:
+            onehot = F.one_hot(idx.reshape(-1), ctx.num_embeddings).to(torch.float64)       # (N, P)
+            g = grad_out.reshape(-1, grad_out.shape[-1]).to(torch.float64)                 # (N, r)
+            gw = (onehot.t() @ g).to(grad_out.dtype)                                       # (P, r)
+        return gw, None
 
 
 class MaxStateSuper(torch.nn.Module):
@@ -423,7 +447,7 @@ class MaxStateSuper(torch.nn.Module):
         #   记忆的键（下方 cc_perm）只用 token 身份 c_tok：键里混入绝对位置会让换位重复的段落对不上转移表。
         if self.state_pos:
             p_idx = torch.arange(pos_offset, pos_offset + s, device=x.device).clamp(max=self.pos_rows - 1).expand(b, s)
-            c_pos = self.state_pos_proj(self.state_pos_em(p_idx)).view(b, s, self.d_head, self.heads).permute(0, 2, 1, 3)
+            c_pos = self.state_pos_proj(_PosCodeLookup.apply(self.state_pos_em.weight, p_idx)).view(b, s, self.d_head, self.heads).permute(0, 2, 1, 3)
             c = c + c_pos * self.pos_scale
 
         # e = 衰减最大值扫描（v3.1）

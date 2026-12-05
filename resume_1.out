@@ -1,0 +1,52 @@
+﻿=== resume_1 start 2026-12-05 12:12:33 | WSL uptime: 0 min ===
+######## 0. DMuon 鍓湰锛堝箓绛夛級 ########
+source: /mnt/f/澶稿厠/dmuon-main/dmuon-main | version: 0.2.0 | package tree sha256: f7167b6d2d78c0b0
+installed: 74 .py files -> /root/dmuon_pkg/dmuon (via /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/dmuon_ext4.pth)
+import dmuon (1st, cold pyc): 57.2s | version 0.2.0 | backend: Gram NS 路 kernel=cublas (SM89, universal fallback)
+import dmuon (2nd, warm pyc): 66.8s
+######## 1. GPU 浣撴 ########
+WSL uptime: 2 min
+exit=0
+basic matmul                                 OK   (0.32s) -194958.1
+allocator: 1 GB empty + free                 OK   (0.03s) 0.0
+CUDA graph capture + replay (matmul)         OK   (0.09s) out 7760.2773
+DMuon NS eager (gram)                        OK   (0.72s) sv ok
+DMuon NSGraphCache (capture + 4 replays)     OK   (0.02s) captured, replays OK
+FLA chunk_gated_delta_rule fwd (32x384x8x240) OK   (5.86s) o (32, 384, 8, 240) finite False
+[fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+model step x3 (DMuon, NS graph=True)         OK   (4.26s) loss 8.0804 (graph=True)
+model step x3 again                          OK   (1.42s) loss 4.0952 (graph=True)
+mem: max allocated 18.28 GB | reserved 18.90 GB
+GPU HEALTH DONE
+######## 2. 瀹氬緥 #5锛圚EAD 瀵瑰伐浣滃尯锛屾棫鍙樹綋閫愪綅锛? 鍒濆鍖栧搱甯岋紙鍚庡彴锛?########
+exit=0 -> regress_shift_decode.out
+[fastdata] loaded flat cache in 50s (sha256 30s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== A. 瀹氬緥 #5锛欻EAD 鐗?vs 宸ヤ綔鍖虹増锛堣缁?bench 璺緞閫愪綅锛沝ms 鍙︽煡 60 姝ヨВ鐮侊級===
+  v53dms  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?8 涓叡鍚屽紶閲忥級| 瑙ｇ爜 60 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dmk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dsk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+
+=== B. 瑙ｇ爜涓€鑷存€э紙鏁存鍓嶅悜 vs 澧為噺锛沘utocast bf16锛涘亸宸?= logits |螖| 鍧囧€?/ 鏁存 logits 鏍囧噯宸級===
+  v53dms  HEAD | 閫?token 256 姝? |螖| 鍧囧€?0.0786锛坰td 鐨? 1.9%锛塵ax 4.996 | argmax 涓€鑷?98.44% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0891锛坰td 鐨? 2.1%锛塵ax 4.414 | argmax 涓€鑷?97.66% | 
+  v53dms  宸ヤ綔鍖?| 閫?token 256 姝? |螖| 鍧囧€?0.0786锛坰td 鐨? 1.9%锛塵ax 4.996 | argmax 涓€鑷?98.44% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0891锛坰td 鐨? 2.1%锛塵ax 4.414 | argmax 涓€鑷?97.66% | 
+  v53dmk  HEAD | 閫?token 256 姝? |螖| 鍧囧€?0.0360锛坰td 鐨? 1.2%锛塵ax 0.320 | argmax 涓€鑷?99.61% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0518锛坰td 鐨? 1.7%锛塵ax 3.672 | argmax 涓€鑷?99.61% | 
+  v53dmk  宸ヤ綔鍖?| 閫?token 256 姝? |螖| 鍧囧€?0.0360锛坰td 鐨? 1.2%锛塵ax 0.320 | argmax 涓€鑷?99.61% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0518锛坰td 鐨? 1.7%锛塵ax 3.672 | argmax 涓€鑷?99.61% | 
+  v53dsk  HEAD | 閫?token 256 姝? |螖| 鍧囧€?0.0452锛坰td 鐨? 1.4%锛塵ax 0.344 | argmax 涓€鑷?99.61% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0603锛坰td 鐨? 1.9%锛塵ax 3.062 | argmax 涓€鑷?98.83% | 
+  v53dsk  宸ヤ綔鍖?| 閫?token 256 姝? |螖| 鍧囧€?0.0452锛坰td 鐨? 1.4%锛塵ax 0.344 | argmax 涓€鑷?99.61% | 缁潡 128 + 瑙ｇ爜 128: |螖| 鍧囧€?0.0603锛坰td 鐨? 1.9%锛塵ax 3.062 | argmax 涓€鑷?98.83% | 
+
+SHIFT DECODE REGRESSION (law #5 layer): PASS
+peak VRAM allocated: 1.40 GB
+init regression (62 archs expected) started in background: 765 bash -c wsl_venv/bin/python -u init_regression.py check 
+767 wsl_venv/bin/python -u init_regression.py check init_bas
+######## 3. 鍐掔儫锛坴53dmp锛?########
+[fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+v53dmp params 104140387 (expect 104140387) | input pos_em is None: True | state_pos=True rows=384 | dm_shift=False kv_shift=True
+2) clamp: |out(500) 鈭?out(383)| max = 0 | |out(2047) 鈭?out(383)| max = 0锛堝簲鍧囦负 0锛?3) sensitivity: |out(100) 鈭?out(383)| mean = 0.00186 | |out(0) 鈭?out(383)| mean = 0.00171锛堝簲鏄庢樉澶т簬 0锛沴ogits std 0.579锛?4) decode consistency at init: single-step |螖| 0.0009 (std 鐨?0.2%) argmax 99.22% | chunk+decode |螖| 0.0009 (std 鐨?0.2%) argmax 99.61%
+4b) with pos_scale x25 (position code dominates): single-step |螖| 0.0014 (std 鐨?0.2%) argmax 99.61% | chunk+decode |螖| 0.0010 (std 鐨?0.2%) argmax 100.00%
+5) 1 train step @bs4: loss 10.2112 | all grads finite: True | new params with non-zero grad: 21 / 21
+peak VRAM allocated: 2.84 GB
+DMP SMOKE DONE
+=== init regression (62 archs) ===
+######## 4. 绛夊垵濮嬪寲鍝堝笇鍥炲綊缁撴潫 ########
+init regression: 62 archs compared, 0 differ
+=== resume_1 done 2026-12-05 12:24:55 ===
