@@ -1,10 +1,17 @@
 #!/bin/bash
 # chain_recall5.sh — RECALL-5 筛选：状态位置码本 dmp@80k（80k 步 = 2 epochs）→ bench → 判读
 #   预注册见 REPORT_v35.md「预注册：RECALL-5 筛选」。协议与 dms@80k / dmk@80k 逐项相同（bs32、warmup 800、anchor 3e-6）。
-#   源码完整性门 → 空闲 GPU 上完整冒烟（smoke_dmp.py，失败即不发射）→ 训练（续训存档每 4000 步、写后 CRC 即验、
+#   优化器：AdamW（2026-12-05 学习率探测：Muon 0.01 / 0.02 / 0.04 在 3000 步处不优于 AdamW，不采用）。
+#   源码完整性门 → 空闲 GPU 上完整冒烟（smoke_dmp.py，失败即不发射）→ 训练（续训存档每 1000 步、写后 CRC 即验、
 #   崩溃自动续训 ≤8 次、两段式看门狗、40k 守门只杀不捧）→ bench → 判读。
 cd /mnt/f/OpenASH2605
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# v5.3-CEB / v5.3-TF（2026-12-05）：训练步的两个加速项——交叉熵反向的两个大矩阵乘走 bf16；RMSNorm / 门控输出级 / SwiGLU
+#   三条逐元素链的 Triton 融合。都只改数值末位（验证数字见 REPORT「RECALL-5 预注册」），默认关闭；本链显式打开，
+#   冒烟 / 训练 / bench 全程用同一套开关。续训存档间隔从 4000 步改为 1000 步：本机的 CPU 机器检查会随机打掉 WSL 虚拟机，
+#   每次崩溃丢的步数从最多 30 分钟降到最多 8 分钟。
+export OPENASH_CE_BF16_BWD=1
+export OPENASH_TRITON_FUSE=1
 ROOT=/mnt/e/OpenASH_loom
 ST="$ROOT/recall5_status.txt"
 echo "recall5 chain start $(date '+%F %T')" >> "$ST"
@@ -116,7 +123,7 @@ train_variant() {   # $1 名称  $2 arch  返回 0=完成 3=被守门终止 1=�
     local base=0; [ -f "$log" ] && base=$(stat -c %s "$log")
     echo "recall5 $name attempt $attempt start $(date '+%F %T') resume=${extra[*]:-none}" >> "$ST"
     wsl_venv/bin/python -u train_ab.py --arch "$arch" --steps 80000 --warmup 800 --eval_every 8000 \
-        --resume_every 4000 --anchor_lambda 3e-6 --seq_len 384 --batch_size 32 \
+        --resume_every 1000 --anchor_lambda 3e-6 --seq_len 384 --batch_size 32 \
         --data minimind_data/pretrain_cached_1270238_384.pt --out "$out" "${extra[@]}" >> "$log" 2>&1 &
     local pid=$!
     watchdog "$log" "$pid" "$base" 1800 &

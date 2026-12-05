@@ -1,0 +1,15 @@
+[fastdata] loaded flat cache in 40s (sha256 20s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+1) forward loss: A default 10.2103310 | B ce-bf16 10.2103310 | C ce-bf16+fused 10.2103252
+   A == B bitwise: True | C - B = -5.722e-06 (expected: tiny, gate output stage last bits)
+2) gradient relative L2 deviation vs default, over 368 tensors:
+   B ce-bf16          median 1.56e-03 | 90th pct 4.23e-03 | worst 1.80e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
+                      three worst: 1.80e-02 decoder_layers.3.self_attention_linear.dm_dt_bias; 1.80e-02 decoder_layers.3.self_attention_linear.dm_A_log; 1.25e-02 decoder_layers.2.self_attention_linear.dm_dt_bias
+   C ce-bf16+fused    median 3.24e-03 | 90th pct 6.37e-03 | worst 3.24e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
+                      three worst: 3.24e-02 decoder_layers.3.self_attention_linear.dm_dt_bias; 3.24e-02 decoder_layers.3.self_attention_linear.dm_A_log; 2.61e-02 decoder_layers.2.self_attention_linear.pos_scale
+3) full training step (AdamW, bs32; median of rounds 2-8; A: 426.4 ms):
+   A default           426.4 ms  (+0.0 ms, +0.0%)
+   B ce-bf16           407.8 ms  (-18.7 ms, -4.4%)
+   C ce-bf16+fused     393.0 ms  (-33.4 ms, -7.8%)
+   per-round spread of A: 425.5 - 430.2 ms
+peak VRAM: 17.10 GB | total 49.9s
+FUSED STEP TEST DONE

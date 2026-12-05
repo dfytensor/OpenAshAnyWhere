@@ -19,6 +19,20 @@ except ImportError:
     chunk_gated_delta_rule = None
     FLA_GDN_OK = False
 
+# v5.3-TF（2026-12-05）：训练热路径上三条逐元素链的 Triton 融合（DecoderLayer 的 RMSNorm、KV 读出的门控输出级、
+#   FeedForward 的 silu(gate)*up）。默认关闭 = 与此前全部 run 逐位一致；OPENASH_TRITON_FUSE=1 时启用 fused_norm_ops.py。
+_TRITON_FUSE = os.environ.get('OPENASH_TRITON_FUSE', '0') == '1'
+if _TRITON_FUSE:
+    import fused_norm_ops as _fused
+
+# v5.3-CEB：交叉熵反向的 bf16 路径（默认关闭 = 与此前全部 run 逐位一致）。见 patch_ce_bwd.py。
+_CE_BF16_BWD = os.environ.get('OPENASH_CE_BF16_BWD', '0') == '1'
+_CE_BWD_CHUNK = int(os.environ.get('OPENASH_CE_BWD_CHUNK', '1024'))
+
+
+def _use_fused(x):
+    return _TRITON_FUSE and _fused.TRITON_OK and x.is_cuda
+
 
 def _fused_available(x):
     return tops is not None and tops.TRITON_OK and x.is_cuda
@@ -691,10 +705,13 @@ class MaxStateSuper(torch.nn.Module):
                     o = mix * o + (1 - mix) * o_aux
                 if self.kv_ogate:
                     # v5.3OG: GDN 输出级——逐头 RMS over kv_dh + o_norm 权重 + sigmoid 输入门
-                    rms = o.float().pow(2).mean(dim=-1, keepdim=True).add_(1e-6).rsqrt()
-                    o = o * rms.to(o.dtype) * self.o_norm_w.to(o.dtype).view(1, 1, 1, -1)
-                    o = o * torch.sigmoid(self.kv_g_proj(x).view(bx, sx, self.heads,
-                                             self.kv_dh)).to(o.dtype)
+                    if _use_fused(o):   # v5.3-TF：整条链融成 前向 1 个 + 反向 1 个 kernel（参考实现前向 6 个、反向约 12 个）
+                        o = _fused.rms_out_gate(o, self.kv_g_proj(x).view(bx, sx, self.heads, self.kv_dh), self.o_norm_w, 1e-6)
+                    else:
+                        rms = o.float().pow(2).mean(dim=-1, keepdim=True).add_(1e-6).rsqrt()
+                        o = o * rms.to(o.dtype) * self.o_norm_w.to(o.dtype).view(1, 1, 1, -1)
+                        o = o * torch.sigmoid(self.kv_g_proj(x).view(bx, sx, self.heads,
+                                                 self.kv_dh)).to(o.dtype)
                 if self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh:
                     # v5.3V384: o (B,S,H,V=384) 经 W_v 压回 d_head（值侧扩展读出）
                     o_out = torch.einsum('bshd,hde->bshe', o, self.W_v.to(o.dtype))
@@ -1044,10 +1061,11 @@ class FeedForward(torch.nn.Module):
 
     def forward(self, x):
         x1 = self.ffn1(x)
-        x2 = self.act(self.gate(x))
-        xx = x1 * x2
-        x = self.ffn2(xx)
-        return x
+        if _use_fused(x) and isinstance(self.act, torch.nn.SiLU):   # v5.3-TF：silu(gate)*up 融成 1 个 kernel（bf16 下与参考实现逐位相同）
+            xx = _fused.swiglu(self.gate(x), x1)
+        else:
+            xx = x1 * self.act(self.gate(x))
+        return self.ffn2(xx)
 
 
 class RMSNorm(torch.nn.Module):
@@ -1057,6 +1075,8 @@ class RMSNorm(torch.nn.Module):
         self.eps = eps
 
     def forward(self, x):
+        if _use_fused(x):   # v5.3-TF：前向 1 个 kernel（参考实现 8 个），反向 1 个（autograd 约 12 个）
+            return _fused.rms_norm(x, self.weight, self.eps)
         return self.weight * x * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + self.eps).to(x.dtype)
 
 
@@ -1195,11 +1215,6 @@ class DecoderLayer(torch.nn.Module):
         return x, state
 
 
-# v5.3-CEB：交叉熵反向的 bf16 路径（默认关闭 = 与此前全部 run 逐位一致）。见 patch_ce_bwd.py。
-_CE_BF16_BWD = os.environ.get('OPENASH_CE_BF16_BWD', '0') == '1'
-_CE_BWD_CHUNK = int(os.environ.get('OPENASH_CE_BWD_CHUNK', '1024'))
-
-
 class FusedCrossEntropy(torch.autograd.Function):
     """线性层 + CrossEntropy 融合：不物化 [N, V] logits（B=8,S=512,V=23004 fp32 约 377MB，
     反向链路上还有同量级的 softmax 中间量）。
@@ -1232,10 +1247,12 @@ class FusedCrossEntropy(torch.autograd.Function):
         scale = float(g) / N   # forward 返回 mean，这里补 1/N
         if _CE_BF16_BWD:
             # v5.3-CEB（2026-12-05）：两个大矩阵乘在 bf16 下做（与模型其余各层的梯度同一精度制度），块放大到
-            #   _CE_BWD_CHUNK，权重梯度各块先各自算出、最后只累加一次；logits 的重算不变。默认关闭。
+            #   _CE_BWD_CHUNK；logits 的重算不变。默认关闭。
+            #   权重梯度按块顺序原地累加（16:30 修改：此前把各块都留着、最后一次性求和，要多占约 1.7 GB 显存，
+            #   学习率探测里桌面程序显存占用一高就撞过一次显存不足；原地累加的耗时相同，峰值回到默认路径的水平）。
             wb = weight.to(x.dtype)
             gx = torch.empty_like(x)
-            parts = []
+            gW = None
             for s in range(0, N, _CE_BWD_CHUNK):
                 e = min(s + _CE_BWD_CHUNK, N)
                 logits = (x[s:e] @ weight.t()).float()
@@ -1243,9 +1260,14 @@ class FusedCrossEntropy(torch.autograd.Function):
                 p.scatter_add_(1, targets[s:e, None], p.new_full((e - s, 1), -1.0))   # p - onehot(target)
                 pb = p.to(x.dtype)
                 gx[s:e] = (pb @ wb) * scale
-                parts.append((pb.t() @ x[s:e]).float())
-            gW = torch.stack(parts).sum(0) if parts else weight.new_zeros(weight.shape, dtype=torch.float32)
-            gW = gW * scale
+                part = (pb.t() @ x[s:e]).float()
+                if gW is None:
+                    gW = part                      # 第一块直接接管（新张量）
+                else:
+                    gW += part                     # 之后各块按固定顺序原地累加，不多开大张量
+            if gW is None:
+                gW = weight.new_zeros(weight.shape, dtype=torch.float32)
+            gW *= scale
             return gx, gW.to(weight.dtype), None, None
         chunk = ctx.chunk_size
         wf = weight.float()

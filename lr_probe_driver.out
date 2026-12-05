@@ -1,0 +1,29 @@
+﻿attempt 1 start 14:00:49
+paired, muon0.02 -> muon0.02ce (only the CE backward numerics differ): @1000: 28.166 -> 27.797 (-0.369, -1.31%) | @2000: 21.285 -> 21.332 (+0.047, +0.22%) | @3000: 18.970 -> 19.164 (+0.194, +1.02%)
+LR PROBE DONE
+chain finished after 1 attempt(s)
+=== probe status ===
+PROBE muon0.01 attempt 1 exit=0 2026-12-05 14:51:10
+PROBE muon0.01 done
+PROBE muon0.02 attempt 1 start 2026-12-05 14:51:10 resume=none
+PROBE muon0.02 attempt 1 exit=0 2026-12-05 15:16:07
+PROBE muon0.02 done
+PROBE muon0.04 attempt 1 start 2026-12-05 15:16:07 resume=none
+PROBE muon0.04 attempt 1 exit=0 2026-12-05 15:45:58
+PROBE muon0.04 done
+PROBE muon0.02ce attempt 1 start 2026-12-05 15:45:58 resume=none
+PROBE muon0.02ce attempt 1 exit=1 2026-12-05 15:57:25
+PROBE muon0.02ce attempt 2 start 2026-12-05 15:59:27 resume=--resume_from /mnt/e/OpenASH_loom/lr_probe/muon0.02ce/resume_latest.pt
+PROBE muon0.02ce attempt 2 exit=0 2026-12-05 16:22:58
+PROBE muon0.02ce done
+LR PROBE CHAIN DONE 2026-12-05 16:28:02
+=== summary (lr_probe.out) ===
+=== v53dmp, 80k 调度形状下的前 3000 步：验证 ppl（每 1000 步）与训练 loss（每 1000 步处）===
+optimizer  | val ppl @1000/@2000/@3000  | train loss @1000/@2000/@3000 | ms/step
+adamw      | 28.66/20.30/17.94          | 3.930/3.306/2.947      | 448
+muon0.01   | 25.26/19.79/18.18          | 3.709/3.189/2.862      | 459
+muon0.02   | 28.17/21.29/18.97          | 3.815/3.309/2.964      | 457
+muon0.04   | 38.50/25.17/22.95          | 4.202/3.991/3.230      | 531
+muon0.02ce | 27.80/21.33/19.16          | 3.832/3.292/2.960      | 507
+paired, muon0.02 -> muon0.02ce (only the CE backward numerics differ): @1000: 28.166 -> 27.797 (-0.369, -1.31%) | @2000: 21.285 -> 21.332 (+0.047, +0.22%) | @3000: 18.970 -> 19.164 (+0.194, +1.02%)
+LR PROBE DONE

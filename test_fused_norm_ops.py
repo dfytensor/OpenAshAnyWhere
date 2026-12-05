@@ -5,7 +5,8 @@
      前向   逐位相同元素占比、最大绝对差、最大相对差
      反向   每个输入 / 权重的梯度：相对 L2 偏差 ||Δg||/||g||、逐位相同占比
      确定性 融合路径重复两次反向，梯度逐位相同
-   通过线：前向逐位相同占比 ≥ 99.9% 且最大相对差 ≤ 一个 bf16 末位（全程 fp32 的链 ≤ 1e-5）；
+   通过线：前向最大相对误差——参考实现里有 bf16 中间舍入的链 ≤ 一个 bf16 末位（2^-7），全程 fp32 的链 ≤ 1e-5
+                    （fp32 输出因行内求和顺序不同必然有末位差，逐位相同占比只作参考，不作判据）；
           梯度相对 L2 偏差：参考链含 bf16 中间舍入的 ≤ 2e-2，全程 fp32 的 ≤ 1e-5。
 """
 import sys
@@ -62,11 +63,12 @@ def run_both(fn_ref, fn_fused, specs, gshape, label, tol, time_it):
     yr, gr = res[True]
     yf, gf = res[False]
     eq, mx, mr = stats(yf, yr)
-    fwd_ok = (eq >= 0.999) and (mr <= tol[1]) and yf.dtype == yr.dtype
+    # 通过线看相对误差（fp32 输出因归约顺序不同必有末位差，逐位占比只作参考；bf16 输出 / 经 bf16 舍入的链 ≤ 一个 bf16 末位）
+    fwd_ok = (mr <= tol[1]) and yf.dtype == yr.dtype
     names = ['x%d' % i if len(s[0]) > 1 else 'w' for i, s in enumerate(specs)]
     bwd_ok = True
-    print('  [%s] fwd: bitwise %.4f%% | max|Δ| %.2e | max rel %.2e | dtype %s %s' % (
-        label, eq * 100, mx, mr, str(yf.dtype).split('.')[-1], 'OK' if fwd_ok else 'MISMATCH'))
+    print('  [%s] fwd: max rel %.2e (tol %.0e) | bitwise %.4f%% | max|Δ| %.2e | dtype %s %s' % (
+        label, mr, tol[1], eq * 100, mx, str(yf.dtype).split('.')[-1], 'OK' if fwd_ok else 'MISMATCH'))
     for n, a, b in zip(names, gf, gr):
         if b is None:
             continue

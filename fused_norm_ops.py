@@ -21,9 +21,11 @@ rstd、sigmoid 门、silu 输出——这里同样先舍到 bf16 再升回 fp32�
 
 参考实现（eager）在文件开头，test_fused_norm_ops.py 以它们为对照。CPU / 无 Triton / 非 CUDA 张量一律回退到参考实现。
 
-状态（2026-12-05 13:45）：**尚未在 GPU 上运行过。** 两次小形状测试（run_test_fused_small.sh）都在 Triton 编译新内核期间
-被本机的 CPU 机器检查打断（13:39:38、13:41:35），没有任何输出。内核公式经人工复核一遍（反向均方根项的系数曾写错，已改正），
-但在硬件修复、test_fused_norm_ops.py 跑出 PASS 之前，不得接入任何训练。
+状态（2026-12-05 16:45）：已在 GPU 上验证通过——test_fused_norm_ops.py 小形状 8/8、全尺寸（bs32×384）8/8；
+完整模型 test_fused_step.py：训练步 426.4 → 393.0 ms（与交叉熵 bf16 反向合计 −7.8%，融合这一项 −14.7 ms），
+梯度对默认路径的偏差在 bf16 舍入量级（中位数 3.2e-3），300 步 loss 轨迹无法区分。数字见 REPORT_v35.md。
+在此之前的三次记录，留作过程：头两版一次因报表属性名写错、一次被 CPU 机器检查打断，都没有输出；反向公式里均方根项的
+系数最初差了一个因子 2，人工复核时在上 GPU 之前改正。
 """
 import torch
 import torch.nn.functional as F

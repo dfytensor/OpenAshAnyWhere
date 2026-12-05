@@ -1,0 +1,53 @@
+  [rms_norm N=768 x=bfloat16] fwd: max rel 0.00e+00 (tol 8e-03) | bitwise 100.0000% | max|Δ| 0.00e+00 | dtype float32 OK
+      grad x0  rel L2 2.80e-03  bitwise 73.4533%  (tol 2e-02) OK
+      grad w   rel L2 2.12e-07  bitwise 15.3646%  (tol 2e-02) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 1.186 ms -> fused 0.422 ms (-0.765)
+      -> PASS
+  [rms_norm N=768 x=float32] fwd: max rel 2.62e-07 (tol 1e-05) | bitwise 75.3400% | max|Δ| 1.91e-06 | dtype float32 OK
+      grad x0  rel L2 7.18e-08  bitwise 45.8577%  (tol 1e-05) OK
+      grad w   rel L2 2.07e-07  bitwise 13.0208%  (tol 1e-05) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 1.130 ms -> fused 0.473 ms (-0.656)
+      -> PASS
+  [rms_norm N=240 x=bfloat16] fwd: max rel 0.00e+00 (tol 8e-03) | bitwise 100.0000% | max|Δ| 0.00e+00 | dtype float32 OK
+      grad x0  rel L2 2.83e-03  bitwise 71.9893%  (tol 2e-02) OK
+      grad w   rel L2 1.72e-07  bitwise 19.5833%  (tol 2e-02) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 0.763 ms -> fused 0.386 ms (-0.377)
+      -> PASS
+  [rms_norm N=240 x=float32] fwd: max rel 2.61e-07 (tol 1e-05) | bitwise 74.9520% | max|Δ| 1.43e-06 | dtype float32 OK
+      grad x0  rel L2 7.27e-08  bitwise 44.2214%  (tol 1e-05) OK
+      grad w   rel L2 2.03e-07  bitwise 14.5833%  (tol 1e-05) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 0.664 ms -> fused 0.433 ms (-0.232)
+      -> PASS
+  [rms_out_gate pre=bfloat16] fwd: max rel 4.17e-07 (tol 8e-03) | bitwise 56.6029% | max|Δ| 1.43e-06 | dtype float32 OK
+      grad x0  rel L2 6.32e-08  bitwise 52.0221%  (tol 2e-02) OK
+      grad x1  rel L2 3.84e-03  bitwise 56.7354%  (tol 2e-02) OK
+      grad w   rel L2 3.08e-07  bitwise 9.5833%  (tol 2e-02) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 8.999 ms -> fused 0.726 ms (-8.273)
+      -> PASS
+  [rms_out_gate pre=float32] fwd: max rel 5.46e-07 (tol 1e-05) | bitwise 48.6871% | max|Δ| 1.91e-06 | dtype float32 OK
+      grad x0  rel L2 8.19e-08  bitwise 44.9618%  (tol 1e-05) OK
+      grad x1  rel L2 9.84e-08  bitwise 35.5858%  (tol 1e-05) OK
+      grad w   rel L2 3.19e-07  bitwise 10.0000%  (tol 1e-05) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 4.763 ms -> fused 0.906 ms (-3.856)
+      -> PASS
+  [swiglu bfloat16] fwd: max rel 0.00e+00 (tol 8e-03) | bitwise 100.0000% | max|Δ| 0.00e+00 | dtype bfloat16 OK
+      grad x0  rel L2 3.64e-07  bitwise 100.0000%  (tol 2e-02) OK
+      grad x1  rel L2 0.00e+00  bitwise 100.0000%  (tol 2e-02) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 0.268 ms -> fused 0.376 ms (+0.108)
+      -> PASS
+  [swiglu float32] fwd: max rel 4.14e-07 (tol 1e-05) | bitwise 69.2849% | max|Δ| 9.54e-07 | dtype float32 OK
+      grad x0  rel L2 4.36e-08  bitwise 83.4413%  (tol 1e-05) OK
+      grad x1  rel L2 5.73e-08  bitwise 69.2839%  (tol 1e-05) OK
+      determinism (two fused backwards): bitwise identical | fwd+bwd: ref 0.654 ms -> fused 0.454 ms (-0.201)
+      -> PASS
+
+  === timing summary (fwd+bwd per call) ===
+  rms_norm N=768 bfloat16      ref   1.186 ms | fused   0.422 ms | -0.765
+  rms_norm N=768 float32       ref   1.130 ms | fused   0.473 ms | -0.656
+  rms_norm N=240 bfloat16      ref   0.763 ms | fused   0.386 ms | -0.377
+  rms_norm N=240 float32       ref   0.664 ms | fused   0.433 ms | -0.232
+  rms_out_gate pre=bfloat16    ref   8.999 ms | fused   0.726 ms | -8.273
+  rms_out_gate pre=float32     ref   4.763 ms | fused   0.906 ms | -3.856
+  swiglu bfloat16              ref   0.268 ms | fused   0.376 ms | +0.108
+  swiglu float32               ref   0.654 ms | fused   0.454 ms | -0.201
+FUSED NORM OPS TEST (full): PASS  [14s]
