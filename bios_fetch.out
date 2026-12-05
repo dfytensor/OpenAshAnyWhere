@@ -1,0 +1,14 @@
+﻿=== now 2026-12-05 11:25:07 ===
+=== download ===
+url: https://dlcdnets.asus.com/pub/ASUS/mb/BIOS/PRIME-Z790-V-WIFI-ASUS-1846.zip
+downloaded 11.1 MB in 40 s
+=== verify ===
+sha256 actual   : C07327D5EC25C5F58CE1660F4F9959340378D24260888C707590181E7CFAD5A9
+sha256 expected : C07327D5EC25C5F58CE1660F4F9959340378D24260888C707590181E7CFAD5A9
+SHA-256 MATCH
+=== extract ===
+     128,088 B  extracted\BIOSRenamer.exe
+  25,169,920 B  extracted\PRIME-Z790-V-WIFI-ASUS-1846.CAP
+=== sign / version of extracted executables (if any) ===
+BIOSRenamer.exe  sha256 412449D304C606DC  sig: Valid / CN=ASUSTeK Computer Inc., O=ASUSTeK Computer Inc., L=Taipei City, S=Taipei, C=TW, SERIALNUMBER=23638777, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=TW
+PRIME-Z790-V-WIFI-ASUS-1846.CAP  sha256 367E3C2690AD6C9D  sig: (not an exe)

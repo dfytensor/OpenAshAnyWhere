@@ -1,0 +1,22 @@
+﻿=== now 2026-12-05 11:19:05 ===
+=== last boot / uptime ===
+last boot 2026-10-26 18:31:56  (up 952.8 h)
+=== BIOS / microcode ===
+BIOS 1604  released 2023-12-15
+CPU Intel(R) Core(TM) i7-14700KF
+microcode: current System.Byte[]  previous System.Byte[]
+=== kernel panic reports (all) ===
+12-01 04:28:25  kernel-panic-1796070505-
+12-05 08:31:50  kernel-panic-1796430710-
+12-05 08:41:06  kernel-panic-1796431265-
+12-05 10:23:23  kernel-panic-1796437403-
+12-05 10:24:53  kernel-panic-1796437493-
+12-05 10:25:13  kernel-panic-1796437513-
+=== WSL state ===
+  NAME      STATE           VERSION
+
+* Ubuntu    Stopped         2
+
+
+=== our background jobs (wsl / python launched by the harness) ===
+(end)

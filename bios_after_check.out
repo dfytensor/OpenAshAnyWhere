@@ -1,0 +1,41 @@
+﻿=== now 2026-12-05 11:32:59 ===
+last boot 2026-10-26 18:31:56  (up 57,181.1 min)
+=== BIOS ===
+BIOS version 1604  released 2023-12-15   (target: 1846; before: 1604 / 2023-12-15)
+=== CPU / microcode ===
+CPU Intel(R) Core(TM) i7-14700KF
+microcode revision (current): 0x0x0000011F
+microcode revision (previous): 0x0x0000011F
+before the update the loaded microcode was 0x011F; the fixes for 13th/14th-gen instability are in 0x12B (and later 0x12F)
+=== memory as configured now ===
+Controller0-DIMM0  16 GB  configured 4200 MHz
+Controller0-DIMM1  16 GB  configured 4200 MHz
+Controller1-DIMM0  16 GB  configured 4200 MHz
+Controller1-DIMM1  16 GB  configured 4200 MHz
+(before the update: 4200 MHz on all four sticks; JEDEC default after a BIOS reset is fine - do not enable XMP/AEMP until stable)
+=== storage mode (must still be VMD enabled, as before) ===
+OK  Intel RST VMD Controller A77F  OK
+disk 0: YMTC PC411-1024GB-B  953.9 GB  boot True
+disk 1: CF700 2TB  1,907.7 GB  boot False
+disk 2: Generic USB Flash Disk  0.0 GB  boot False
+=== Secure Boot (registry view) / encryption ===
+UEFISecureBootEnabled: 0   (before the update: 0)
+encryption status: (needs admin to query; was all off before the update)
+=== WSL kernel-panic reports (hardware stability since the update) ===
+total reports: 6
+reports since this boot: 6
+  12-05 10:23:23  kernel-panic-1796437403-
+  12-05 10:24:53  kernel-panic-1796437493-
+  12-05 10:25:13  kernel-panic-1796437513-
+=== WSL state ===
+  NAME      STATE           VERSION
+
+* Ubuntu    Stopped         2
+
+
+=== bit-4 corruption watch: flagship checkpoint hashes (expected 92AA431E for dmk@160k model.pt on both disks) ===
+92AA431ECFF95121  E:\OpenASH_loom\full_v53dmk_160k\model.pt
+92AA431ECFF95121  F:\OpenASH2605\full_v53dmk_160k\model.pt
+BCF77717F6F2CAE7  E:\OpenASH_loom\full_gdn_320k\model.pt
+17D883CBF6E66241  E:\OpenASH_loom\full_v53dmk_120k\model.pt
+BIOS AFTER CHECK DONE

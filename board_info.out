@@ -1,0 +1,27 @@
+﻿=== now 2026-12-05 11:23:00 ===
+=== Base board ===
+Manufacturer : ASUSTeK COMPUTER INC.
+Product      : PRIME Z790-V WIFI
+Version      : Rev 1.xx
+Serial       : 240132660500571
+=== BIOS ===
+SMBIOS version : 1604
+Manufacturer   : American Megatrends Inc.
+Release date   : 2023-12-15
+SMBIOS present : True  UEFI : True
+=== Computer system ===
+Vendor : ASUS  Model : System Product Name  System family: To be filled by O.E.M.
+=== Secure Boot / device guard ===
+SecureBoot: (query failed: 无法设置正确的权限。访问被拒绝。)
+=== Removable / USB drives ===
+C::  type 3  fs NTFS  size    270.9 GB  free      4.5 GB  volume 
+D::  type 3  fs NTFS  size    256.0 GB  free     16.2 GB  volume 
+E::  type 3  fs NTFS  size    426.9 GB  free      7.9 GB  volume 
+F::  type 3  fs NTFS  size  1,907.7 GB  free    534.5 GB  volume 新加卷
+disk 0: YMTC PC411-1024GB-B  bus NVMe  953.9 GB  boot True  style GPT
+disk 1: CF700 2TB  bus NVMe  1,907.7 GB  boot False  style GPT
+=== Memory (speed as configured) ===
+Controller0-DIMM0  16 GB  configured 4200 MHz  speed 4200 MHz  VGM5UX48C40AG-DTACWN
+Controller0-DIMM1  16 GB  configured 4200 MHz  speed 4200 MHz  VGM5UX48C40AG-DTACWN
+Controller1-DIMM0  16 GB  configured 4200 MHz  speed 4200 MHz  VGM5UX48C40AG-DTACWN
+Controller1-DIMM1  16 GB  configured 4200 MHz  speed 4200 MHz  VGM5UX48C40AG-DTACWN
