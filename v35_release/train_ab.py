@@ -382,6 +382,24 @@ def build(arch):
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
                           dm_state=True,
                           dm_gate=True, dm_shift=True, kv_shift=True)
+    if arch == 'v53dmp':
+        # v5.3DMP: 状态位置码本——位置像 token 身份一样进入状态通道（用户 2026-12-05 的方向："把 pos_em 变成类似 state_em 的 state pos em"）。
+        #        每层自己的低秩码本（位置→64→768），索引钳到训练长度 0–383（没有未训练的行），加到 c 上参与衰减最大值扫描与
+        #        gen_model 的内容项；记忆的键只用 token 身份（键里混入绝对位置会让换位重复的段落对不上转移表）。
+        #        输入端的全局 pos_em 不再使用。dmk 的配方原样；净减 1,056,761 参数（104,140,387）。
+        #        对照 dmk@80k / dms@80k / GDN@160k。
+        return OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True,
+                          pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                          kv_beta_tok=True, em_factor_r=192, use_read=False,
+                          dm_state=True,
+                          dm_gate=True, kv_shift=True,
+                          no_pos=True, state_pos=True, pos_rows=384, pos_rank=64)
     if arch == 'v53dml':
         # [2026-11-28 勘误] 本变体的全部 run 在 kv_loga 初始化 bug（2026-11-22 引入）之后训练：逐头衰减散布未生效（统一初值 γ=0.98）。此处显式不传 kv_decay_spread，与实际训练配方一致。
         # v5.3DML: dms + Loom 读端口移植——侧记忆→主头的读端口由静态逐头标量改为逐 token 门控
@@ -760,6 +778,14 @@ def main():
                     help='从指定的 resume_latest.pt 续训（须与原 run 的 --steps 等参数一致）')
     ap.add_argument('--stop_after', type=int, default=0,
                     help='测试专用：到这一步（存完续训状态后）直接退出，不写终点产物，用来模拟"存档后崩溃"')
+    # v5.3-DMuon（2026-12-05，用户指定）：--optim dmuon 时矩阵参数走 Muon（DMuon 的 Newton–Schulz kernel 与更新规则，
+    #   见 dmuon_single.py），其余参数保持本脚本原有的 AdamW 设置（--lr / betas 0.9,0.95 / wd 0.01）不变；
+    #   两组学习率按同一条调度曲线（线性预热 + 余弦到 10%）分别缩放。默认 adamw：与此前全部 run 逐位一致。
+    ap.add_argument('--optim', choices=['adamw', 'dmuon'], default='adamw')
+    ap.add_argument('--muon_lr', type=float, default=0.02, help='Muon 组峰值学习率（--optim dmuon）')
+    ap.add_argument('--muon_momentum', type=float, default=0.95)
+    ap.add_argument('--muon_wd', type=float, default=0.0)
+    ap.add_argument('--ns_backend', choices=['gram', 'direct'], default='gram')
     args = ap.parse_args()
     arch = args.arch
     os.makedirs(args.out, exist_ok=True)
@@ -813,7 +839,17 @@ def main():
         torch.cuda.empty_cache()
         return tot / cnt
 
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
+    if args.optim == 'dmuon':
+        from dmuon_single import DMuonSingle, default_muon_predicate
+        opt = DMuonSingle(list(model.named_parameters()), use_muon=default_muon_predicate, lr=args.muon_lr,
+                          momentum=args.muon_momentum, weight_decay=args.muon_wd, ns_backend=args.ns_backend,
+                          adamw_lr=args.lr, adamw_betas=(0.9, 0.95), adamw_weight_decay=0.01)
+        print(f'[dmuon] Muon params {len(opt.param_groups[0]["params"])} '
+              f'({sum(p.numel() for p in opt.param_groups[0]["params"]):,} elements) | '
+              f'AdamW params {len(opt.param_groups[1]["params"])} | muon_lr {args.muon_lr} adamw_lr {args.lr} '
+              f'| momentum {args.muon_momentum} wd {args.muon_wd} | ns {args.ns_backend}')
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
 
     # v5.3R: 召回锚定——向初始值锚定的绝对 L2 惩罚（仅 kv_beta_w + o_mix）。
     #   依据：移植实验证明 15k→40k 的召回侵蚀由 β 锐化（kv_beta_w 范数翻倍，LM 代价仅 +0.03）
@@ -857,6 +893,10 @@ def main():
         torch.cuda.set_rng_state_all(st['cuda_rng'])
         log, start_step, t_off = st['log'], int(st['step']) + 1, float(st['elapsed'])
         print(f'[{args.arch}] resumed from {args.resume_from} (saved at step {st["step"]}) -> continuing at step {start_step}')
+        if args.stop_after and start_step > args.stop_after:
+            # 测试 / 探测用：存档已越过 stop_after（进程在存档之后、退出之前被杀，例如 WSL 被拆）→ 直接退出，不多走一步
+            print(f'[{args.arch}] resume state is already past stop_after={args.stop_after} - exiting without further steps')
+            raise SystemExit(0)
     def save_verified(obj, path):
         # 写后即验（2026-12-02）：本机出现过多起"写入后数小时内、mtime 不变的静默损坏"。
         #   落盘的模型与续训状态写完后立即做全量 CRC；失败即中止，不让坏档被后续流程沿用。
@@ -866,8 +906,13 @@ def main():
     model.train()
     for step in range(start_step, args.steps + 1):
         lr = lr_at(step)
-        for gp in opt.param_groups:
-            gp['lr'] = lr
+        if args.optim == 'dmuon':
+            # 两组按同一条调度曲线缩放：lr_at 给出的是 AdamW 组的调度值，比例 f = lr / args.lr，
+            #   Muon 组取 muon_lr × f，AdamW 组取 args.lr × f
+            opt.set_lr_fraction(lr / args.lr)
+        else:
+            for gp in opt.param_groups:
+                gp['lr'] = lr
         opt.zero_grad()
         # v5.3: 梯度累积（--accum N：batch_size × N = 等效 batch，优化步数/LR 调度/Token 量均不变；
         #   宿主 GPU 争用时的显存对策。accum=1 时与原循环逐位等价）
@@ -882,8 +927,11 @@ def main():
         opt.step()
         if step % 100 == 0 or step == 1:
             ms_step = ((time.time() - t0) + t_off) / step * 1000      # t_off：续训前已用的墙钟时间
-            log.append({'step': step, 'loss': loss.item(), 'lr': lr,
-                        'anchor': float(anchor_loss()), 'ms_per_step': ms_step})
+            rec = {'step': step, 'loss': loss.item(), 'lr': lr,
+                   'anchor': float(anchor_loss()), 'ms_per_step': ms_step}
+            if args.optim == 'dmuon':
+                rec['muon_lr'] = opt.param_groups[0]['lr']
+            log.append(rec)
             print(f'[{args.arch}] step {step:5d} | loss {loss.item():.3f} | lr {lr:.2e} | {ms_step:.0f} ms/step')
         if step % args.eval_every == 0 or step == args.steps:
             vl = evaluate()
@@ -905,7 +953,12 @@ def main():
             raise SystemExit(0)
 
     save_verified(model.state_dict(), os.path.join(args.out, 'model.pt'))
-    json.dump({'arch': args.arch, 'params': n_params, 'log': log},
+    json.dump({'arch': args.arch, 'params': n_params, 'log': log,
+               'optim': args.optim,
+               'optim_hparams': ({'muon_lr': args.muon_lr, 'momentum': args.muon_momentum, 'muon_wd': args.muon_wd,
+                                  'ns_backend': args.ns_backend, 'adamw_lr': args.lr, 'adamw_betas': [0.9, 0.95],
+                                  'adamw_wd': 0.01, 'source': 'DMuon v0.2.0 (X-Square-Robot), single-GPU wrapper dmuon_single.py'}
+                                 if args.optim == 'dmuon' else {'lr': args.lr, 'betas': [0.9, 0.95], 'wd': 0.01})},
               open(os.path.join(args.out, 'train_log.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
     print(f'[{args.arch}] done -> {args.out}/')

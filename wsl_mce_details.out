@@ -1,0 +1,63 @@
+﻿=== now 2026-12-05 08:47:10 ===
+
+--- kernel-panic-1796070505-{95623a68-c761-4c70-9b59-1fefba405849}.txt  (12-01 04:28:25, 52 lines) ---
+  [ 3241.576343] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  [ 3241.577363] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  [ 3241.791356] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  [27769.762576] mce: [Hardware Error]: CPU 4: Machine Check Exception: 4 Bank 0: b200000080060001
+  [27769.762583] mce: [Hardware Error]: TSC 56513e60cd81 
+  [27769.762584] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796070505 SOCKET 0 APIC 4 microcode ffffffff
+  [27769.762586] mce: [Hardware Error]: Run the above through 'mcelog --ascii'
+  [27769.762588] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [27769.762590] Kernel panic - not syncing: Fatal machine check
+  [27769.762693] Kernel Offset: 0x35000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+
+--- kernel-panic-1796430710-{e312dee5-4b9b-4957-ba47-579f4eab966b}.txt  (12-05 08:31:50, 65 lines) ---
+  [    7.277662] WSL (274) ERROR: CheckConnection: getaddrinfo() failed: -5
+  [   48.661575] hv_balloon: Max. dynamic memory size: 32768 MB
+  [  600.921287] mini_init (261): drop_caches: 1
+  [ 1949.951059] mce: [Hardware Error]: CPU 24: Machine Check Exception: 4 Bank 0: b200000080060001
+  [ 1949.951069] mce: [Hardware Error]: TSC 60fd49b3082 
+  [ 1949.951071] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796430710 SOCKET 0 APIC 18 microcode ffffffff
+  [ 1949.951073] mce: [Hardware Error]: Run the above through 'mcelog --ascii'
+  [ 1949.951075] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [ 1949.951076] Kernel panic - not syncing: Fatal machine check
+  [ 1949.951243] Kernel Offset: 0x39000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+
+--- kernel-panic-1796431265-{2f063557-47b3-411e-a963-2dad44bb5870}.txt  (12-05 08:41:06, 57 lines) ---
+  [  185.026627] R13: 000000003a747fe0 R14: 0000000000000400 R15: 000000003b3f85b0
+  [  185.026629]  </TASK>
+  [  185.026630] ---[ end trace 0000000000000000 ]---
+  [  278.218245] mce: [Hardware Error]: CPU 11: Machine Check Exception: 4 Bank 0: b200000080060001
+  [  278.244756] mce: [Hardware Error]: TSC dd9ec549c7 
+  [  278.281940] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796431265 SOCKET 0 APIC b microcode ffffffff
+  [  278.311137] mce: [Hardware Error]: Run the above through 'mcelog --ascii'
+  [  278.315835] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [  278.343119] Kernel panic - not syncing: Fatal machine check
+  [  278.344830] Kernel Offset: 0x18000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+
+=== host-side hardware error records (WHEA-Logger, Kernel-Power 41 bugchecks, MemoryDiagnostics; last 60 days) ===
+powershell : 使用“2”个参数调用“Substring”时发生异常:“索引和长度必须引用该字符串内的位置。
+所在位置 行:1 字符: 1
++ powershell -NoProfile -ExecutionPolicy Bypass -File F:\OpenASH2605\ws ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (使用“2”个参数调用“Subs...长度必须引用该字符串内的位置。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+参数名: length”
+所在位置 F:\OpenASH2605\wsl_mce_details.ps1:15 字符: 204
++ ... ch-Object { "{0}  {1} id {2}  {3}" -f $_.TimeCreated.ToString('MM-dd  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentOutOfRangeException
+ 
+10-15 22:57:41  Microsoft-Windows-WER-SystemErrorReporting id 1001  ????????????????????: 0x00000119 (0x000000000000a000, 0xffffd3035dd30000, 0x0000000000004efc, 0x0000
+使用“2”个参数调用“Substring”时发生异常:“索引和长度必须引用该字符串内的位置。
+参数名: length”
+所在位置 F:\OpenASH2605\wsl_mce_details.ps1:15 字符: 204
++ ... ch-Object { "{0}  {1} id {2}  {3}" -f $_.TimeCreated.ToString('MM-dd  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentOutOfRangeException
+ 
+(end)

@@ -121,7 +121,7 @@ bad = 0
 print('=== A. 定律 #5：HEAD 版 vs 工作区版（训练/bench 路径逐位；dms 另查 60 步解码）===', flush=True)
 for arch, dec_steps in (('v53dms', 60), ('v53dmk', 0), ('v53dsk', 0)):
     ids = val[1000:1000 + 513].view(1, -1).to(DEV)
-    shift = arch != 'v53dms'
+    shift = False        # 2026-12-05 起 HEAD 已含解码补丁，两侧状态布局相同：直接全量比较
     mo, mn = build(arch, 'old'), build(arch, 'new')
     with torch.no_grad():
         with AC:

@@ -1,0 +1,9 @@
+[fastdata] loaded flat cache in 1s (sha256 1s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+v53dmp params 104140387 (expect 104140387) | input pos_em is None: True | state_pos=True rows=384 | dm_shift=False kv_shift=True
+2) clamp: |out(500) − out(383)| max = 0 | |out(2047) − out(383)| max = 0（应均为 0）
+3) sensitivity: |out(100) − out(383)| mean = 0.00186 | |out(0) − out(383)| mean = 0.00171（应明显大于 0；logits std 0.579）
+4) decode consistency at init: single-step |Δ| 0.0009 (std 的 0.2%) argmax 99.22% | chunk+decode |Δ| 0.0009 (std 的 0.2%) argmax 99.61%
+4b) with pos_scale x25 (position code dominates): single-step |Δ| 0.0014 (std 的 0.2%) argmax 99.61% | chunk+decode |Δ| 0.0010 (std 的 0.2%) argmax 100.00%
+5) 1 train step @bs4: loss 10.2112 | all grads finite: True | new params with non-zero grad: 21 / 21
+peak VRAM allocated: 2.84 GB
+DMP SMOKE DONE

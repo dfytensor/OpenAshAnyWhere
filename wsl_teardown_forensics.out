@@ -1,0 +1,85 @@
+﻿=== now 2026-12-05 08:34:16 ===
+=== System log 12/05/2026 08:24:00 .. 12/05/2026 08:34:00 ===
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    234  NIC E312DEE5-4B9B-4957-BA47-579F4EAB966B--BAF48002-01E8-453B-9416-DDEED71DDD0C successfully disconnected from port .
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Delete" 在 nic E312DEE5-4B9B-4957-BA47-579F4EAB966B--BAF48002-01E8-453B-9416-DDEED71DDD0C （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    234  NIC E312DEE5-4B9B-4957-BA47-579F4EAB966B--E4CD6123-C879-42B6-BEFA-B95AB9F70382 successfully disconnected from port .
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Delete" 在 nic E312DEE5-4B9B-4957-BA47-579F4EAB966B--E4CD6123-C879-42B6-BEFA-B95AB9F70382 （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    234  NIC E312DEE5-4B9B-4957-BA47-579F4EAB966B--FC232FD7-4443-4791-A539-DEEF713EC4D4 successfully disconnected from port .
+08:31:51  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Delete" 在 nic E312DEE5-4B9B-4957-BA47-579F4EAB966B--FC232FD7-4443-4791-A539-DEEF713EC4D4 （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     69  端口 B5E5F332-9E43-412F-B804-11D881D9160F (易记名称: B5E5F332-9E43-412F-B804-11D881D9160F)已成功删除–交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FS
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     71  端口 B5E5F332-9E43-412F-B804-11D881D9160F 的删除完成(易记名称: B5E5F332-9E43-412F-B804-11D881D9160F)。
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     69  端口 16B18274-0763-47C1-A269-6A43E4C8F862 (易记名称: 16B18274-0763-47C1-A269-6A43E4C8F862)已成功删除–交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FS
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     71  端口 16B18274-0763-47C1-A269-6A43E4C8F862 的删除完成(易记名称: 16B18274-0763-47C1-A269-6A43E4C8F862)。
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     69  端口 464521D6-CE13-4B13-A2B4-48FBA8D655EF (易记名称: 464521D6-CE13-4B13-A2B4-48FBA8D655EF)已成功删除–交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FS
+08:31:53  Microsoft-Windows-Hyper-V-VmSwitch     71  端口 464521D6-CE13-4B13-A2B4-48FBA8D655EF 的删除完成(易记名称: 464521D6-CE13-4B13-A2B4-48FBA8D655EF)。
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    292  已为端口 7D3B379C-2A33-4D0B-BC05-D7F805C21944 修改 RSC 卸载(友好名称: 7D3B379C-2A33-4D0B-BC05-D7F805C21944)上一个: 已禁用，当前: 已启用。原因: 端口创建
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch     67  已在交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FSE Switch)上成功创建端口 7D3B379C-2A33-4D0B-BC05-D7F805C21944 (易记名称: 7D3B379C-2A33-4D0B-BC05-D7F
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--FC232FD7-4443-4791-A539-DEEF713EC4D4 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Create" 在 nic 7FAD9378-841F-4EFD-96A9-706D7CF04744--FC232FD7-4443-4791-A539-DEEF713EC4D4 （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    232  NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--FC232FD7-4443-4791-A539-DEEF713EC4D4 (Friendly Name: ) successfully connected to port 7D3B379C-2A3
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    102  Networking driver in 7FAD9378-841F-4EFD-96A9-706D7CF04744 is loaded and the protocol version is negotiated to the most recent version (Virtu
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--FC232FD7-4443-4791-A539-DEEF713EC4D4 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:00  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--FC232FD7-4443-4791-A539-DEEF713EC4D4 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已启用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    292  已为端口 BACACE49-59E8-4A8D-9B07-15C859B8CA38 修改 RSC 卸载(友好名称: BACACE49-59E8-4A8D-9B07-15C859B8CA38)上一个: 已禁用，当前: 已启用。原因: 端口创建
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch     67  已在交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FSE Switch)上成功创建端口 BACACE49-59E8-4A8D-9B07-15C859B8CA38 (易记名称: BACACE49-59E8-4A8D-9B07-15C
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--E4CD6123-C879-42B6-BEFA-B95AB9F70382 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Create" 在 nic 7FAD9378-841F-4EFD-96A9-706D7CF04744--E4CD6123-C879-42B6-BEFA-B95AB9F70382 （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    232  NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--E4CD6123-C879-42B6-BEFA-B95AB9F70382 (Friendly Name: ) successfully connected to port BACACE49-59E
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    102  Networking driver in 7FAD9378-841F-4EFD-96A9-706D7CF04744 is loaded and the protocol version is negotiated to the most recent version (Virtu
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--E4CD6123-C879-42B6-BEFA-B95AB9F70382 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--E4CD6123-C879-42B6-BEFA-B95AB9F70382 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已启用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    292  已为端口 87337297-A115-4A09-974F-7D28860F0B97 修改 RSC 卸载(友好名称: 87337297-A115-4A09-974F-7D28860F0B97)上一个: 已禁用，当前: 已启用。原因: 端口创建
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch     67  已在交换机 30BE601B-A2AB-4EDC-9AD5-9D2600CF7CF0 (易记名称: FSE Switch)上成功创建端口 87337297-A115-4A09-974F-7D28860F0B97 (易记名称: 87337297-A115-4A09-974F-7D2
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--BAF48002-01E8-453B-9416-DDEED71DDD0C 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    233  操作 "Create" 在 nic 7FAD9378-841F-4EFD-96A9-706D7CF04744--BAF48002-01E8-453B-9416-DDEED71DDD0C （友好名称： ）、实例 Id {00000000-0000-0000-0000-0000000
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    232  NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--BAF48002-01E8-453B-9416-DDEED71DDD0C (Friendly Name: ) successfully connected to port 87337297-A11
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    102  Networking driver in 7FAD9378-841F-4EFD-96A9-706D7CF04744 is loaded and the protocol version is negotiated to the most recent version (Virtu
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--BAF48002-01E8-453B-9416-DDEED71DDD0C 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已禁用，以前的 IPv6: 已禁用，
+08:32:01  Microsoft-Windows-Hyper-V-VmSwitch    291  已为 NIC 7FAD9378-841F-4EFD-96A9-706D7CF04744--BAF48002-01E8-453B-9416-DDEED71DDD0C 修改 RSC 卸载(友好名称: )以前的 IPv4: 已禁用，当前 IPv4: 已启用，以前的 IPv6: 已禁用，
+08:32:15  Microsoft-Windows-DNS-Client     1014  名称的名称解析2.ntp.ubuntu.com在未响应任何配置的 DNS 服务器后超时。客户端 PID 5804.
+=== Application log 12/05/2026 08:24:00 .. 12/05/2026 08:34:00 ===
+=== Hyper-V compute / worker logs in the window ===
+--- Microsoft-Windows-Hyper-V-VmSwitch-Operational ---
+08:24:24  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:25:24  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:26:24  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:27:25  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:28:25  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:29:25  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:30:25  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:31:25  Microsoft-Windows-Hyper-V-VmSwitch    285  V-Switch 操作 IOCTL_ENUM_NIC_COUNT_EX (2241616)完成的时间过长。操作类型: IOCTL。执行时间 0 毫秒。排队时间 0 毫秒。预期执行时间小于 0 毫秒。   。   。   
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation Begin  ChannelOperation: Started Pausing the Channel, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation End  ChannelOperation: Channel Pause completed, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE5-4B9B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation Begin  ChannelOperation: Started Pausing the Channel, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation End  ChannelOperation: Channel Pause completed, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE5-4B9B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation Begin  ChannelOperation: Started Pausing the Channel, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Vmbus Channel Callback Operation End  ChannelOperation: Channel Pause completed, ChannelIndex: 0, VM Running State: 2, vmName: E312DEE5-4B9B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Started Pausing, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-4957-B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Vmbus pause initiated, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation End  VmOperation: Vmbus pause completed, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-49
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation End  VmOperation: Completed Pause, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-4957-BA4
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Started Pausing, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-4957-B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Vmbus pause initiated, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation End  VmOperation: Vmbus pause completed, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-49
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation End  VmOperation: Completed Pause, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-4957-BA4
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Started Pausing, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-4957-B
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation Begin  VmOperation: Vmbus pause initiated, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-
+08:31:50  Microsoft-Windows-Hyper-V-VmSwitch      0  Guest vDev Operation End  VmOperation: Vmbus pause completed, vmName: E312DEE5-4B9B-4957-BA47-579F4EAB966B, vmFriendlyName: E312DEE5-4B9B-49
+=== Scheduled tasks that ran in the window ===
+08:24:30  VerifiedPublisherCertStoreCheck                Ready  result=2147946720
+08:24:30  SilentCleanup                                  Ready  result=2147946720
+08:24:30  ProcessMemoryDiagnosticEvents                  Ready  result=2147946720
+=== 360-related tasks (all) ===
+360ZipUpdater                  Ready    last=2026/10/26 18:45:07 next=
+360ZipUpdaterLoop              Ready    last=2026/12/5 7:15:34 next=2026/12/5 10:15:32
+=== security / cleanup processes and their start times ===
+360huabao          pid  45932 started 10-30 11:24:08
+360TptMon          pid  18212 started 10-26 18:35:53
+ZhuDongFangYu      pid   4652 started (no access)
+=== WSL-related services ===
+hns            Running
+HvHost         Running
+vmcompute      Running
+vmms           Running
+WSLService     Running
+=== boot / shutdown events (last 3 days) ===

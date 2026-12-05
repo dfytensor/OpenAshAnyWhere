@@ -1,0 +1,13 @@
+﻿=== now 2026-12-05 08:35:06 ===
+=== all processes with 360 / Qihoo / ZhuDong / SoftMgr / vmmem in the name ===
+360huabao          pid  45932 started 10-30 11:24:08  cpu(s)    26573  ws      14 MB
+360TptMon          pid  18212 started 10-26 18:35:53  cpu(s)    34169  ws      19 MB
+vmmemCmZygote      pid   2300 started (no access)     cpu(s)        0  ws       0 MB
+wslservice         pid   5804 started (no access)     cpu(s)        0  ws      23 MB
+ZhuDongFangYu      pid   4652 started (no access)     cpu(s)        0  ws      10 MB
+=== 360Tray via WMI (includes processes this user cannot open) ===
+ZhuDongFangYu.exe  pid   4652 created   parent   1700  cmd: 
+360TptMon.exe      pid  18212 created   parent  15508  cmd: 
+360huabao.exe      pid  45932 created   parent  49976  cmd: "C:\Users\Administrator\AppData\Roaming\360huabao\360huabao.exe" /hb:5 /from:wscore
+=== WSL VM compute processes ===
+wslservice.exe   pid   5804 created   parent 1700

@@ -1,0 +1,11 @@
+1) AdamW group vs torch.optim.AdamW after 20 steps: max |Δ| = 0.000e+00 (relative 0.0e+00) -> OK
+2) Muon group vs step-by-step reference after 6 steps: max |Δ| = 0.000e+00 -> OK
+3) state_dict round trip (resume after 5 of 10 steps): max |Δ| = 0.000e+00 -> OK
+[fastdata] loaded flat cache in 63s (sha256 34s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+4) v53dmp routing: Muon 91 params (66,060,288 elements) | AdamW 312 params
+   DMuon NS path: CUDA-graph per shape (DMuon NSGraphCache)
+   AdamW      full train step 445.5 ms | optimizer.step alone 10.1 ms
+   DMuon      full train step 468.6 ms | optimizer.step alone 34.6 ms
+   optimizer overhead: +23.1 ms/step (+5.2%)
+5) CUDA-graph path vs eager over 6 steps (3 shapes, two params share one shape): max |Δ| = 0.000e+00 | captured 3/3, dead 0 -> OK
+DMUON SINGLE TEST DONE

@@ -1,0 +1,62 @@
+﻿=== now 2026-12-05 08:44:30 ===
+=== System: Hyper-V-VmSwitch NIC create/delete + pause events (first 40) ===
+08:36:28  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0 ?? RSC ??(????: 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0)???: ??????: ??
+08:36:28  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--FC232FD7-4443-4791-A539-DEEF713EC4D4 ?????? ???? Id {0
+08:36:29  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? C0C85872-892F-4960-87C7-0AA09D36B202 ?? RSC ??(????: C0C85872-892F-4960-87C7-0AA09D36B202)???: ??????: ??
+08:36:29  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--E4CD6123-C879-42B6-BEFA-B95AB9F70382 ?????? ???? Id {0
+08:36:29  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? F3BA585F-448E-4163-8482-27007A67437F ?? RSC ??(????: F3BA585F-448E-4163-8482-27007A67437F)???: ??????: ??
+08:36:29  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--BAF48002-01E8-453B-9416-DDEED71DDD0C ?????? ???? Id {0
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              234  NIC 2F063557-47B3-411E-A963-2DAD44BB5870--BAF48002-01E8-453B-9416-DDEED71DDD0C successfully disconnected from 
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Delete" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--BAF48002-01E8-453B-9416-DDEED71DDD0C ?????? ???? Id {0
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              234  NIC 2F063557-47B3-411E-A963-2DAD44BB5870--E4CD6123-C879-42B6-BEFA-B95AB9F70382 successfully disconnected from 
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Delete" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--E4CD6123-C879-42B6-BEFA-B95AB9F70382 ?????? ???? Id {0
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              234  NIC 2F063557-47B3-411E-A963-2DAD44BB5870--FC232FD7-4443-4791-A539-DEEF713EC4D4 successfully disconnected from 
+08:41:06  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Delete" ? nic 2F063557-47B3-411E-A963-2DAD44BB5870--FC232FD7-4443-4791-A539-DEEF713EC4D4 ?????? ???? Id {0
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               69  ?? 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0 (????: 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0)????????? 30BE601B-A2AB-4E
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               71  ?? 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0 ?????(????: 97D6DBF1-1B31-46E0-93CD-191CE3EA0FB0)?
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               69  ?? C0C85872-892F-4960-87C7-0AA09D36B202 (????: C0C85872-892F-4960-87C7-0AA09D36B202)????????? 30BE601B-A2AB-4E
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               71  ?? C0C85872-892F-4960-87C7-0AA09D36B202 ?????(????: C0C85872-892F-4960-87C7-0AA09D36B202)?
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               69  ?? F3BA585F-448E-4163-8482-27007A67437F (????: F3BA585F-448E-4163-8482-27007A67437F)????????? 30BE601B-A2AB-4E
+08:41:08  Microsoft-Windows-Hyper-V-VmSwitch               71  ?? F3BA585F-448E-4163-8482-27007A67437F ?????(????: F3BA585F-448E-4163-8482-27007A67437F)?
+08:41:30  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? 92691D3E-D22E-43B4-934A-EDFF427382BD ?? RSC ??(????: 92691D3E-D22E-43B4-934A-EDFF427382BD)???: ??????: ??
+08:41:30  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic C8C5507E-5CAD-4D90-BDE9-D497EC9EBEA6--FC232FD7-4443-4791-A539-DEEF713EC4D4 ?????? ???? Id {0
+08:41:31  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? BF638469-9F32-46EF-9387-56095E66C303 ?? RSC ??(????: BF638469-9F32-46EF-9387-56095E66C303)???: ??????: ??
+08:41:31  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic C8C5507E-5CAD-4D90-BDE9-D497EC9EBEA6--E4CD6123-C879-42B6-BEFA-B95AB9F70382 ?????? ???? Id {0
+08:41:31  Microsoft-Windows-Hyper-V-VmSwitch              292  ???? EC6C0682-F893-4E53-9B6C-FC95741EE9BE ?? RSC ??(????: EC6C0682-F893-4E53-9B6C-FC95741EE9BE)???: ??????: ??
+08:41:31  Microsoft-Windows-Hyper-V-VmSwitch              233  ?? "Create" ? nic C8C5507E-5CAD-4D90-BDE9-D497EC9EBEA6--BAF48002-01E8-453B-9416-DDEED71DDD0C ?????? ???? Id {0
+=== System: everything that is NOT VmSwitch in the window ===
+=== Application log in the window ===
+=== Hyper-V Compute / Worker / WSL-specific operational logs in the window ===
+--- Microsoft-Windows-Hyper-V-Compute-Operational : no events (or log not enabled)
+--- Microsoft-Windows-Hyper-V-Compute-Admin : no events (or log not enabled)
+--- Microsoft-Windows-Hyper-V-Worker-Admin : no events (or log not enabled)
+--- Microsoft-Windows-Hyper-V-Worker-Operational : no events (or log not enabled)
+powershell : Get-WinEvent : 参数错误。
+所在位置 行:1 字符: 69
++ ... _check.sh'; powershell -NoProfile -ExecutionPolicy Bypass -File F:\Op ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Get-WinEvent : 参数错误。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+所在位置 F:\OpenASH2605\teardown2_forensics.ps1:14 字符: 12
++     $evs = Get-WinEvent -FilterHashtable @{LogName=$log; StartTime=$f ...
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-WinEvent], EventLogException
+    + FullyQualifiedErrorId : System.Diagnostics.Eventing.Reader.EventLogException,Microsoft.PowerShell.Commands.GetWi 
+   nEventCommand
+ 
+--- Microsoft-Windows-Subsystem-Linux/Operational : no events (or log not enabled)
+Get-WinEvent : 参数错误。
+所在位置 F:\OpenASH2605\teardown2_forensics.ps1:14 字符: 12
++     $evs = Get-WinEvent -FilterHashtable @{LogName=$log; StartTime=$f ...
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-WinEvent], EventLogException
+    + FullyQualifiedErrorId : System.Diagnostics.Eventing.Reader.EventLogException,Microsoft.PowerShell.Commands.GetWi 
+   nEventCommand
+ 
+--- Microsoft-Windows-Subsystem-Linux : no events (or log not enabled)
+=== scheduled tasks that ran in the window ===
+=== WSL diagnostic logs written recently ===
+dir 08:31:50  C:\Users\Administrator\AppData\Local\Temp\wsl-crashes
+=== memory now ===
+free 44.9 GB of 63.8 GB

@@ -1,0 +1,37 @@
+﻿=== now 2026-12-05 08:46:25 ===
+--- kernel-panic-1796070505-{95623a68-c761-4c70-9b59-1fefba405849}.txt  (12-01 04:28:25, 52 lines) ---
+  head: [ 2436.796356] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  head: [ 2436.797768] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  head: [ 2436.799576] misc dxg: dxgk: dxgkio_query_adapter_info: Ioctl failed: -2
+  key : [27769.762590] Kernel panic - not syncing: Fatal machine check
+  tail: [27769.762588] mce: [Hardware Error]: Machine check: Processor context corrupt
+  tail: [27769.762590] Kernel panic - not syncing: Fatal machine check
+  tail: [27769.762693] Kernel Offset: 0x35000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+--- kernel-panic-1796430710-{e312dee5-4b9b-4957-ba47-579f4eab966b}.txt  (12-05 08:31:50, 65 lines) ---
+  head: [    4.735277] RSP: 0018:ffffd2608b0ab9c8 EFLAGS: 00010282
+  head: [    4.735279] RAX: 0000000000000000 RBX: ffffd2608c3bd038 RCX: 0000000000000027
+  head: [    4.735280] RDX: ffff8d7c6769cd08 RSI: 0000000000000001 RDI: ffff8d7c6769cd00
+  key : [    4.735357] RIP: 0033:0x7b71f0b7c7aa
+  key : [ 1949.951076] Kernel panic - not syncing: Fatal machine check
+  tail: [ 1949.951075] mce: [Hardware Error]: Machine check: Processor context corrupt
+  tail: [ 1949.951076] Kernel panic - not syncing: Fatal machine check
+  tail: [ 1949.951243] Kernel Offset: 0x39000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+--- kernel-panic-1796431265-{2f063557-47b3-411e-a963-2dad44bb5870}.txt  (12-05 08:41:06, 57 lines) ---
+  head: [  185.026515] ------------[ cut here ]------------
+  head: [  185.026519] memcpy: detected field-spanning write (size 4) of single field "current_pos" at drivers/hv/dxgkrnl/dxgvmbus.c:3095 (size 0)
+  head: [  185.026531] WARNING: CPU: 8 PID: 888 at drivers/hv/dxgkrnl/dxgvmbus.c:3095 dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+  key : [  185.026548] CPU: 8 UID: 0 PID: 888 Comm: python Not tainted 6.18.33.2-microsoft-standard-WSL2 #1 PREEMPT(none) 
+  key : [  185.026551] RIP: 0010:dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+  key : [  185.026619] RIP: 0033:0x7dc061532a3d
+  key : [  278.343119] Kernel panic - not syncing: Fatal machine check
+  tail: [  278.315835] mce: [Hardware Error]: Machine check: Processor context corrupt
+  tail: [  278.343119] Kernel panic - not syncing: Fatal machine check
+  tail: [  278.344830] Kernel Offset: 0x18000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+=== WSL package ===
+MicrosoftCorporationII.WindowsSubsystemForLinux  version 2.7.13.0  installed C:\Program Files\WindowsApps\MicrosoftCorporationII.WindowsSubsystemForLinux_2.7.13.0_x64__8wekyb3d8bbwe
+wsl.exe          2.7.13.0  2026-09-03 23:47
+wslhost.exe      2.7.13.0  2026-09-03 23:47
+wslservice.exe   2.7.13.0  2026-09-03 23:52
+Store alias: 
+=== GPU driver ===
+595.97

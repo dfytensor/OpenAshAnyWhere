@@ -116,7 +116,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -254,6 +254,17 @@ class MaxStateSuper(torch.nn.Module):
                 # v5.3 移位写入开关（默认关闭）：dm_shift=侧记忆、kv_shift=主记忆 MEM 头
                 self.dm_shift = bool(dm_shift) and bool(dm_state)
                 self.kv_shift = bool(kv_shift)
+                # v5.3DMP（2026-12-05）：状态位置码本——位置像 token 身份一样走 state_em 这条路进入状态通道。
+                #   每层自己的低秩码本 state_pos_em(pos→r) @ state_pos_proj(r→d)；索引钳到训练长度（pos_rows−1），
+                #   没有未训练的行。初始化与 state_em / state_proj 同口径（输出 std 0.02）。
+                self.state_pos = bool(state_pos)
+                if self.state_pos:
+                    self.pos_rows = int(pos_rows)
+                    self.state_pos_em = nn.Embedding(self.pos_rows, int(pos_rank))
+                    nn.init.normal_(self.state_pos_em.weight, mean=0.0, std=0.02)
+                    self.state_pos_proj = nn.Linear(int(pos_rank), dim_size, bias=False)
+                    nn.init.normal_(self.state_pos_proj.weight, mean=0.0, std=int(pos_rank) ** -0.5)
+                    self.pos_scale = nn.Parameter(torch.tensor(1.0))
                 if dm_state:
                     self.dm_heads = dm_heads   # dm_heads 可配置（2026-11-30）；默认 4，与此前全部 checkpoint 逐位一致
                     self.dm_dim = 96
@@ -386,7 +397,7 @@ class MaxStateSuper(torch.nn.Module):
             return self.kv_gamma.to(o.dtype) * o
         return o
 
-    def forward(self, x, ids, state=None):
+    def forward(self, x, ids, state=None, pos_offset=0):
         b, s, d = x.shape
         # 布局 [b, s, 3, d_head, heads] → 各流 permute 为 [b, d_head, s, heads]（heads 连续，利于合并访问）
         combined = self.combined(x).view(b, s, 3, self.d_head, self.heads)
@@ -407,6 +418,13 @@ class MaxStateSuper(torch.nn.Module):
             c_raw = self.state_proj(c_raw)
         c = c_raw.view(b, s, self.d_head, self.heads).permute(0, 2, 1, 3)
         c = c * self.em_scale
+        c_tok = c
+        # v5.3DMP：状态位置码本——位置码加到 c 上，参与衰减最大值扫描与 gen_model 的内容项；
+        #   记忆的键（下方 cc_perm）只用 token 身份 c_tok：键里混入绝对位置会让换位重复的段落对不上转移表。
+        if self.state_pos:
+            p_idx = torch.arange(pos_offset, pos_offset + s, device=x.device).clamp(max=self.pos_rows - 1).expand(b, s)
+            c_pos = self.state_pos_proj(self.state_pos_em(p_idx)).view(b, s, self.d_head, self.heads).permute(0, 2, 1, 3)
+            c = c + c_pos * self.pos_scale
 
         # e = 衰减最大值扫描（v3.1）
         #   训练: tops.DecayScanFn — 前向 torch 分块扫描，反向纯 torch 仿射前缀扫描
@@ -556,7 +574,7 @@ class MaxStateSuper(torch.nn.Module):
                 return out, (e[:, :, -1:], (s_kv_new, s_dm_new) if self.dm_state else s_kv_new)
             return out, e[:, :, -1:]
         if qq is not None:
-            cc_perm = c.permute(0, 3, 2, 1)
+            cc_perm = c_tok.permute(0, 3, 2, 1)
             if self.kv_dh > self.d_head:
                 # v5.3W: 宽键 = c 流身份(96) + 学习扩展(96)——标准分支 fp32 实现
                 #        （v47 的 concat 在独立 bf16 分支且 IMA；v50 已证标准分支宽键可训）。
@@ -1031,7 +1049,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1061,7 +1079,8 @@ class DecoderLayer(torch.nn.Module):
                                                     kv_decay_grad=kv_decay_grad,
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
-                                                    dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift)
+                                                    dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
+                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1089,7 +1108,7 @@ class DecoderLayer(torch.nn.Module):
 
         self.alpha = torch.nn.Parameter(torch.tensor(0.5))
 
-    def forward(self, x, ids, state=None):
+    def forward(self, x, ids, state=None, pos_offset=0):
         ring_kv = None
         if isinstance(state, tuple):
             if len(state) == 5 and self.read is not None:
@@ -1132,7 +1151,7 @@ class DecoderLayer(torch.nn.Module):
                 if isinstance(state, tuple) and len(state) == 5 and self.read is not None:
                     ring_kv = (state[3], state[4])
                     sub_state = (state[0], state[1])
-            x1, sub_state = self.self_attention_linear(xn, ids, sub_state)
+            x1, sub_state = self.self_attention_linear(xn, ids, sub_state, pos_offset=pos_offset)
             if new_buf is not None:
                 # 重打包：state = (e, S, conv_buf)（kv_channel）或 (e, conv_buf)
                 if isinstance(sub_state, tuple) and len(sub_state) == 2:
@@ -1146,7 +1165,7 @@ class DecoderLayer(torch.nn.Module):
             else:
                 state = sub_state
         else:
-            x1, state = self.self_attention_linear(x, ids, state)
+            x1, state = self.self_attention_linear(x, ids, state, pos_offset=pos_offset)
             x = self.layer_norm(self.alpha * self.ffn(x1) + (1 - self.alpha) * x)
         return x, state
 
@@ -1210,7 +1229,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1228,8 +1247,13 @@ class OpenASH_V3(torch.nn.Module):
         em_ref = self.em if em_weights else None
 
         # v3: 可学习位置编码（GPT-2 风格），补上 v1/v2 完全缺失的位置信息
-        self.pos_em = torch.nn.Embedding(max_seq_len, hidden_size)
-        nn.init.normal_(self.pos_em.weight, mean=0.0, std=0.02)
+        # v5.3DMP：状态位置码本开启时不再构造输入端的位置嵌入（位置由各层的状态位置码本给出，no_pos 必须为 True）
+        assert not (state_pos and not no_pos), 'v5.3DMP: state_pos requires no_pos=True (the input-level pos_em is replaced)'
+        if state_pos:
+            self.pos_em = None
+        else:
+            self.pos_em = torch.nn.Embedding(max_seq_len, hidden_size)
+            nn.init.normal_(self.pos_em.weight, mean=0.0, std=0.02)
 
         self.decoder_layers = torch.nn.ModuleList(
             [DecoderLayer(hidden_size, num_heads, voc_size, model_flag, use_fused, state_rank, use_decay,
@@ -1254,7 +1278,8 @@ class OpenASH_V3(torch.nn.Module):
                           kv_decay_grad=kv_decay_grad,
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
-                          dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift)
+                          dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
+                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights
@@ -1282,7 +1307,7 @@ class OpenASH_V3(torch.nn.Module):
         if state is None:
             state = [None] * len(self.decoder_layers)
         for i, decoder_layer in enumerate(self.decoder_layers):
-            x1, state[i] = decoder_layer(x, ids, state[i])
+            x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset)
             x = x1 + x
         if self.final_norm is not None:
             x = self.final_norm(x)

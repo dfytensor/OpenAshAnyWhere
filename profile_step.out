@@ -1,0 +1,57 @@
+[fastdata] loaded flat cache in 70s (sha256 34s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== A. 各阶段 CUDA 时间（ms，8 次平均）===
+AdamW  fwd 115.3 | bwd 316.4 | clip 1.5 | opt 9.8 | 合计 443.0
+DMuon  fwd 114.5 | bwd 315.7 | clip 1.5 | opt 100.9 | 合计 532.5
+Muon-only step (lr=0, 10 次平均): 118.7 ms for 91 params
+
+=== B. 逐 kernel（DMuon 完整训练步，前 30 个，按 CUDA 累计时间）===
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+kernels with GPU time: 322 kinds | total CUDA time 1838.4 ms
+ms      calls    ms/call      %  kernel
+ 188.30 1       188.2980  10.2%  Optimizer.step#DMuonSingle.step
+  79.86 867       0.0921   4.3%  aten::mm
+  77.99 14        5.5709   4.2%  autograd::engine::evaluate_function: ChunkGatedDeltaRuleFunctionBackward
+  77.99 14        5.5704   4.2%  ChunkGatedDeltaRuleFunctionBackward
+  62.06 1012      0.0613   3.4%  aten::mul
+  61.49 675       0.0911   3.3%  aten::matmul
+  57.02 1        57.0199   3.1%  autograd::engine::evaluate_function: FusedCrossEntropyBackward
+  57.02 1        57.0199   3.1%  FusedCrossEntropyBackward
+  46.64 1782      0.0262   2.5%  aten::copy_
+  40.92 879       0.0466   2.2%  aten::add_
+  37.48 185       0.2026   2.0%  autograd::engine::evaluate_function: MulBackward0
+  36.51 948       0.0385   2.0%  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::arra
+  30.53 2495      0.0122   1.7%  aten::to
+  30.53 1416      0.0216   1.7%  aten::_to_copy
+  28.35 1        28.3490   1.5%  Optimizer.step#DMuonSingle.step
+  28.29 240       0.1179   1.5%  aten::linear
+  27.89 185       0.1507   1.5%  MulBackward0
+  26.31 246       0.1069   1.4%  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::Bina
+  22.89 14        1.6349   1.2%  chunk_bwd_kernel_dqkwg
+  21.99 14        1.5706   1.2%  ChunkGatedDeltaRuleFunction
+  20.62 28        0.7363   1.1%  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+  20.55 7         2.9362   1.1%  autograd::engine::evaluate_function: DecayScanFnBackward
+  20.38 7         2.9121   1.1%  DecayScanFnBackward
+  20.34 1323      0.0154   1.1%  aten::addmm
+  20.07 14        1.4337   1.1%  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+  19.75 452       0.0437   1.1%  autograd::engine::evaluate_function: ToCopyBackward0
+  19.37 70        0.2768   1.1%  autograd::engine::evaluate_function: SliceBackward0
+  17.21 643       0.0268   0.9%  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::Ten
+  15.55 7         2.2218   0.8%  DecayScanFn
+  15.12 71        0.2130   0.8%  autograd::engine::evaluate_function: MmBackward0
+--- by class ---
+  elementwise/copy/other       1342.60 ms   73.0%
+  matmul                        181.32 ms    9.9%
+  fla                           177.97 ms    9.7%
+  triton/fused                  136.52 ms    7.4%
+
+=== C. Newton–Schulz 单次耗时随形状（DMuon ns.local，5 步）===
+  (2304, 768) eager 1.459 ms | CUDA-graph replay 0.459 ms | graph output vs eager max|Δ|: 0.0
+  (1920, 768) eager 1.452 ms | CUDA-graph replay 0.443 ms | graph output vs eager max|Δ|: 0.0
+  (1408, 768) eager 1.533 ms | CUDA-graph replay 0.479 ms | graph output vs eager max|Δ|: 0.0
+  (896, 768) eager 1.463 ms | CUDA-graph replay 0.363 ms | graph output vs eager max|Δ|: 0.0
+  (768, 384) eager 1.502 ms | CUDA-graph replay 0.126 ms | graph output vs eager max|Δ|: 0.0
+  (384, 768) eager 1.286 ms | CUDA-graph replay 0.121 ms | graph output vs eager max|Δ|: 0.0
+  (256, 128) eager 2.244 ms | CUDA-graph replay 0.072 ms | graph output vs eager max|Δ|: 0.0
+  (128, 128) eager 1.325 ms | CUDA-graph replay 0.066 ms | graph output vs eager max|Δ|: 0.0
+PROFILE STEP DONE

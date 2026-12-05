@@ -80,6 +80,8 @@ def load_model(key):
                     ('full_v53dsk_80k', 'v53dsk'), ('full_v53dmk_80k', 'v53dmk'),
                     # RECALL-4 筛选（合并移位写入）
                     ('full_v53dsb_80k', 'v53dsb'),
+                    # RECALL-5 筛选（状态位置码本）
+                    ('full_v53dmp_80k', 'v53dmp'),
                     # RECALL-3 终局（主记忆 MEM 头移位写入，4 epoch 等 token 对局 + 3 epoch 中途点）
                     ('full_v53dmk_120k', 'v53dmk'), ('full_v53dmk_160k', 'v53dmk'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),

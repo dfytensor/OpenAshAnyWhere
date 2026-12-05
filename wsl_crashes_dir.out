@@ -1,0 +1,88 @@
+﻿=== now 2026-12-05 08:45:07 ===
+=== C:\Users\Administrator\AppData\Local\Temp\wsl-crashes ===
+file 12-01 04:28:25         4,097 B  kernel-panic-1796070505-{95623a68-c761-4c70-9b59-1fefba405849}.txt
+file 12-05 08:31:50         4,105 B  kernel-panic-1796430710-{e312dee5-4b9b-4957-ba47-579f4eab966b}.txt
+file 12-05 08:41:06         4,139 B  kernel-panic-1796431265-{2f063557-47b3-411e-a963-2dad44bb5870}.txt
+=== newest text-like files: head 40 lines each (only files modified today) ===
+--- kernel-panic-1796430710-{e312dee5-4b9b-4957-ba47-579f4eab966b}.txt  (08:31:50, 4105 B) ---
+[    4.735277] RSP: 0018:ffffd2608b0ab9c8 EFLAGS: 00010282
+[    4.735279] RAX: 0000000000000000 RBX: ffffd2608c3bd038 RCX: 0000000000000027
+[    4.735280] RDX: ffff8d7c6769cd08 RSI: 0000000000000001 RDI: ffff8d7c6769cd00
+[    4.735280] RBP: ffffd2608b0aba80 R08: 0000000000000000 R09: 0000000000000003
+[    4.735281] R10: ffffd2608b0ab838 R11: ffffffffbc553708 R12: 0000000000000001
+[    4.735282] R13: 0000000000000004 R14: 0000000000000008 R15: 0000000000000008
+[    4.735283] FS:  00007b71f024df40(0000) GS:ffff8d7caaa47000(0000) knlGS:0000000000000000
+[    4.735284] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    4.735285] CR2: 00007b71e4012000 CR3: 000000010a6bf005 CR4: 0000000000b70ef0
+[    4.735287] Call Trace:
+[    4.735289]  <TASK>
+[    4.735292]  dxgkio_submit_wait_to_hwqueue+0x133/0x2e0
+[    4.735295]  dxgk_ioctl+0x66/0x110
+[    4.735298]  dxgk_unlocked_ioctl+0x12/0x20
+[    4.735299]  __x64_sys_ioctl+0xa1/0xf0
+[    4.735302]  ? __secure_computing+0x7d/0xd0
+[    4.735305]  x64_sys_call+0x102c/0x20f0
+[    4.735307]  do_syscall_64+0x73/0x990
+[    4.735311]  ? psi_task_switch+0x106/0x2b0
+[    4.735313]  ? _raw_spin_unlock+0x12/0x30
+[    4.735316]  ? finish_task_switch.isra.0+0x8d/0x280
+[    4.735319]  ? __schedule+0x54e/0xc20
+[    4.735322]  ? schedule+0x2b/0xf0
+[    4.735324]  ? schedule_timeout+0xea/0x100
+[    4.735325]  ? vfree+0x30/0x50
+[    4.735328]  ? dxgvmb_send_wait_sync_object_cpu+0x144/0x220
+[    4.735331]  ? _raw_spin_unlock_irq+0x12/0x40
+[    4.735333]  ? __wait_for_common+0x17b/0x1b0
+[    4.735334]  ? __pfx_schedule_timeout+0x10/0x10
+[    4.735336]  ? _raw_spin_unlock_irq+0x12/0x40
+[    4.735338]  ? dxgglobal_remove_host_event+0x66/0x70
+[    4.735340]  ? dxgkio_wait_sync_object_cpu+0x2ae/0x3f0
+[    4.735342]  ? __rseq_handle_notify_resume+0xaf/0x490
+[    4.735345]  ? dxgk_ioctl+0x66/0x110
+[    4.735347]  ? exit_to_user_mode_loop+0xc4/0x100
+[    4.735349]  ? do_syscall_64+0x28a/0x990
+[    4.735351]  ? do_syscall_64+0x28a/0x990
+[    4.735353]  ? irqentry_exit+0x3f/0x50
+[    4.735354]  ? exc_page_fault+0x7f/0x170
+[    4.735355]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+--- kernel-panic-1796431265-{2f063557-47b3-411e-a963-2dad44bb5870}.txt  (08:41:06, 4139 B) ---
+[  185.026515] ------------[ cut here ]------------
+[  185.026519] memcpy: detected field-spanning write (size 4) of single field "current_pos" at drivers/hv/dxgkrnl/dxgvmbus.c:3095 (size 0)
+[  185.026531] WARNING: CPU: 8 PID: 888 at drivers/hv/dxgkrnl/dxgvmbus.c:3095 dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+[  185.026538] Modules linked in: intel_rapl_msr intel_rapl_common kvm_intel kvm irqbypass sch_fq_codel autofs4 br_netfilter bridge stp llc ip_tables tun
+[  185.026548] CPU: 8 UID: 0 PID: 888 Comm: python Not tainted 6.18.33.2-microsoft-standard-WSL2 #1 PREEMPT(none) 
+[  185.026551] RIP: 0010:dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+[  185.026554] Code: a2 fe ff ff b8 ea ff ff ff eb 8d 31 c9 48 c7 c2 98 45 a8 9a 4c 89 ee 48 c7 c7 60 d3 9b 9a c6 05 44 72 6a 01 01 e8 cf a4 25 ff <0f> 0b 4c 8b 85 60 ff 
+[  185.026555] RSP: 0018:ffffcf318bc4bac8 EFLAGS: 00010282
+[  185.026557] RAX: 0000000000000000 RBX: ffffcf318b919038 RCX: 0000000000000027
+[  185.026558] RDX: ffff88ea6781cd08 RSI: 0000000000000001 RDI: ffff88ea6781cd00
+[  185.026558] RBP: ffffcf318bc4bb80 R08: 0000000000000000 R09: 0000000000000003
+[  185.026559] R10: ffffcf318bc4b938 R11: ffffffff9b553708 R12: 0000000000000001
+[  185.026560] R13: 0000000000000004 R14: 0000000000000008 R15: 0000000000000008
+[  185.026561] FS:  00007dc0616af740(0000) GS:ffff88eacbbc7000(0000) knlGS:0000000000000000
+[  185.026562] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  185.026563] CR2: 000000003b698198 CR3: 000000016a269004 CR4: 0000000000b72ef0
+[  185.026565] Call Trace:
+[  185.026567]  <TASK>
+[  185.026570]  dxgkio_submit_wait_to_hwqueue+0x133/0x2e0
+[  185.026573]  dxgk_ioctl+0x66/0x110
+[  185.026575]  dxgk_unlocked_ioctl+0x12/0x20
+[  185.026577]  __x64_sys_ioctl+0xa1/0xf0
+[  185.026580]  ? __secure_computing+0x7d/0xd0
+[  185.026582]  x64_sys_call+0x102c/0x20f0
+[  185.026584]  do_syscall_64+0x73/0x990
+[  185.026588]  ? __alloc_frozen_pages_noprof+0x165/0x330
+[  185.026591]  ? mod_memcg_lruvec_state+0xc6/0x1d0
+[  185.026593]  ? __lruvec_stat_mod_folio+0x8f/0xe0
+[  185.026595]  ? __folio_mod_stat+0x2c/0x90
+[  185.026597]  ? set_ptes.isra.0+0x21/0x80
+[  185.026599]  ? _raw_spin_unlock+0x12/0x30
+[  185.026602]  ? do_anonymous_page+0x111/0x880
+[  185.026604]  ? ___pte_offset_map+0x20/0x160
+[  185.026606]  ? __handle_mm_fault+0x8d7/0x910
+[  185.026609]  ? count_memcg_events+0xbd/0x170
+[  185.026611]  ? handle_mm_fault+0xc3/0x2c0
+[  185.026613]  ? do_user_addr_fault+0x179/0x710
+[  185.026616]  ? irqentry_exit+0x3f/0x50
+[  185.026617]  ? exc_page_fault+0x7f/0x170
+[  185.026618]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
