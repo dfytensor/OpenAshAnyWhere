@@ -1,0 +1,14 @@
+=== 1) AdamW path: working tree vs HEAD (120 steps) ===
+bitwise equal weights: True
+logged loss identical at every step: True | val ppl 218.29 vs 218.29
+=== 2) dmuon resume equivalence (300 = 150 + 150) ===
+bitwise equal weights: False
+log identical (loss / lr / muon_lr / val): True
+=== 3) first 300 steps on v53dmp: AdamW (lr 3e-4) vs DMuon (muon_lr 0.02, adamw 3e-4) ===
+  step        AdamW        DMuon   muon_lr
+     1      10.2199      10.2199   4.00e-04
+   100       5.1939       4.7255   1.83e-02
+   200       4.7428       4.4275   8.22e-03
+   300       4.5535       4.1992   2.00e-03
+val ppl @300: AdamW 103.320 | DMuon 76.880
+OPTIM INTEGRATION TEST DONE

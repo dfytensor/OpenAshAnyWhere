@@ -1,0 +1,11 @@
+basic matmul                                 OK   (0.19s) -68028.4
+allocator: 1 GB empty + free                 OK   (0.03s) 0.0
+CUDA graph capture + replay (matmul)         OK   (0.06s) out -22727.1406
+DMuon NS eager (gram)                        OK   (0.83s) sv ok
+DMuon NSGraphCache (capture + 4 replays)     OK   (0.01s) captured, replays OK
+FLA chunk_gated_delta_rule fwd (32x384x8x240) OK   (4.43s) o (32, 384, 8, 240) finite False
+[fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+model step x3 (DMuon, NS graph=True)         OK   (4.40s) loss 8.0804 (graph=True)
+model step x3 again                          OK   (1.40s) loss 4.0952 (graph=True)
+mem: max allocated 18.28 GB | reserved 18.90 GB
+GPU HEALTH DONE

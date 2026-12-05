@@ -2647,6 +2647,28 @@ Kernel panic - not syncing: Fatal machine check
 - 训练脚本：`--optim dmuon`（默认仍是 adamw，与此前全部 run 逐位一致）、`--muon_lr`、`--muon_momentum`、`--muon_wd`、`--ns_backend`；两组学习率按同一条调度曲线缩放；`train_log.json` 记录优化器与超参。接入回归 `test_optim_integration.sh`：默认 AdamW 路径对改动前逐位对照、DMuon 的续训等价（300 = 150 + 150）、同样 300 步里 AdamW 与 DMuon 的 loss 轨迹——本节成文时前两段的日志数值已一致，逐位汇总与第三段在两次拆机后由带重试的 `prelaunch_a.ps1` 补跑。
 
 
+### ⛔ 停机决定（2026-12-05 10:30）：CPU 机器检查异常升到分钟级，本机暂停一切 GPU 任务
+
+**事实**（`%LOCALAPPDATA%\Temp\wsl-crashes\`，WSL 内核崩溃报告）：今天的 MCE 崩溃 5 次——08:31:50、08:41:06、10:23:23、10:24:53、10:25:13；12-01 一次。六次全部是同一签名（Bank 0: `b200000080060001`，Processor context corrupt），落在 5 个不同的逻辑 CPU 上（4、24、11、3、26）。最后三次相隔 110 秒，第三次发生在虚拟机启动后第 7 秒——探测进程还在导入阶段，GPU 尚未开始任何计算。来宾内核时间从 27769 s（12-01）→ 1949 s → 278 s → 280 s → 42 s → 7 s：从开机到崩溃的间隔在急剧缩短。
+
+**含义**：这台 CPU 在空载到轻载下也会出错，不再只是“训练被随机打断”的问题。继续发射只会反复崩溃，并且每次崩溃都发生在写盘过程中，正是静默损坏的温床。**在硬件修复之前，本机不再运行任何训练、评测或探测。** 已提交的全部结果（到 `fa1f1b8`）不受影响：旗舰 dmk@160k 与验收链的 checkpoint 在 E: 与 F: 各有一份，两份都通过 CRC。
+
+**需要用户做的（按顺序）**：
+1. 更新 BIOS 到带最新微码的版本（当前 BIOS 1604 / 微码 0x11F；至少 0x12B 之后的版本）。
+2. 更新后先空载观察 `%LOCALAPPDATA%\Temp\wsl-crashes\` 是否还出现新的 `kernel-panic-*.txt`；再跑 MemTest86 至少一轮。
+3. 若仍有 MCE：CPU 已退化，走 Intel 对 13/14 代的延保换新（2 年延长保修覆盖此类不稳定）。
+4. 机器恢复后从下面的交接清单继续。
+
+**交接清单（恢复后按序执行；脚本都已就位，均带断点续跑与 Windows 侧重试）**：
+1. `gpu_health` 体检（`run_gpu_health.sh`）；`launch_dmp_checks.sh` + `run_smoke_dmp.sh` 重跑一遍发射前检查（约 8 分钟）。
+2. 位置码本梯度的确定性：`probe_grad_determinism.py` 定位（续训测试里 `state_pos_em` 每层 1–9 个元素相差 ≤ 3.7e-9，Muon 组逐位相同；怀疑是该嵌入反向的累加顺序）。若要恢复“续训逐位等价”，给查表配固定顺序求和的反向（方案：`torch.autograd.Function`，前向仍是 `F.embedding`，反向用 one-hot 矩阵乘，在 autocast 关闭、TF32 精确的条件下计算），改完重跑定律 #5 与初始化哈希。
+3. 学习率探测：`lr_probe.sh`（由 `lr_probe_driver.ps1` 驱动；4 × 3000 步，约 2 小时）：AdamW 对 Muon 0.01 / 0.02 / 0.04，v53dmp，80k 调度形状。
+4. 可选：`torch.profiler` 在今天的 MCE 重启之后一直报 `CUDA driver error: device not ready`（上午重启前可用）。若 `wsl --shutdown` 后仍不可用，改用逐项 CUDA Event 计时来选 Triton 融合目标。待验证的线索：`FusedCrossEntropyBackward` 在上午的剖析里显示约 57 ms（占反向的 18%），它为了省显存用 fp32 重算词表 logits；逐元素 / 拷贝类合计约占四成。
+5. 选定学习率后写 RECALL-5 预注册（v53dmp + DMuon；80k 筛选；对 dmk@80k 的比较含优化器变化，需如实披露并用短程配对探测拆分架构影响），`chain_recall5.sh` 发射。
+
+**今天完成的部分（不受停机影响）**：状态位置码本 v53dmp 的实现与发射前检查；DMuon 的单卡封装、正确性检查（偏差全为 0）、Newton–Schulz 提速（优化器开销从 +19.6% 降到 +5.2%）；接入训练脚本且默认 AdamW 路径对改动前逐位相同；300 步短程对照 DMuon 的验证 ppl 领先 AdamW 25.6%（4.199 对 4.554，76.88 对 103.32）。根因取证：WSL 被拆 = CPU 机器检查异常（推翻此前对 360 的推断）。
+
+
 ### 🏁 阶段收官摘要（2026-11-14，kv192 时代 / v53 系冲刺归档——已被上方 kv256 与等规模两代超越）
 
 ### 下一步（kv192 时代存档清单）

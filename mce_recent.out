@@ -1,0 +1,23 @@
+﻿=== now 2026-12-05 10:25:52 ===
+--- 12-05 10:23:23  kernel-panic-1796437403-{9704a9c1-  (56 lines) ---
+  [    3.677052] WARNING: CPU: 11 PID: 334 at drivers/hv/dxgkrnl/dxgvmbus.c:3095 dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+  [    3.677067] CPU: 11 UID: 1000 PID: 334 Comm: Xwayland Not tainted 6.18.33.2-microsoft-standard-WSL2 #1 PREEMPT(none) 
+  [  280.570701] mce: [Hardware Error]: CPU 3: Machine Check Exception: 4 Bank 0: b200000080060001
+  [  280.570707] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796437403 SOCKET 0 APIC 3 microcode ffffffff
+  [  280.570711] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [  280.570712] Kernel panic - not syncing: Fatal machine check
+--- 12-05 10:24:53  kernel-panic-1796437493-{4787c14e-  (57 lines) ---
+  [    7.552554] WARNING: CPU: 2 PID: 333 at drivers/hv/dxgkrnl/dxgvmbus.c:3095 dxgvmb_send_wait_sync_object_gpu+0x271/0x290
+  [    7.552571] CPU: 2 UID: 1000 PID: 333 Comm: Xwayland Not tainted 6.18.33.2-microsoft-standard-WSL2 #1 PREEMPT(none) 
+  [   42.257363] mce: [Hardware Error]: CPU 4: Machine Check Exception: 4 Bank 0: b200000080060001
+  [   42.257371] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796437493 SOCKET 0 APIC 4 microcode ffffffff
+  [   42.257374] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [   42.257375] Kernel panic - not syncing: Fatal machine check
+--- 12-05 10:25:13  kernel-panic-1796437513-{43d89afd-  (52 lines) ---
+  [    7.018798] mce: [Hardware Error]: CPU 26: Machine Check Exception: 4 Bank 0: b200000080060001
+  [    7.018806] mce: [Hardware Error]: PROCESSOR 0:b0671 TIME 1796437513 SOCKET 0 APIC 1a microcode ffffffff
+  [    7.018810] mce: [Hardware Error]: Machine check: Processor context corrupt
+  [    7.018811] Kernel panic - not syncing: Fatal machine check
+=== all panic reports by time (count per day) ===
+12-01: 1
+12-05: 5

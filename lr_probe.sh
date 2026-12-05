@@ -38,7 +38,7 @@ for spec in "adamw:--optim adamw" "muon0.01:--optim dmuon --muon_lr 0.01" "muon0
   if grep -q "PROBE $name done" "$ST" 2>/dev/null && [ -f "$T/$name/resume_latest.pt" ]; then echo "skip $name (done)"; continue; fi
   run_probe "$name" "$flags" || { echo "LR PROBE CHAIN FAILED at $name $(date '+%F %T')" >> "$ST"; exit 1; }
 done
-wsl_venv/bin/python - <<'EOF'
+wsl_venv/bin/python - > lr_probe.out 2>&1 <<'EOF'
 import json, math, sys, torch
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 T = '/mnt/e/OpenASH_loom/lr_probe'
@@ -59,4 +59,5 @@ for name, lg in rows.items():
                                         '/'.join('%.3f' % tr[s] for s in (1000, 2000, 3000) if s in tr), ms))
 print('LR PROBE DONE')
 EOF
+grep -v -E 'warning|include|define|note:|\^~|remark:|in file|from /' lr_probe.out
 echo "LR PROBE CHAIN DONE $(date '+%F %T')" >> "$ST"
