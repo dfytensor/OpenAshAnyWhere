@@ -27,6 +27,10 @@ if ! git -c core.autocrlf=true -c core.filemode=false diff --quiet --ignore-cr-a
   fail 0-source-drift
 fi
 echo "recall5 source integrity gate passed (tracked .py/.sh content == HEAD $(git rev-parse --short HEAD)) $(date '+%F %T')" >> "$ST"
+HEAD_NOW=$(git rev-parse --short HEAD)
+# 续训重启时跳过冒烟（2026-12-05 17:45）：本机的 CPU 机器检查 / WSL 服务崩溃会随机打掉虚拟机，每次重启都重跑 4 分钟的冒烟是浪费。
+#   源码完整性门已保证工作区 == HEAD；HEAD 与上一次冒烟通过时相同，冒烟结论就仍然有效；HEAD 变了则照常重跑。
+PREV_HEAD=$(grep -o 'smoke passed at HEAD [0-9a-f]*' "$ST" 2>/dev/null | tail -1 | awk '{print $5}')
 
 gpu_ok() {
   wsl_venv/bin/python -c "import torch; x = torch.ones(64, 64, device='cuda'); assert float((x @ x).sum().item()) == 262144.0" > /dev/null 2>&1
@@ -76,9 +80,14 @@ run_stage() {  # $1 名称  $2 标准输出日志  $3 被监视日志  $4 运行
 }
 
 # ---- 阶段 0：空闲 GPU 上的完整冒烟（参数量 / 钳位 / 位置敏感 / 解码一致性含放大测试 / 一步训练）----
-rm -f smoke_dmp.out
-run_stage SMOKE smoke_recall5.run smoke_dmp.out 1800 bash run_py.sh smoke_dmp.py || fail 0-smoke
-grep -q "DMP SMOKE DONE" smoke_dmp.out || fail 0-smoke-nodone
+if [ -f "$ROOT/full_v53dmp_80k/resume_latest.pt" ] && [ "$PREV_HEAD" = "$HEAD_NOW" ]; then
+  echo "recall5 smoke skipped (relaunch; already passed at HEAD $HEAD_NOW) $(date '+%F %T')" >> "$ST"
+else
+  rm -f smoke_dmp.out
+  run_stage SMOKE smoke_recall5.run smoke_dmp.out 1800 bash run_py.sh smoke_dmp.py || fail 0-smoke
+  grep -q "DMP SMOKE DONE" smoke_dmp.out || fail 0-smoke-nodone
+  echo "recall5 smoke passed at HEAD $HEAD_NOW $(date '+%F %T')" >> "$ST"
+fi
 
 gate40() {   # $1 名称  $2 训练进程 pid  $3 日志  $4 输出目录
   local name="$1" pid="$2" log="$3" out="$4"
