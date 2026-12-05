@@ -23,19 +23,22 @@ m = build('v53dmp').to(DEV)
 named = list(m.named_parameters())
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')
 batch = torch.stack([stream[i:i + 385] for i in range(1000, 1000 + 32 * 500, 500)]).to(DEV)
+batch2 = torch.stack([stream[i:i + 385] for i in range(300000, 300000 + 32 * 500, 500)]).to(DEV)   # 参照 2 用的另一批
 del stream
 X, Y = batch[:, :-1], batch[:, 1:]
+X2, Y2 = batch2[:, :-1], batch2[:, 1:]
+del batch, batch2
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
 
 
-def grads(flag):
+def grads(flag, X_=None, Y_=None):
     O._CE_BF16_BWD = flag
     for _, p in named:
         p.grad = None
     with AC:
-        loss, _ = m.forward_loss(X, Y, fused_ce=True)
+        loss, _ = m.forward_loss(X if X_ is None else X_, Y if Y_ is None else Y_, fused_ce=True)
     loss.backward()
-    return loss.item(), {n: p.grad.detach().clone() for _, p in named if p.grad is not None}
+    return loss.item(), {n: p.grad.detach().clone() for n, p in named if p.grad is not None}
 
 
 torch.cuda.synchronize(); t0 = time.time()
@@ -54,12 +57,17 @@ print('2) gradient relative L2 deviation ||Δg||/||g|| over %d tensors: median %
 print('   five worst:')
 for r in rel[:5]:
     print('     %.2e  %s  (||g|| = %.3e)' % r)
-# 与"训练本身在 bf16 下带来的梯度噪声"同量级的参照：另一个随机批之间的梯度差
+# 参照 1：默认路径自身在同一批上的可重复性。若为 0，说明默认路径逐位可复现，上面测到的全部偏差都只来自路径改变。
+#   （2026-12-05 更正：此前这一行被写成"梯度噪声量级的参照"，但它跑的其实是同一批数据，量的是可复现性，不是噪声。）
 torch.manual_seed(7)
-perm = torch.randperm(12288, device=DEV)[:12288].view(32, 384)
 l_b, g_b = grads(False)
 rel_b = sorted(((g_b[n].float() - g_ref[n].float()).norm().item() / max(g_ref[n].float().norm().item(), 1e-30)) for n in g_ref)
-print('   reference scale - same batch, two independent backward passes in the default path: median %.2e' % rel_b[len(rel_b) // 2])
+print('   reference 1 - default path, same batch, two independent backward passes: median %.2e (0 = bitwise reproducible)' % rel_b[len(rel_b) // 2])
+# 参照 2：同一默认路径下换一批数据——梯度天然的批间变化（量级参照：bf16 一次舍入的最大相对误差 2^-8 = 3.9e-3）
+l_c, g_c = grads(False, X2, Y2)
+rel_c = sorted(((g_c[n].float() - g_ref[n].float()).norm().item() / max(g_ref[n].float().norm().item(), 1e-30)) for n in g_ref)
+print('   reference 2 - default path, another batch of the same size: median %.2e | 90th pct %.2e' % (
+    rel_c[len(rel_c) // 2], rel_c[int(len(rel_c) * 0.9)]))
 
 opt = torch.optim.AdamW(m.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.01)
 

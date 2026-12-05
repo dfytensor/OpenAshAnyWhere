@@ -1,4 +1,4 @@
-[fastdata] loaded flat cache in 39s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[fastdata] loaded flat cache in 59s (sha256 29s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 === A. 定律 #5：HEAD 版 vs 工作区版（训练/bench 路径逐位；dms 另查 60 步解码）===
   v53dms  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（28 个共同张量）| 解码 60 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL
   v53dmk  整段前向 logits |Δ|max = 0 | prefill 状态 |Δ|max = 0（35 个共同张量）| 解码 0 步 logits |Δ|max = 0，状态 |Δ|max = 0 → BITWISE IDENTICAL

@@ -1,6 +1,7 @@
 import time
 import math
 import contextlib
+import os
 
 import torch
 import torch.nn.functional as F
@@ -1194,6 +1195,11 @@ class DecoderLayer(torch.nn.Module):
         return x, state
 
 
+# v5.3-CEB：交叉熵反向的 bf16 路径（默认关闭 = 与此前全部 run 逐位一致）。见 patch_ce_bwd.py。
+_CE_BF16_BWD = os.environ.get('OPENASH_CE_BF16_BWD', '0') == '1'
+_CE_BWD_CHUNK = int(os.environ.get('OPENASH_CE_BWD_CHUNK', '1024'))
+
+
 class FusedCrossEntropy(torch.autograd.Function):
     """线性层 + CrossEntropy 融合：不物化 [N, V] logits（B=8,S=512,V=23004 fp32 约 377MB，
     反向链路上还有同量级的 softmax 中间量）。
@@ -1223,11 +1229,28 @@ class FusedCrossEntropy(torch.autograd.Function):
     def backward(ctx, g):
         x, weight, targets, lse = ctx.saved_tensors
         N, d = x.shape
+        scale = float(g) / N   # forward 返回 mean，这里补 1/N
+        if _CE_BF16_BWD:
+            # v5.3-CEB（2026-12-05）：两个大矩阵乘在 bf16 下做（与模型其余各层的梯度同一精度制度），块放大到
+            #   _CE_BWD_CHUNK，权重梯度各块先各自算出、最后只累加一次；logits 的重算不变。默认关闭。
+            wb = weight.to(x.dtype)
+            gx = torch.empty_like(x)
+            parts = []
+            for s in range(0, N, _CE_BWD_CHUNK):
+                e = min(s + _CE_BWD_CHUNK, N)
+                logits = (x[s:e] @ weight.t()).float()
+                p = torch.softmax(logits, dim=-1)
+                p.scatter_add_(1, targets[s:e, None], p.new_full((e - s, 1), -1.0))   # p - onehot(target)
+                pb = p.to(x.dtype)
+                gx[s:e] = (pb @ wb) * scale
+                parts.append((pb.t() @ x[s:e]).float())
+            gW = torch.stack(parts).sum(0) if parts else weight.new_zeros(weight.shape, dtype=torch.float32)
+            gW = gW * scale
+            return gx, gW.to(weight.dtype), None, None
         chunk = ctx.chunk_size
         wf = weight.float()
         gx = torch.empty_like(x)
         gW = torch.zeros(weight.shape[0], d, dtype=torch.float32, device=x.device)
-        scale = float(g) / N   # forward 返回 mean，这里补 1/N
         for s in range(0, N, chunk):
             e = min(s + chunk, N)
             logits = (x[s:e] @ weight.t()).float()

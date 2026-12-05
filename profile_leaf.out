@@ -1,0 +1,135 @@
+[fastdata] loaded flat cache in 35s (sha256 16s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+CE backward path: fp32 (default)
+=== A. 各阶段 CUDA 时间（无剖析器，8 次平均，ms）===
+fwd 115.5 | bwd 319.5 | clip 1.4 | opt 9.8 | 合计 446.3
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+
+=== B. 前向 forward ===
+  剖析器下墙钟 117.9 ms | GPU kernel 2529 次，平均 43.5 µs | kernel 时长合计 110.0 ms
+  project triton/fused          72.5 ms   65.8%  (2256 kernels)
+  fla (triton)                  22.3 ms   20.3%  (77 kernels)
+  matmul                        10.5 ms    9.5%  (85 kernels)
+  elementwise/copy/cat           4.7 ms    4.3%  (56 kernels)
+  other                          0.0 ms    0.0%  (48 kernels)
+  reduce/norm/scan               0.0 ms    0.0%  (7 kernels)
+  --- top kernels ---
+    12.94 ms   505 x    25.6 µs  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIterat
+     7.11 ms    14 x   508.0 µs  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+     6.50 ms    14 x   464.6 µs  chunk_fwd_kernel_o
+     5.82 ms    43 x   135.4 µs  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+     5.49 ms    77 x    71.3 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor
+     4.88 ms    63 x    77.5 µs  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::nat
+     4.78 ms     7 x   683.0 µs  _cm_fixup_kernel
+     4.55 ms    28 x   162.5 µs  void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueTyp
+     4.43 ms   140 x    31.7 µs  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&
+     4.17 ms    14 x   297.9 µs  recompute_w_u_fwd_kernel
+     4.08 ms    76 x    53.7 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_a
+     3.95 ms    48 x    82.4 µs  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_tn_align2>(cutlass_80_tensoro
+     3.38 ms    28 x   120.8 µs  ampere_bf16_s1688gemm_bf16_128x128_ldg8_relu_f2f_stages_32x1_tn
+     3.24 ms    35 x    92.6 µs  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_ten
+     3.18 ms   170 x    18.7 µs  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 
+     2.80 ms    14 x   200.2 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_k
+     2.72 ms    51 x    53.4 µs  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float,
+     2.42 ms     7 x   345.9 µs  _gen_fwd_kernel
+     2.04 ms    14 x   145.6 µs  chunk_gated_delta_rule_fwd_kkt_solve_kernel
+     1.99 ms    28 x    71.0 µs  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_k
+     1.69 ms    14 x   120.6 µs  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_a
+     1.45 ms    22 x    66.1 µs  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_k
+     1.21 ms    28 x    43.3 µs  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnOther_add<float>, std::array<
+     1.20 ms    14 x    85.8 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor
+     1.06 ms    21 x    50.4 µs  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor
+     1.00 ms    22 x    45.3 µs  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, flo
+  --- top aten ops by self CUDA time（发这些 kernel 的算子）---
+    21.36 ms self    744 calls  aten::copy_
+    15.51 ms self    241 calls  aten::mul
+    11.05 ms self    119 calls  aten::mm
+     8.61 ms self    183 calls  aten::add
+     6.04 ms self     49 calls  aten::cat
+     5.50 ms self     49 calls  aten::addmm
+     1.93 ms self    124 calls  aten::sub
+     1.57 ms self     28 calls  aten::bmm
+     1.45 ms self     22 calls  aten::pow
+     1.33 ms self     22 calls  aten::div
+     1.00 ms self     22 calls  aten::mean
+     0.86 ms self      7 calls  aten::_conv_depthwise2d
+     0.78 ms self     14 calls  aten::linalg_vector_norm
+     0.66 ms self     64 calls  aten::fill_
+     0.66 ms self     48 calls  aten::exp_
+     0.59 ms self      7 calls  aten::gt
+     0.58 ms self     35 calls  aten::sigmoid
+     0.55 ms self     21 calls  aten::silu
+     0.50 ms self    117 calls  aten::sum
+     0.41 ms self     48 calls  aten::amax
+     0.31 ms self     21 calls  aten::neg
+     0.27 ms self     14 calls  aten::exp
+     0.25 ms self     21 calls  aten::softplus
+     0.22 ms self     63 calls  aten::gather
+     0.16 ms self      7 calls  aten::topk
+     0.09 ms self     76 calls  aten::eq
+
+=== C. 反向 backward ===
+  剖析器下墙钟 322.0 ms | GPU kernel 4107 次，平均 76.1 µs | kernel 时长合计 312.5 ms
+  project triton/fused         186.1 ms   59.5%  (3283 kernels)
+  fla (triton)                  94.2 ms   30.1%  (112 kernels)
+  matmul                        26.6 ms    8.5%  (131 kernels)
+  other                          2.2 ms    0.7%  (504 kernels)
+  elementwise/copy/cat           1.9 ms    0.6%  (22 kernels)
+  reduce/norm/scan               1.6 ms    0.5%  (55 kernels)
+  --- top kernels ---
+    34.46 ms   561 x    61.4 µs  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 
+    23.66 ms    14 x  1690.2 µs  chunk_bwd_kernel_dqkwg
+    20.49 ms    14 x  1463.9 µs  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+    19.40 ms   169 x   114.8 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor
+    13.78 ms    14 x   984.4 µs  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+    13.64 ms   113 x   120.7 µs  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_ten
+    12.99 ms    48 x   270.6 µs  ampere_sgemm_128x64_tn
+    12.96 ms    92 x   140.9 µs  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_ten
+    12.89 ms    48 x   268.5 µs  void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(cutlass_80_simt_sgemm_256x128_8x4_nn_
+    12.00 ms     7 x  1713.7 µs  _decay_bwd_kernel
+    10.81 ms    48 x   225.3 µs  ampere_sgemm_128x64_nt
+     9.63 ms    14 x   687.6 µs  prepare_wy_repr_bwd_kernel
+     8.38 ms   141 x    59.5 µs  void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::nat
+     8.29 ms   444 x    18.7 µs  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&
+     7.56 ms   129 x    58.6 µs  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::nat
+     6.29 ms    77 x    81.7 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_k
+     6.25 ms     7 x   892.8 µs  _gen_bwd_kernel
+     5.58 ms    42 x   132.9 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_a
+     5.49 ms    63 x    87.1 µs  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor
+     5.11 ms    14 x   365.3 µs  recompute_w_u_fwd_kernel
+     4.56 ms    78 x    58.5 µs  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at:
+     4.48 ms    29 x   154.5 µs  void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<float, float, float, at::native::
+     4.42 ms   149 x    29.6 µs  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>
+     4.35 ms   138 x    31.5 µs  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIterat
+     4.26 ms     7 x   608.6 µs  void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_32x64_16x4_nt_align1>(cutlass_80_tensorop_d884gemm_32
+     3.22 ms    14 x   229.7 µs  chunk_bwd_kernel_dv_local
+  --- top aten ops by self CUDA time（发这些 kernel 的算子）---
+    68.14 ms self    391 calls  aten::mm
+    45.87 ms self    588 calls  aten::mul
+    40.66 ms self    642 calls  aten::add_
+    25.04 ms self    821 calls  aten::copy_
+     8.95 ms self    261 calls  aten::sum
+     6.42 ms self     99 calls  aten::div
+     4.62 ms self    170 calls  aten::fill_
+     4.35 ms self     56 calls  aten::bmm
+     1.95 ms self     49 calls  aten::neg
+     1.85 ms self     21 calls  aten::silu_backward
+     1.81 ms self     14 calls  aten::cat
+     1.63 ms self      7 calls  aten::convolution_backward
+     1.60 ms self     48 calls  aten::_softmax
+     1.49 ms self     14 calls  aten::masked_fill_
+     1.10 ms self     20 calls  aten::add
+     0.63 ms self      8 calls  aten::embedding_dense_backward
+     0.60 ms self      7 calls  aten::gt
+     0.58 ms self      7 calls  aten::sigmoid
+     0.26 ms self      7 calls  aten::exp
+     0.24 ms self      7 calls  aten::softplus
+     0.19 ms self      7 calls  aten::sub
+     0.11 ms self     48 calls  aten::scatter_add_
+     0.08 ms self     44 calls  aten::pow
+     0.06 ms self     14 calls  aten::scatter_
+     0.06 ms self     28 calls  aten::sigmoid_backward
+     0.02 ms self     14 calls  aten::softplus_backward
+
+mem: max allocated 16.35 GB | reserved 16.61 GB | device total 25.76 GB
+PROFILE LEAF DONE

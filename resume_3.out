@@ -1,0 +1,29 @@
+﻿=== resume_3 start 2026-12-05 12:49:56 | WSL uptime: 0 min ===
+######## 0. 鎵撹ˉ涓?########
+patched open_ash_v3.py: v5.3-CEB (default off; OPENASH_CE_BF16_BWD=1 enables, OPENASH_CE_BWD_CHUNK default 1024)
+syntax OK
+######## 1. 瀹氬緥 #5锛堥粯璁よ矾寰勶細鐜鍙橀噺鏈锛?########
+  v53dms  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?8 涓叡鍚屽紶閲忥級| 瑙ｇ爜 60 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dmk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dsk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+SHIFT DECODE REGRESSION (law #5 layer): PASS
+######## 2. 鏁板€煎鐓т笌鑰楁椂 ########
+patch markers in open_ash_v3.py: 2
+exit=1 -> test_ce_bwd.out
+[fastdata] loaded flat cache in 42s (sha256 20s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/test_ce_bwd.py", line 42, in <module>
+    l_ref, g_ref = grads(False)
+                   ^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/test_ce_bwd.py", line 38, in grads
+    return loss.item(), {n: p.grad.detach().clone() for _, p in named if p.grad is not None}
+                         ^
+######## 3. 300 姝?loss 杞ㄨ抗 A/B锛圓damW, v53dmp锛涘鐓?= 鎺ュ叆鍥炲綊鐨?ad_a锛歷al ppl 103.32锛?########
+   exit=0 13:02:10
+  step   AdamW (fp32)   AdamW (bf16-bwd)    ms/step
+     1        10.2199            10.2199       5058
+   100         5.1939             5.1940        468
+   200         4.7428             4.7422        439
+   300         4.5535             4.5532        430
+val ppl @300: fp32-bwd 103.320 | bf16-bwd 103.289
+=== resume_3 done 2026-12-05 13:02:10 ===

@@ -1,0 +1,10 @@
+[fastdata] loaded flat cache in 102s (sha256 74s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+1) forward loss: default 10.2103310 | bf16-bwd 10.2103310 | bitwise equal: True
+2) gradient relative L2 deviation ||Δg||/||g|| over 368 tensors: median 1.56e-03 | 90th pct 4.23e-03 | worst 1.80e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
+   five worst:
+     1.80e-02  decoder_layers.3.self_attention_linear.dm_dt_bias  (||g|| = 4.272e-06)
+     1.80e-02  decoder_layers.3.self_attention_linear.dm_A_log  (||g|| = 6.758e-06)
+     1.25e-02  decoder_layers.2.self_attention_linear.dm_dt_bias  (||g|| = 1.307e-05)
+     1.25e-02  decoder_layers.2.self_attention_linear.dm_A_log  (||g|| = 2.068e-05)
+     1.13e-02  decoder_layers.2.self_attention_linear.dm_a_proj.weight  (||g|| = 6.636e-05)
+   reference 1 - default path, same batch, two independent backward passes: median 0.00e+00 (0 = bitwise reproducible)

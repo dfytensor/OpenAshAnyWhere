@@ -1,0 +1,98 @@
+﻿=== resume_3b start 2026-12-05 13:02:39 ===
+######## 1. 鏁板€煎鐓т笌鑰楁椂 ########
+patch markers in open_ash_v3.py: 2
+exit=0 -> test_ce_bwd.out
+[fastdata] loaded flat cache in 60s (sha256 30s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+1) forward loss: default 10.2103310 | bf16-bwd 10.2103310 | bitwise equal: True
+2) gradient relative L2 deviation ||螖g||/||g|| over 368 tensors: median 1.56e-03 | 90th pct 4.23e-03 | worst 1.80e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
+   five worst:
+     1.80e-02  decoder_layers.3.self_attention_linear.dm_dt_bias  (||g|| = 4.272e-06)
+     1.80e-02  decoder_layers.3.self_attention_linear.dm_A_log  (||g|| = 6.758e-06)
+     1.25e-02  decoder_layers.2.self_attention_linear.dm_dt_bias  (||g|| = 1.307e-05)
+     1.25e-02  decoder_layers.2.self_attention_linear.dm_A_log  (||g|| = 2.068e-05)
+     1.13e-02  decoder_layers.2.self_attention_linear.dm_a_proj.weight  (||g|| = 6.636e-05)
+   reference scale - same batch, two independent backward passes in the default path: median 0.00e+00
+3) full train step (AdamW, bs32): default 444.4 ms | bf16-bwd 421.2 ms | -23.2 ms (-5.2%)
+peak VRAM: 19.48 GB
+CE BWD TEST DONE
+######## 2. 鍙跺瓙 kernel 鍓栨瀽锛堝崟娆★級 ########
+exit=1
+[fastdata] loaded flat cache in 59s (sha256 29s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/profile_leaf.py", line 103, in <module>
+    f_wall, f_gpu = run_phase('鍓嶅悜 forward', _fwd)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/profile_leaf.py", line 58, in run_phase
+    fn()
+  File "/mnt/f/OpenASH2605/profile_leaf.py", line 89, in _fwd
+    loss, _ = m.forward_loss(X, Y, fused_ce=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1371, in forward_loss
+    x, state = self._hidden(ids, state, pos_offset)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1357, in _hidden
+    x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1179, in forward
+    x1, sub_state = self.self_attention_linear(xn, ids, sub_state, pos_offset=pos_offset)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 680, in forward
+    o, s_kv_new = chunk_gated_delta_rule(
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/backends.py", line 200, in wrapper
+    return default_function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 571, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/autograd/function.py", line 596, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/utils/decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 481, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 72, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/backends.py", line 200, in wrapper
+    return default_function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk_fwd.py", line 419, in chunk_gated_delta_rule_fwd_intra
+    w, u = recompute_w_u_fwd(
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/backends.py", line 200, in wrapper
+    return default_function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/wy_fast.py", line 274, in recompute_w_u_fwd
+    u = torch.empty_like(v)
+        ^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA driver error: device not ready
+=== resume_3b done 2026-12-05 13:10:42 ===
