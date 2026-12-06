@@ -1,0 +1,7 @@
+dmk  T=384  bs=26    323.3 ms/step   9984 tokens/step  peak 13.3 GB  -> 100M tokens: 54 min
+gdn  T=384  bs=26    112.3 ms/step   9984 tokens/step  peak 6.0 GB  -> 100M tokens: 19 min
+dmk  T=1024 bs=10    325.9 ms/step  10240 tokens/step  peak 13.4 GB  -> 100M tokens: 53 min
+gdn  T=1024 bs=10    112.2 ms/step  10240 tokens/step  peak 6.1 GB  -> 100M tokens: 18 min
+dmk  T=2048 bs=5     326.6 ms/step  10240 tokens/step  peak 13.3 GB  -> 100M tokens: 53 min
+gdn  T=2048 bs=5     114.9 ms/step  10240 tokens/step  peak 6.1 GB  -> 100M tokens: 19 min
+TIME LONG CONT DONE

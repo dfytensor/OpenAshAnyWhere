@@ -786,6 +786,12 @@ def main():
     ap.add_argument('--muon_momentum', type=float, default=0.95)
     ap.add_argument('--muon_wd', type=float, default=0.0)
     ap.add_argument('--ns_backend', choices=['gram', 'direct'], default='gram')
+    # v5.4-LC（2026-12-06）：长序列续训
+    ap.add_argument('--init_from', type=str, default='',
+                    help='从一份现成的 model.pt 出发开始一段新的训练：只加载权重，优化器 / 步数 / 采样器都从头开始。'
+                         '与 --resume_from 同时给出时以续训存档为准（那才是同一段训练的接续）。默认空 = 与此前全部 run 逐位一致')
+    ap.add_argument('--span_seed', type=int, default=23,
+                    help='数据采样器（窗口起点）的随机种子。默认 23 = 此前全部 run；要和另一个模型采到同一批窗口时设同一个值')
     args = ap.parse_args()
     arch = args.arch
     os.makedirs(args.out, exist_ok=True)
@@ -804,7 +810,7 @@ def main():
     train_stream = stream[:-n_val]
     val_win = val_stream.unfold(0, L + 1, 1)
     train_win = train_stream.unfold(0, L + 1, 1)
-    gen = torch.Generator(device='cpu').manual_seed(23)
+    gen = torch.Generator(device='cpu').manual_seed(args.span_seed)
 
     def crop(bs):
         while True:
@@ -877,6 +883,16 @@ def main():
             return args.lr * step / args.warmup
         p = (step - args.warmup) / max(1, args.steps - args.warmup)
         return args.lr * 0.5 * (1.0 + math.cos(math.pi * p)) * 0.9 + args.lr * 0.1
+
+    # v5.4-LC（2026-12-06）：长序列续训的起点——只加载权重，优化器 / 步数 / 采样器都从头开始；先在当前窗长上
+    #   量一次验证损失作为起点记录（不消耗采样器与 RNG，不影响后续训练数值）。默认不开 = 与此前全部 run 逐位一致。
+    val_at_init = None
+    if args.init_from and not args.resume_from:
+        assert_zip_integrity(args.init_from, 'init weights')
+        model.load_state_dict(torch.load(args.init_from, map_location='cpu', weights_only=True))
+        print(f'[{args.arch}] initialized from {args.init_from} (weights only: fresh optimizer, step counter from 1)')
+        val_at_init = evaluate()
+        print(f'[{args.arch}]   val before the first step (seq_len {L}): {val_at_init:.4f} | ppl {math.exp(min(val_at_init, 20)):.2f}')
 
     it = crop(args.batch_size)
     log, t0, t_off, start_step = [], time.time(), 0.0, 1
@@ -955,6 +971,7 @@ def main():
     save_verified(model.state_dict(), os.path.join(args.out, 'model.pt'))
     json.dump({'arch': args.arch, 'params': n_params, 'log': log,
                'optim': args.optim,
+               'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'val_at_init': val_at_init,
                'optim_hparams': ({'muon_lr': args.muon_lr, 'momentum': args.muon_momentum, 'muon_wd': args.muon_wd,
                                   'ns_backend': args.ns_backend, 'adamw_lr': args.lr, 'adamw_betas': [0.9, 0.95],
                                   'adamw_wd': 0.01, 'source': 'DMuon v0.2.0 (X-Square-Robot), single-GPU wrapper dmuon_single.py'}

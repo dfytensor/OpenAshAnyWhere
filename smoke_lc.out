@@ -1,0 +1,7 @@
+1) span sampler identity (two generator conventions, seed 777, 2000 draws of 6 starts): True
+   stage size: 8139 steps x bs 6 x 2048 tokens = 100012032 tokens per model
+2) dmk@160k weights loaded strict: missing=0 unexpected=0
+   2 steps @ T=2048 bs=2: loss ['11.366', '10.914'] | params finite: True | grads finite: True | peak 6.2 GB
+3) GDN@320k weights loaded strict: missing=0 unexpected=0
+   2 steps @ T=2048 bs=2: loss ['11.326', '10.654'] | params finite: True | grads finite: True | peak 6.2 GB
+LC SMOKE DONE
