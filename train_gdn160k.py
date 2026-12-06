@@ -8,6 +8,7 @@ peak 3e-4 余弦到 3e-5，AdamW(0.9,0.95,wd=0.01)，seed 2024，同数据同窗
 v5.4-LC（2026-12-06）：加三个可选项，用于长序列续训（与 train_ab.py 的同名参数对齐）——
   --seq_len（窗长，默认 384）、--init_from（从现成 model.pt 出发，只加载权重）、--span_seed（窗口采样种子，默认 2024）。
   默认值下与此前全部 GDN run 逐位一致。评估批随窗长缩放（384 时仍是 32）。落盘的模型写后即验（同 train_ab.py）。
+  另加 --accum（梯度累积微批数，默认 1 = 逐位一致）：显存放不下更大的批时用它放大每步 token 数。
 """
 import argparse
 import json
@@ -40,6 +41,8 @@ ap.add_argument('--init_from', type=str, default='',
                 help='从一份现成的 model.pt 出发开始一段新的训练：只加载权重，优化器 / 步数 / 采样器都从头开始')
 ap.add_argument('--span_seed', type=int, default=2024,
                 help='数据采样器（窗口起点）的随机种子。默认 2024 = 此前全部 run；要与另一个模型采到同一批窗口时设同一个值')
+ap.add_argument('--accum', type=int, default=1,
+                help='梯度累积微批数（等效 batch = batch_size × accum，每步 token 数相应放大；默认 1 = 与此前逐位一致）')
 args = ap.parse_args()
 
 DEV = 'cuda'
@@ -121,11 +124,15 @@ for step in range(1, args.steps + 1):
     lr = lr_at(step)
     for gp in opt.param_groups:
         gp['lr'] = lr
-    batch = next(it)
-    with torch.autocast('cuda', dtype=torch.bfloat16):
-        loss, _ = model.forward_loss(batch[:, :-1], batch[:, 1:], fused_ce=True)
     opt.zero_grad(set_to_none=True)
-    loss.backward()
+    for _mi in range(args.accum):                 # 梯度累积（v5.4-LC）：每个微批的损失除以 accum 再反向
+        batch = next(it)
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            loss, _ = model.forward_loss(batch[:, :-1], batch[:, 1:], fused_ce=True)
+        if args.accum == 1:
+            loss.backward()
+        else:
+            (loss / args.accum).backward()
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     opt.step()
     if step % 100 == 0 or step == 1:
@@ -146,6 +153,7 @@ for step in range(1, args.steps + 1):
 
 save_verified(model.state_dict(), os.path.join(args.out, 'model.pt'))
 json.dump({'arch': 'gdn', 'params': n_params, 'steps': args.steps, 'log': log,
-           'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'val_at_init': val_at_init},
+           'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'accum': args.accum,
+           'tokens_per_step': args.batch_size * args.accum * L, 'val_at_init': val_at_init},
           open(os.path.join(args.out, 'train_log.json'), 'w'))
 print('[gdn] done -> %s' % args.out)
