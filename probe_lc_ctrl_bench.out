@@ -1,0 +1,57 @@
+[fastdata] loaded flat cache in 52s (sha256 29s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+val tokens: 200,000
+
+===== A. 上下文长度扩展 PPL =====
+MODEL_KEYS overridden by BENCH_KEYS: ['full_v53dmk_160k_tc384', 'full_gdn_320k_tc384', 'full_v53dmk_160k_lc100m', 'full_gdn_320k_lc100m', 'full_v53dmk_160k', 'full_gdn_320k']
+[load full_v53dmk_160k_tc384] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dmk_160k_lc100m] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dmk_160k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+     Lfull_v53dmk_160k_tc384full_gdn_320k_tc384full_v53dmk_160k_lc100mfull_gdn_320k_lc100mfull_v53dmk_160k full_gdn_320k
+    64      10.90ppl       9.94ppl      10.97ppl      10.10ppl      11.01ppl      11.37ppl
+   128       9.13ppl       8.33ppl       9.18ppl       8.44ppl       9.23ppl       9.52ppl
+   256       7.99ppl       7.27ppl       8.03ppl       7.34ppl       8.08ppl       8.31ppl
+   384       7.56ppl       6.86ppl       7.59ppl       6.91ppl       7.64ppl       7.83ppl
+   512       7.37ppl       6.66ppl       7.39ppl       6.71ppl       7.45ppl       7.61ppl
+  1024       7.01ppl       6.26ppl       6.97ppl       6.29ppl       7.09ppl       7.16ppl
+  2048       6.95ppl       6.12ppl       6.86ppl       6.14ppl       7.04ppl       7.00ppl
+（>512 为长度外推区：位置编码 clamp(511) 饱和，测 scan 状态本身的保持能力）
+
+===== B. 远程复制召回（重复 span CE 下降 = 召回强度） =====
+gap=  32  full_v53dmk_160k_tc384: rep  2.22 / fresh  3.78 → gain +1.56  full_gdn_320k_tc384: rep  2.40 / fresh  3.70 → gain +1.31  full_v53dmk_160k_lc100m: rep  2.26 / fresh  3.80 → gain +1.54  full_gdn_320k_lc100m: rep  2.39 / fresh  3.71 → gain +1.32  full_v53dmk_160k: rep  2.22 / fresh  3.79 → gain +1.57  full_gdn_320k: rep  2.41 / fresh  3.72 → gain +1.32
+gap=  64  full_v53dmk_160k_tc384: rep  2.35 / fresh  3.89 → gain +1.54  full_gdn_320k_tc384: rep  2.43 / fresh  3.79 → gain +1.36  full_v53dmk_160k_lc100m: rep  2.38 / fresh  3.90 → gain +1.51  full_gdn_320k_lc100m: rep  2.43 / fresh  3.79 → gain +1.36  full_v53dmk_160k: rep  2.35 / fresh  3.89 → gain +1.54  full_gdn_320k: rep  2.45 / fresh  3.80 → gain +1.35
+gap= 128  full_v53dmk_160k_tc384: rep  2.73 / fresh  3.86 → gain +1.13  full_gdn_320k_tc384: rep  2.98 / fresh  3.72 → gain +0.74  full_v53dmk_160k_lc100m: rep  2.79 / fresh  3.87 → gain +1.08  full_gdn_320k_lc100m: rep  3.00 / fresh  3.73 → gain +0.73  full_v53dmk_160k: rep  2.73 / fresh  3.86 → gain +1.13  full_gdn_320k: rep  3.00 / fresh  3.74 → gain +0.74
+gap= 256  full_v53dmk_160k_tc384: rep  3.30 / fresh  4.03 → gain +0.73  full_gdn_320k_tc384: rep  3.46 / fresh  3.89 → gain +0.43  full_v53dmk_160k_lc100m: rep  3.36 / fresh  4.04 → gain +0.68  full_gdn_320k_lc100m: rep  3.48 / fresh  3.90 → gain +0.42  full_v53dmk_160k: rep  3.29 / fresh  4.03 → gain +0.74  full_gdn_320k: rep  3.46 / fresh  3.90 → gain +0.44
+gap= 384  full_v53dmk_160k_tc384: rep  3.40 / fresh  3.84 → gain +0.44  full_gdn_320k_tc384: rep  3.77 / fresh  3.73 → gain -0.04  full_v53dmk_160k_lc100m: rep  3.48 / fresh  3.84 → gain +0.35  full_gdn_320k_lc100m: rep  3.79 / fresh  3.73 → gain -0.06  full_v53dmk_160k: rep  3.41 / fresh  3.85 → gain +0.43  full_gdn_320k: rep  3.77 / fresh  3.74 → gain -0.03
+
+===== C. 分位置 loss（L=384，8 桶）—— 上下文利用曲线 =====
+full_v53dmk_160k_tc384:  2.41  2.10  2.06  1.97  1.98  1.88  1.85  1.92
+full_gdn_320k_tc384:  2.33  2.01  1.97  1.88  1.89  1.78  1.75  1.81
+full_v53dmk_160k_lc100m:  2.42  2.11  2.06  1.98  1.99  1.88  1.85  1.92
+full_gdn_320k_lc100m:  2.35  2.03  1.97  1.89  1.89  1.78  1.75  1.81
+full_v53dmk_160k:  2.42  2.11  2.07  1.99  1.99  1.89  1.85  1.93
+full_gdn_320k:  2.46  2.14  2.10  2.02  2.02  1.92  1.88  1.95
+
+===== D. γ 有效记忆长度（真实语料统计） =====
+  full_v53dmk_160k_tc384 layer  0: gamma_mean=0.7099  q10/50/90=0.612/0.675/0.877  半衰期≈    2.0 tok
+  full_v53dmk_160k_tc384 layer  1: gamma_mean=0.7736  q10/50/90=0.663/0.758/0.914  半衰期≈    2.7 tok
+  full_v53dmk_160k_tc384 layer  2: gamma_mean=0.7977  q10/50/90=0.692/0.787/0.924  半衰期≈    3.1 tok
+  full_v53dmk_160k_tc384 layer  3: gamma_mean=0.7954  q10/50/90=0.686/0.784/0.929  半衰期≈    3.0 tok
+  full_v53dmk_160k_tc384 layer  4: gamma_mean=0.7911  q10/50/90=0.685/0.779/0.925  半衰期≈    3.0 tok
+  full_v53dmk_160k_tc384 layer  5: gamma_mean=0.7827  q10/50/90=0.671/0.768/0.924  半衰期≈    2.8 tok
+  full_v53dmk_160k_tc384 layer  6: gamma_mean=0.7904  q10/50/90=0.679/0.777/0.922  半衰期≈    2.9 tok
+  full_v53dmk_160k_lc100m layer  0: gamma_mean=0.7098  q10/50/90=0.612/0.675/0.877  半衰期≈    2.0 tok
+  full_v53dmk_160k_lc100m layer  1: gamma_mean=0.7736  q10/50/90=0.663/0.758/0.914  半衰期≈    2.7 tok
+  full_v53dmk_160k_lc100m layer  2: gamma_mean=0.7977  q10/50/90=0.692/0.787/0.924  半衰期≈    3.1 tok
+  full_v53dmk_160k_lc100m layer  3: gamma_mean=0.7954  q10/50/90=0.686/0.784/0.929  半衰期≈    3.0 tok
+  full_v53dmk_160k_lc100m layer  4: gamma_mean=0.7911  q10/50/90=0.685/0.779/0.925  半衰期≈    3.0 tok
+  full_v53dmk_160k_lc100m layer  5: gamma_mean=0.7827  q10/50/90=0.671/0.768/0.924  半衰期≈    2.8 tok
+  full_v53dmk_160k_lc100m layer  6: gamma_mean=0.7904  q10/50/90=0.679/0.777/0.922  半衰期≈    2.9 tok
+  full_v53dmk_160k layer  0: gamma_mean=0.7104  q10/50/90=0.613/0.676/0.878  半衰期≈    2.0 tok
+  full_v53dmk_160k layer  1: gamma_mean=0.7739  q10/50/90=0.664/0.758/0.914  半衰期≈    2.7 tok
+  full_v53dmk_160k layer  2: gamma_mean=0.7980  q10/50/90=0.692/0.787/0.925  半衰期≈    3.1 tok
+  full_v53dmk_160k layer  3: gamma_mean=0.7957  q10/50/90=0.686/0.784/0.929  半衰期≈    3.0 tok
+  full_v53dmk_160k layer  4: gamma_mean=0.7914  q10/50/90=0.685/0.779/0.925  半衰期≈    3.0 tok
+  full_v53dmk_160k layer  5: gamma_mean=0.7830  q10/50/90=0.671/0.768/0.924  半衰期≈    2.8 tok
+  full_v53dmk_160k layer  6: gamma_mean=0.7906  q10/50/90=0.679/0.777/0.922  半衰期≈    3.0 tok
+
+结果已存 longrange_results.json
