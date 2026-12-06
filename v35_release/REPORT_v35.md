@@ -3239,6 +3239,56 @@ L=384 的逐位置分桶（每 64 个 token 一桶，ppl）：dmk 原样 10.734 
 **归档**：`diag_pos_384.out`、`diag_pos_384.json`、`diag_pos_384.py`、`run_diag_pos_384.sh`。约 2 分钟，零中断。
 
 
+### 🚀 第三批压耗时：读出路径融合、共享输入转换、交叉熵逐行归约、融合 AdamW（v5.6，2026-12-07 凌晨）
+
+**先量再改**。两份诊断（四个加速开关全开，bs32×384）：
+- `timing_phase.out`：前向 CPU 发射 70 ms、墙钟 88 ms；反向发射 127 ms、再等 GPU 65 ms。整步是 GPU 受限，GPU 空隙很小——要快只能少做 GPU 功课，前向另有一部分是发射受限。
+- `profile_hot_ops_F.out`：一步里逐元素胶水前向约 40 ms、反向约 75 ms，是最大的一类；其中最大的一串围着主记忆读出的 o（形状 32×384×8×240）：转 fp32、转回 bf16、两次乘、一次加，再走输出级的转置拷贝与十来个逐元素 kernel，反向再各来一遍。另一串在交叉熵：前向每块 6 个对整块 logits 的归约 kernel；每个分块还各自把 LM 头权重拷贝一次（48 块 × 100 µs）。
+
+**做法**（都是默认关闭的开关；合在一起记作 G3）
+| 项 | 开关 | 内容 |
+|---|---|---|
+| 交叉熵权重只转一次 | 无（逐位不变） | autocast 下 `weight.t()` 每块是新视图，缓存命中不了；改在循环外转一次，舍入结果相同 |
+| 融合 AdamW | `train_ab.py --fused_adam` | torch 的融合内核，每步少十来个 foreach kernel |
+| 交叉熵分块 | `OPENASH_CE_FWD_CHUNK=1024`、`OPENASH_CE_BWD_CHUNK=4096` | 块大了逐块算子少；反向块变大后 bf16 矩阵乘的分块不同，梯度差 bf16 末位 |
+| 第三批融合 | `OPENASH_TRITON_FUSE2=1`（`fused_hot_ops.py`） | ① `read_mix`：aux 读出混合，前向 1 个 + 反向 1 个 kernel，o 保持 bf16；② `gated_rms_out`：`_kv_out` 输出级 + 与侧记忆读出相加 + 与 out_l 相加，一个 kernel，直接读 (B,S,H,d_head)、写 (B,d_head,S,H)；③ `shared_cast`：一层 8 个 Linear 共用一次 bf16 输入转换，反向按 fp32 求和；④ `lse_gather` / `softmax_minus_onehot`：交叉熵的逐行归约各 1 个 kernel |
+
+**耗时**（`test_tf2_speed.out`，同一进程四种配置交替各 8 轮 × 4 步，第 2–8 轮中位数；F 已含「权重只转一次」）
+
+| 配置 | ms/步 | 对上一列 |
+|---|---|---|
+| F 第二批加速后 | 268.5 | — |
+| G1 + 融合 AdamW | 260.1 | −8.4 |
+| G2 + 交叉熵分块 | 259.0 | −1.1 |
+| G3 + 第三批融合 | **227.2** | **−31.7（−12.2%）** |
+
+从默认路径算：419.7 → 227.2 ms（−46%）；对 GDN（129.1 ms）从 2.64 倍降到 1.76 倍。前向 + 反向的峰值显存 11.41 → 9.55 GB。每步 kernel 发射次数约 4,980 → 3,870（第三批融合后、交叉熵归约融合前）。
+
+**数值**
+- 前向 loss：G1 对 F 逐位相同；G2 对 F 相同（只有反向分块变了）；G3 对 G2 为 −1.9e-6。
+- 梯度相对 L2 偏差（对 F）：G2 全部张量中位数 3.24e-3；G3 中位数 3.38e-3、90 分位 6.48e-3。只看 |g| > 1e-2 的 45 个张量：G2 3.27e-3 / 最大 5.07e-3，G3 3.31e-3 / 5.49e-3——与前两批加速项同一量级。相对偏差大的仍是梯度本身接近 0 的标量（alpha2）。
+- 300 步配对训练（同一份初始权重，每步同一批数据）：F 末 100 步均值 4.27684，G3 4.27772；带符号差 −0.00089，逐步 |Δ| 中位数 0.0016、最大 0.0157——无法区分。
+- 单元测试（`test_fused_hot_ops.out`，对 eager 参考实现）：`read_mix` 前向 100% 逐位相同；`gated_rms_out` 前向 100% 逐位相同（eager 的 bf16 中间舍入逐步复刻）；`shared_cast` 前向逐位相同、dW 逐位相同；`lse_gather` 与 torch 的 logsumexp 相对差 ≤ 1.1e-7、目标 logit 逐位相同；`softmax_minus_onehot` 99.99% 逐位相同（相对 L2 2e-8）。各算子重复两次反向逐位相同。
+
+**默认路径与既有配置不变**（`run_tf2_checks.sh`，提交之前跑）
+- 定律 #5：dms / dmk / dsk 整段前向与 prefill 对 HEAD 逐位，dms 连 60 步解码逐位。
+- 现行链配置与第二批配置（新开关全关）下 `hash_fused_step.py` 与改动前逐字节相同——「交叉熵权重只转一次」逐位不变，这一步就是它的证明。
+- 初始化哈希回归：62 个变体，0 个不同。
+
+**过程中的返工（如实）**
+1. 第一版融合对准了 `kv_ogate` 输出级，而 dmk 根本不走那条路径（`kv_ogate=False`，走的是 `_kv_out`）：第一次完整模型计时里第三批融合一点收益都没有（259.4 对 258.8 ms）。对着调用计数查明后，改成 dmk 实际走的「aux 混合」与 `_kv_out` 输出级。
+2. FLA 与 einsum 的输出是转置视图：首版要求输入连续，`read_mix` 与 `gated_rms_out` 都悄悄回退到了参考实现。现在在入口显式连续化一次（eager 路径里这里本来就有同样大小的类型转换）。
+3. 热点表的前两版口径有错：多步放进同一个剖析上下文、又把标注事件当成 kernel 求和（报出 377 ms 大于墙钟）。现在每个上下文只放一步并剔除标注事件。想标出源码行（`with_stack`）在本机拿不到堆栈，没有做成。
+4. 融合 AdamW 与交叉熵分块只在测试脚本里量过，还没有进过任何一次真实训练；下次训练用它们时第一步先核对验证 loss 的起点。
+
+**还剩什么**（`profile_hot_ops_tf2.out`，第三批融合后、交叉熵归约融合前，剖析器下数字偏高约 5%）：衰减最大值扫描 16.3 ms（前向 4.8 + 反向 11.5，约占 7%；反向 kernel 只有 256 个 program，串行 384 步）；`gen_model` 7.2 ms；FLA 37 ms（与 GDN 相当）；矩阵乘约 55 ms；残差流上的加法与拷贝约 14 ms。这些每项都要单独写内核，收益递减，本轮到此为止。
+
+**对后续链的含义**：dmk 的训练命令此后用
+`OPENASH_CE_BF16_BWD=1 OPENASH_TRITON_FUSE=1 OPENASH_FLA_BF16_IN=1 OPENASH_CE_BF16_GEMM=1 OPENASH_TRITON_FUSE2=1 OPENASH_CE_FWD_CHUNK=1024 OPENASH_CE_BWD_CHUNK=4096`，外加 `train_ab.py --fused_adam`。按 227 ms 计，80k 步约 5.0 小时（此前按 414 ms 计是 9.2 小时）。官方 bench 不动。同一实验的两条臂必须用同一组开关。
+
+**归档**：`test_tf2_speed.out`、`test_fused_hot_ops.out`、`hash_fused_step_after2.out` / `_after3.out` / `_tf2.out`、`profile_hot_ops_F.out` / `profile_hot_ops_tf2.out` / `profile_hot_ops.out`、`timing_phase.out`、`debug_prof_counts.out`、`debug_prof_ce.out`、`debug_tf2_path.out`；脚本 `fused_hot_ops.py`、`test_fused_hot_ops.py`、`test_tf2_speed.py`、`profile_hot_ops.py`、`timing_phase.py`、`run_tf2_checks.sh`、`run_test_tf2.sh`、`run_unit_hot.sh`、`run_profile_hot_ops.sh`、`run_timing_phase.sh`。代码提交 `fc6c4ba`。
+
+
 ### 🏁 阶段收官摘要（2026-11-14，kv192 时代 / v53 系冲刺归档——已被上方 kv256 与等规模两代超越）
 
 ### 下一步（kv192 时代存档清单）
