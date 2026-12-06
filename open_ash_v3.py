@@ -31,6 +31,15 @@ _FUSE_FLAPACK = os.environ.get('OPENASH_TRITON_FUSE_FLAPACK', '1') == '1'
 # v5.3-CEB：交叉熵反向的 bf16 路径（默认关闭 = 与此前全部 run 逐位一致）。见 patch_ce_bwd.py。
 _CE_BF16_BWD = os.environ.get('OPENASH_CE_BF16_BWD', '0') == '1'
 _CE_BWD_CHUNK = int(os.environ.get('OPENASH_CE_BWD_CHUNK', '1024'))
+# v5.5-FB（2026-12-06）：主记忆送进 FLA 的 q / k / v 改用 bf16（与侧记忆、FLA 官方 GDN 层同一精度制度）。默认关闭 = 与此前
+#   全部 run 逐位一致；OPENASH_FLA_BF16_IN=1 时启用。依据见 REPORT「诊断：dmk 的训练步为什么比 GDN 慢 2.6 倍」：状态内核
+#   的工作量 dmk 与 GDN 相同，慢 2.5 倍只因为这里以 fp32 送入（同形状 bf16 入单独计时 102.4 → 40.9 ms）。
+#   只改 FLA 内部的输入精度：FLA 的输出 o 与终状态照旧转回 fp32，下游（读出、混合、输出门）的数值路径不变；g 与 β 仍是 fp32。
+_FLA_BF16_IN = os.environ.get('OPENASH_FLA_BF16_IN', '0') == '1'
+# v5.5-CG（2026-12-06）：交叉熵反向的三个矩阵乘改成真的 bf16。v5.3-CEB 的注释说「两个大矩阵乘在 bf16 下做」，但在 dmk 上
+#   保存下来的 x 是 fp32 残差流，weight.to(x.dtype) 把权重转回了 fp32，三个矩阵乘实际是 fp32 kernel。本开关只在
+#   OPENASH_CE_BF16_BWD=1 时生效；默认关闭 = CEB 的既有数值逐位不变。
+_CE_BF16_GEMM = os.environ.get('OPENASH_CE_BF16_GEMM', '0') == '1'
 
 
 def _use_fused(x):
@@ -653,7 +662,8 @@ class MaxStateSuper(torch.nn.Module):
                     kx_b = (self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
                             if self.kv_dh > self.d_head else None)
                     qq_f, kk_f, vv_f, g_f, beta_f, _klast = _fpack.fla_pack(
-                        qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh)
+                        qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh,
+                        qkv_dtype=torch.bfloat16 if _FLA_BF16_IN else torch.float32)
                     if _sh:
                         k_prev_new = (_klast, k_prev_new[1])
                 else:
@@ -717,10 +727,18 @@ class MaxStateSuper(torch.nn.Module):
                         qq_f, kk_f, vv_f, g_f, beta_f,
                         initial_state=s_kv, output_final_state=True)
                 else:
+                    # v5.5-FB：主记忆的 q / k / v 以 bf16 送入 FLA（默认关闭）。eager 路径在这里显式转；融合打包路径（fla_pack）
+                    #   由 qkv_dtype 参数在内核里直接产出 bf16。g 与 β 保持 fp32（FLA 内部的累加和 cumsum 本来就在 fp32 里做）。
+                    if _FLA_BF16_IN:
+                        q_in, k_in, v_in = qq_f.to(torch.bfloat16), kk_f.to(torch.bfloat16), vv_f.to(torch.bfloat16)
+                    else:
+                        q_in, k_in, v_in = qq_f, kk_f, vv_f
                     o, s_kv_new = chunk_gated_delta_rule(
-                        q=qq_f, k=kk_f, v=vv_f, g=g_f, beta=beta_f,
+                        q=q_in, k=k_in, v=v_in, g=g_f, beta=beta_f,
                         initial_state=s_kv, output_final_state=True,
                         use_qk_l2norm_in_kernel=False)
+                    if _FLA_BF16_IN:
+                        o = o.float()                        # 下游（读出、混合、输出门）照旧在 fp32 里算
                 # o (B,S,H,kv_dh) → gen_model 布局 (B,d_head,S,H)
                 if self.state_split and not self.pure_read:
                     # v4.2: 多位读取——aux 读出（同记忆的不同读取视角），per-head 混合
@@ -1272,21 +1290,24 @@ class FusedCrossEntropy(torch.autograd.Function):
         N, d = x.shape
         scale = float(g) / N   # forward 返回 mean，这里补 1/N
         if _CE_BF16_BWD:
-            # v5.3-CEB（2026-12-05）：两个大矩阵乘在 bf16 下做（与模型其余各层的梯度同一精度制度），块放大到
-            #   _CE_BWD_CHUNK；logits 的重算不变。默认关闭。
+            # v5.3-CEB（2026-12-05）：块放大到 _CE_BWD_CHUNK；logits 的重算不变。默认关闭。
+            #   矩阵乘的类型：这里按 x 的类型做（dmk 的 x 是 fp32 残差流，所以三个矩阵乘是 fp32 kernel）；
+            #   OPENASH_CE_BF16_GEMM=1（v5.5-CG）时才是 bf16 —— 与前向里 autocast 下的 logits 矩阵乘同一精度。
             #   权重梯度按块顺序原地累加（16:30 修改：此前把各块都留着、最后一次性求和，要多占约 1.7 GB 显存，
             #   学习率探测里桌面程序显存占用一高就撞过一次显存不足；原地累加的耗时相同，峰值回到默认路径的水平）。
-            wb = weight.to(x.dtype)
+            gd = torch.bfloat16 if _CE_BF16_GEMM else x.dtype
+            wb = weight.to(gd)
             gx = torch.empty_like(x)
             gW = None
             for s in range(0, N, _CE_BWD_CHUNK):
                 e = min(s + _CE_BWD_CHUNK, N)
-                logits = (x[s:e] @ weight.t()).float()
+                xc = x[s:e].to(gd)
+                logits = (xc @ wb.t()).float()
                 p = torch.softmax(logits, dim=-1)
                 p.scatter_add_(1, targets[s:e, None], p.new_full((e - s, 1), -1.0))   # p - onehot(target)
-                pb = p.to(x.dtype)
+                pb = p.to(gd)
                 gx[s:e] = (pb @ wb) * scale
-                part = (pb.t() @ x[s:e]).float()
+                part = (pb.t() @ xc).float()
                 if gW is None:
                     gW = part                      # 第一块直接接管（新张量）
                 else:

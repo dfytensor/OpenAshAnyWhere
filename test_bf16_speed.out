@@ -1,0 +1,47 @@
+=== 0. fla_pack ===
+qkv dtypes: [torch.bfloat16, torch.bfloat16, torch.bfloat16] | g / beta / k_last dtypes: [torch.float32, torch.float32, torch.float32]
+bf16 产出 == fp32 产出再舍入：q / k / v 逐位相同；g / beta / k_last 逐位相同
+给定相同梯度，两种产出的反向（qq, c_tok, kx, log_a, β_h, w, b）逐位相同：[True, True, True, True, True, True, True]
+[fastdata] loaded flat cache in 28s (sha256 14s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+
+=== 1. 前向 loss ===
+   A default 10.1857176 | D chain 10.1857224 | E D+fla-bf16 10.1857233 | F E+ce-gemm 10.1857233
+   D - A = +4.768e-06 | E - D = +9.537e-07（FLA 内部的输入精度）| F == E bitwise: True
+=== 2. 梯度相对 L2 偏差（348 个张量）===
+   A default    -> D chain       median 3.94e-03 | 90th pct 8.07e-03 | worst 1.21e-01 (decoder_layers.4.self_attention_linear.alpha2)
+      受影响最大的 4 个：1.2e-01 decoder_layers.4.self_attention_linear.alpha2; 7.3e-02 decoder_layers.4.ffn.router.bias; 2.1e-02 decoder_layers.4.self_attention_linear.alpha3; 1.8e-02 decoder_layers.6.self_attention_linear.alpha3
+   A default    -> E D+fla-bf16  median 4.00e-03 | 90th pct 7.67e-03 | worst 8.72e-02 (decoder_layers.4.ffn.router.bias)
+      受影响最大的 4 个：8.7e-02 decoder_layers.4.ffn.router.bias; 7.1e-02 decoder_layers.4.self_attention_linear.alpha2; 5.9e-02 decoder_layers.3.ffn.router.bias; 3.0e-02 decoder_layers.2.self_attention_linear.alpha1
+   A default    -> F E+ce-gemm   median 5.04e-03 | 90th pct 9.23e-03 | worst 1.70e-01 (decoder_layers.4.ffn.router.bias)
+      受影响最大的 4 个：1.7e-01 decoder_layers.4.ffn.router.bias; 1.4e-01 decoder_layers.4.self_attention_linear.alpha2; 7.8e-02 decoder_layers.6.self_attention_linear.alpha3; 4.2e-02 decoder_layers.4.self_attention_linear.alpha3
+   D chain      -> E D+fla-bf16  median 3.94e-03 | 90th pct 8.46e-03 | worst 2.18e-01 (decoder_layers.4.self_attention_linear.alpha2)
+      受影响最大的 4 个：2.2e-01 decoder_layers.4.self_attention_linear.alpha2; 7.0e-02 decoder_layers.3.ffn.router.bias; 4.8e-02 decoder_layers.2.self_attention_linear.alpha1; 3.2e-02 decoder_layers.4.self_attention_linear.alpha3
+   E D+fla-bf16 -> F E+ce-gemm   median 3.99e-03 | 90th pct 6.48e-03 | worst 1.93e-01 (decoder_layers.4.self_attention_linear.alpha2)
+      受影响最大的 4 个：1.9e-01 decoder_layers.4.self_attention_linear.alpha2; 8.1e-02 decoder_layers.6.self_attention_linear.alpha3; 7.6e-02 decoder_layers.4.ffn.router.bias; 3.2e-02 decoder_layers.4.self_attention_linear.alpha3
+   只看主记忆 FLA 的直接上游那 56 个张量（输入投影 / β / 衰减 / 卷积；其中 combined 与 short_conv 同时也喂别的通路），E 对 D：median 6.09e-03 | 90th pct 9.10e-03 | worst 1.36e-02 (decoder_layers.3.self_attention_linear.kv_beta)
+
+=== 3. 完整训练步耗时（AdamW，bs32×384 = 12288 token；第 2–8 轮的中位数）===
+   A default      419.7 ms  (+0.0 ms vs A, +0.0%)  每轮 419.2–420.0 ms
+   D chain        336.9 ms  (-82.8 ms vs A, -19.7%；-82.8 ms vs 上一列)  每轮 336.0–337.8 ms
+   E D+fla-bf16   280.5 ms  (-139.2 ms vs A, -33.2%；-56.4 ms vs 上一列)  每轮 279.2–298.4 ms
+   F E+ce-gemm    275.3 ms  (-144.4 ms vs A, -34.4%；-5.2 ms vs 上一列)  每轮 274.8–275.9 ms
+   对 GDN（同日同进程交替计时 129.1 ms，另一脚本）：D 2.61× → F 2.13×
+
+=== 4. 交叉熵反向里形状含词表维的矩阵乘（allow_tf32=True，与训练一致）===
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+   D chain：合计 0.0 ms
+   F E+ce-gemm：合计 0.0 ms
+
+=== 5. 两段 384 的续块前向（状态传递），E 对 D ===
+   第一段隐藏态：|Δ| 均值 5.094e-03（std 的 0.498%）最大 8.100e-02
+   第二段隐藏态（经由第一段的状态）：|Δ| 均值 5.701e-03（std 的 0.557%）最大 9.352e-02
+   E 携带状态里的类型：['bfloat16', 'float32']
+[ 86.5s] 300 个批次就绪
+
+=== 6. 300 步配对训练（同一份初始权重，每步同一批数据，lr 3e-4 恒定）===
+   D chain       loss @1 7.4522 | @100 4.7832 | @200 4.4360 | @300 4.0741 | 末 100 步均值 4.26397
+   F E+ce-gemm   loss @1 7.4522 | @100 4.7824 | @200 4.4359 | @300 4.0744 | 末 100 步均值 4.26383
+   F − D：末 100 步 |Δ| 均值 0.0012，带符号均值 +0.00014；逐步 |Δ| 的中位数 0.0006、最大 0.0031
+峰值显存 16.96 GB | 总耗时 271s
+BF16 SPEED TEST DONE

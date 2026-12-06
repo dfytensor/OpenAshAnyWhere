@@ -1,0 +1,40 @@
+[fastdata] loaded flat cache in 27s (sha256 13s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== 1. 交叉熵反向里形状含词表维的矩阵乘（只剖析反向；allow_tf32=True）===
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+   D chain：合计 19.7 ms
+       13.60 ms  24 次  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x128_16x3
+        6.14 ms  12 次  Memset (Device)
+   F E+ce-gemm：合计 10.9 ms
+        4.00 ms  12 次  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_2
+        3.53 ms  12 次  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_1
+        3.34 ms  12 次  Memset (Device)
+
+=== 2. 梯度偏差：相对与绝对（每对列相对偏差最大的 5 个，附 |g| 与 |Δg| 的 L2 范数）===
+   A default -> D chain
+      相对 1.21e-01 | |g| 1.670e-06 | |Δg| 2.024e-07 | decoder_layers.4.self_attention_linear.alpha2
+      相对 7.34e-02 | |g| 2.297e-06 | |Δg| 1.686e-07 | decoder_layers.4.ffn.router.bias
+      相对 2.08e-02 | |g| 2.891e-07 | |Δg| 6.015e-09 | decoder_layers.4.self_attention_linear.alpha3
+      相对 1.78e-02 | |g| 1.115e-08 | |Δg| 1.982e-10 | decoder_layers.6.self_attention_linear.alpha3
+      相对 1.64e-02 | |g| 2.872e-05 | |Δg| 4.712e-07 | decoder_layers.2.self_attention_linear.alpha1
+      |g| > 1e-2 的 47 个张量：相对偏差中位数 3.61e-03，最大 6.22e-03
+   D chain -> E D+fla-bf16
+      相对 2.18e-01 | |g| 1.467e-06 | |Δg| 3.206e-07 | decoder_layers.4.self_attention_linear.alpha2
+      相对 7.03e-02 | |g| 7.797e-06 | |Δg| 5.479e-07 | decoder_layers.3.ffn.router.bias
+      相对 4.76e-02 | |g| 2.825e-05 | |Δg| 1.344e-06 | decoder_layers.2.self_attention_linear.alpha1
+      相对 3.15e-02 | |g| 2.831e-07 | |Δg| 8.920e-09 | decoder_layers.4.self_attention_linear.alpha3
+      相对 2.11e-02 | |g| 1.096e-08 | |Δg| 2.309e-10 | decoder_layers.6.self_attention_linear.alpha3
+      |g| > 1e-2 的 47 个张量：相对偏差中位数 3.68e-03，最大 6.27e-03
+   E D+fla-bf16 -> F E+ce-gemm
+      相对 1.93e-01 | |g| 1.788e-06 | |Δg| 3.459e-07 | decoder_layers.4.self_attention_linear.alpha2
+      相对 8.05e-02 | |g| 1.119e-08 | |Δg| 9.010e-10 | decoder_layers.6.self_attention_linear.alpha3
+      相对 7.59e-02 | |g| 2.497e-06 | |Δg| 1.897e-07 | decoder_layers.4.ffn.router.bias
+      相对 3.19e-02 | |g| 2.920e-07 | |Δg| 9.304e-09 | decoder_layers.4.self_attention_linear.alpha3
+      相对 3.03e-02 | |g| 8.345e-06 | |Δg| 2.529e-07 | decoder_layers.3.ffn.router.bias
+      |g| > 1e-2 的 47 个张量：相对偏差中位数 4.15e-03，最大 5.62e-03
+
+=== 3. 续块携带状态的类型结构（两段 384，第二段返回的状态）===
+   逐层类型与形状（D 与 E 相同：True）
+   第 1 层：(bfloat16(32, 96, 1, 8), (float32(32, 8, 240, 240), float32(32, 4, 96, 96), (float32(32, 3, 240), None)), float32(32, 768, 3))
+   其中的类型：['bfloat16', 'float32']（bf16 来自模型原有的状态分量，D 配置下相同）
+BF16 SPEED EXTRA DONE

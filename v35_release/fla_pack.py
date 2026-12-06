@@ -22,6 +22,10 @@ test_fla_pack.py 9 组形状全过（前向最大相对差 ≤ 4e-7，梯度约 
 训练步 393.6 → 343.2 ms（本内核 −50.4 ms；连同其余加速项对默认路径 −19.5%），300 步 loss 轨迹无法区分。
 本内核单独造成的梯度偏差中位数 3.7e-3：模型里 eager 的 β 门点积在自动混合精度下按 bf16 计算，这里按 fp32。
 数字见 REPORT_v35.md「v5.4-FP」。
+
+v5.5-FB（2026-12-06）：fla_pack 多一个参数 qkv_dtype（默认 fp32 = 既有路径逐位不变）。OPENASH_FLA_BF16_IN=1 时 open_ash_v3.py 传
+torch.bfloat16：前向在 store 处把 q / k / v 舍入到 bf16（与先出 fp32 再 .to(bfloat16) 逐位相同），反向把传进来的 bf16 梯度
+先转回 fp32 再算解析式。g / beta / k_last 仍是 fp32。
 """
 import torch
 
@@ -189,14 +193,15 @@ if _HAS_TRITON:
         bf = tl.sigmoid(tl.sum(key * wv, axis=1) + bv)
 
         op = pid.to(tl.int64) * (H * D)
-        gq = tl.load(GQ + op + h2 * D + d2, mask=mask_id, other=0.0)
-        gk = tl.load(GK + op + h2 * D + d2, mask=mask_id, other=0.0)
-        gv = tl.load(GV + op + h2 * D + d2, mask=mask_id, other=0.0)
+        # v5.5-FB：q / k / v 可以按 bf16 产出（qkv_dtype）；这里的梯度先转回 fp32，反向的解析式一律在 fp32 下算
+        gq = tl.load(GQ + op + h2 * D + d2, mask=mask_id, other=0.0).to(tl.float32)
+        gk = tl.load(GK + op + h2 * D + d2, mask=mask_id, other=0.0).to(tl.float32)
+        gv = tl.load(GV + op + h2 * D + d2, mask=mask_id, other=0.0).to(tl.float32)
         gg = tl.load(GG + pid * H + offs_h, mask=mask_h, other=0.0)
         gb = tl.load(GB + pid * H + offs_h, mask=mask_h, other=0.0)
 
         if SHIFT:
-            gk_next = tl.load(GK + op + H * D + h2 * D + d2, mask=mem2 & mask_d[None, :] & (s + 1 < S), other=0.0)
+            gk_next = tl.load(GK + op + H * D + h2 * D + d2, mask=mem2 & mask_d[None, :] & (s + 1 < S), other=0.0).to(tl.float32)
             # 没有携带前一位置键时，首位置写入的是自己的键 → 它还要再接收一份 k 的梯度
             first_own = (s == 0) & (not HAS_KPREV)
             gkey = gv + tl.where(mem2, gq, gk) + tl.where(mem2, gk_next, 0.0) + tl.where(mem2 & first_own, gk, 0.0)
@@ -227,13 +232,14 @@ if _HAS_TRITON:
 
 class _FlaPackFn(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift):
+    def forward(ctx, qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift, qkv_dtype):
         B, H, S, D = qq.shape
         dh, e = c_tok.shape[1], D - c_tok.shape[1]
         dev = qq.device
-        q = torch.empty((B, S, H, D), dtype=torch.float32, device=dev)
-        k = torch.empty((B, S, H, D), dtype=torch.float32, device=dev)
-        v = torch.empty((B, S, H, D), dtype=torch.float32, device=dev)
+        # v5.5-FB：q / k / v 的产出类型由 qkv_dtype 给出（默认 fp32 = 既有路径；bf16 时在 store 处舍入，数学不变）
+        q = torch.empty((B, S, H, D), dtype=qkv_dtype, device=dev)
+        k = torch.empty((B, S, H, D), dtype=qkv_dtype, device=dev)
+        v = torch.empty((B, S, H, D), dtype=qkv_dtype, device=dev)
         g = torch.empty((B, S, H), dtype=torch.float32, device=dev)
         beta = torch.empty((B, S, H), dtype=torch.float32, device=dev)
         k_last = torch.empty((B, mh, D), dtype=torch.float32, device=dev) if (shift and mh > 0) else q[:0]
@@ -269,15 +275,21 @@ class _FlaPackFn(torch.autograd.Function):
             HAS_KX=has_kx, HAS_KPREV=has_kprev, SHIFT=shift, MEM=(mh > 0),
             BLOCK_H=_pow2(H), BLOCK_D=_pow2(D), num_warps=4)
         p = pb.sum(0)                                                     # (H, D+2) 对 program 维求和：确定性
-        return gqq, gc, gx, gla, p[:, 0].contiguous(), p[:, 1:1 + D].contiguous(), p[:, 1 + D].contiguous(), None, None, None
+        return gqq, gc, gx, gla, p[:, 0].contiguous(), p[:, 1:1 + D].contiguous(), p[:, 1 + D].contiguous(), None, None, None, None
 
 
-def fla_pack(qq, c_tok, kx, log_a, beta_h, w, b, kprev0=None, mh=0, shift=False):
-    """返回 (q, k, v, g, beta, k_last)：q / k / v (B,S,H,D) fp32，g / beta (B,S,H) fp32，k_last (B,mh,D)（移位时）。
+def fla_pack(qq, c_tok, kx, log_a, beta_h, w, b, kprev0=None, mh=0, shift=False, qkv_dtype=torch.float32):
+    """返回 (q, k, v, g, beta, k_last)：q / k / v (B,S,H,D)，类型为 qkv_dtype（默认 fp32；v5.5-FB 可给 torch.bfloat16），
+    g / beta (B,S,H) fp32，k_last (B,mh,D) fp32（移位时）。
     启用条件不满足（非 CUDA、无 Triton、c_tok 不是 fp32/bf16、log_a 不是 fp32、键比身份窄）时回退到 eager 参考。"""
     B, H, S, D = qq.shape
     ok = (TRITON_OK and qq.is_cuda and c_tok.dtype in (torch.float32, torch.bfloat16) and log_a.dtype == torch.float32
+          and qkv_dtype in (torch.float32, torch.bfloat16)
           and D >= c_tok.shape[1] and c_tok.shape[1] > 0 and (kx is not None or D == c_tok.shape[1]))
     if not ok:
-        return fla_pack_ref(qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift)
-    return _FlaPackFn.apply(qq, c_tok, kx, log_a, beta_h.contiguous(), w.contiguous(), b.contiguous(), kprev0, int(mh), bool(shift))
+        q, k, v, g, beta, k_last = fla_pack_ref(qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift)
+        if qkv_dtype != torch.float32:
+            q, k, v = q.to(qkv_dtype), k.to(qkv_dtype), v.to(qkv_dtype)
+        return q, k, v, g, beta, k_last
+    return _FlaPackFn.apply(qq, c_tok, kx, log_a, beta_h.contiguous(), w.contiguous(), b.contiguous(), kprev0, int(mh),
+                            bool(shift), qkv_dtype)
