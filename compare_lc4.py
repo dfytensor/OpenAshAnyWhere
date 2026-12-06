@@ -14,8 +14,10 @@ R = {}
 for name in ('longrange_results_lc_ctrl3.json', 'longrange_results_lc_ctrl2.json', 'longrange_results_lc_ctrl4.json'):
     p = BASE + name if os.path.exists(BASE + name) else name.replace('longrange_results_', 'longrange_results')
     r = json.load(open(p, encoding='utf-8'))
-    for sec in ('A_len_ppl', 'B_recall', 'C_pos'):
-        R.setdefault(sec, {}).update(r[sec])                 # 后读的场覆盖先读的（最新一场为准）
+    for sec in ('A_len_ppl', 'C_pos'):                       # 这两节按模型存：后读的场覆盖先读的（最新一场为准）
+        R.setdefault(sec, {}).update(r[sec])
+    for g, d in r['B_recall'].items():                       # 召回这一节是「距离 → 模型」两层：按距离逐段合并
+        R.setdefault('B_recall', {}).setdefault(g, {}).update(d)
 K = [('D0', 'full_v53dmk_160k', 'dmk@160k 原版'),
      ('D12', 'full_v53dmk_160k_tc384', 'dmk 续训 12288/步'),
      ('D24', 'full_v53dmk_160k_tc384bs64', 'dmk 续训 24576/步'),

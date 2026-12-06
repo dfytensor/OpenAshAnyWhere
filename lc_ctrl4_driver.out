@@ -1,0 +1,62 @@
+﻿tick 1  16:03:30
+tick 2  16:05:36
+tick 3  16:07:37
+tick 4  16:09:37
+tick 5  16:11:37
+tick 6  16:13:38
+tick 7  16:15:38
+tick 8  16:17:38
+tick 9  16:19:39
+tick 10  16:21:39
+tick 11  16:23:39
+tick 12  16:25:40
+tick 13  16:27:40
+tick 14  16:29:40
+tick 15  16:31:41
+tick 16  16:33:41
+tick 17  16:35:41
+tick 18  16:37:42
+tick 19  16:39:42
+tick 20  16:41:42
+tick 21  16:43:42
+tick 22  16:45:43
+tick 23  16:47:43
+tick 24  16:49:43
+tick 25  16:51:43
+tick 26  16:53:44
+tick 27  16:55:44
+tick 28  16:57:44
+tick 29  16:59:45
+tick 30  17:01:45
+tick 31  17:03:45
+tick 32  17:05:45
+tick 33  17:07:46
+tick 34  17:09:46
+tick 35  17:11:46
+tick 36  17:13:47
+tick 37  17:15:47
+tick 38  17:17:47
+tick 39  17:19:48
+chain finished before tick 40
+=== lc-ctrl4 status (tail) ===
+lc-ctrl4 supervisor: chain not running and not finished -> relaunch 2026-12-06 16:03:32
+lc-ctrl4 chain start 2026-12-06 16:03:32
+lc-ctrl4 supervisor: chain alive after relaunch 2026-12-06 16:03:36
+lc-ctrl4 source integrity gate passed (tracked .py/.sh content == HEAD ce749eb) 2026-12-06 16:04:17
+lc-ctrl4 gdn-49152 attempt 1 start 2026-12-06 16:04:17
+lc-ctrl4 gdn-49152 attempt 1 exit=0 2026-12-06 16:23:30
+lc-ctrl4 gdn-49152 done (attempt 1) 2026-12-06 16:23:30
+lc-ctrl4 dmk-49152 attempt 1 start 2026-12-06 16:24:04 resume=none
+lc-ctrl4 dmk-49152 attempt 1 exit=0 2026-12-06 17:14:56
+lc-ctrl4 dmk-49152 done (attempt 1) 2026-12-06 17:14:56
+lc-ctrl4 BENCH start 2026-12-06 17:14:57
+lc-ctrl4 BENCH exit=0 2026-12-06 17:20:02
+lc-ctrl4 SUMMARY start 2026-12-06 17:20:02
+lc-ctrl4 SUMMARY exit=1 2026-12-06 17:20:03
+lc-ctrl4 chain FAILED at D-summary 2026-12-06 17:20:03
+=== summary ===
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/compare_lc4.py", line 32, in <module>
+    gain = {t: [R['B_recall'][str(g)][k][2] for g in GAPS] for t, k, _ in K}
+                ~~~~~~~~~~~~~~~~~~~~~^^^
+KeyError: 'full_v53dmk_160k_tc384'
