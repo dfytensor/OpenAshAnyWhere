@@ -1,0 +1,31 @@
+﻿=== num_probe_bf16.sh: 3000-step paired numerics probe (v53dmk, 80k schedule shape, AdamW, anchor 3e-6, same span same seed; code ab79801) ===
+--- status.txt ---
+num probe start 2026-12-06 19:34:35 HEAD=ab79801
+ARM chain attempt 1 start 2026-12-06 19:34:35 resume=none
+ARM chain attempt 1 exit=0 2026-12-06 20:03:29
+ARM chain done
+ARM fast attempt 1 start 2026-12-06 20:03:29 resume=none
+ARM fast attempt 1 exit=0 2026-12-06 20:21:44
+ARM fast done
+NUM PROBE CHAIN DONE 2026-12-06 20:23:02
+
+--- summary.out ---
+=== v53dmk，80k 调度形状下的前 3000 步：验证 ppl（每 1000 步）与训练 loss（每 1000 步处）===
+chain  | val ppl @1000/@2000/@3000: 29.104/20.478/17.907       | train loss: 3.933/3.307/2.933      | ms/step 534
+fast   | val ppl @1000/@2000/@3000: 29.050/20.386/18.036       | train loss: 3.934/3.297/2.931      | ms/step 292
+paired, chain -> fast (only the numerics path differs): @1000: 29.104 -> 29.050 (-0.054, -0.18%) | @2000: 20.478 -> 20.386 (-0.092, -0.45%) | @3000: 17.907 -> 18.036 (+0.129, +0.72%)
+NUM PROBE DONE
+
+--- chain.log: validation lines ---
+[v53dmk] params: 105,197,148
+[v53dmk]   >> val 3.3709 | ppl 29.10
+[v53dmk]   >> val 3.0194 | ppl 20.48
+[v53dmk]   >> val 2.8852 | ppl 17.91
+
+--- fast.log: validation lines ---
+[v53dmk] params: 105,197,148
+[v53dmk]   >> val 3.3690 | ppl 29.05
+[v53dmk]   >> val 3.0149 | ppl 20.39
+[v53dmk]   >> val 2.8924 | ppl 18.04
+
+note: ms/step in the logs is the cumulative average incl. evaluations; the chain arm ran during a period when the machine was about 55% slower (cause unknown). Timing evidence is test_bf16_speed.out (same-process alternating).
