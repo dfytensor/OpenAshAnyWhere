@@ -1,0 +1,6 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_lc.json
+config-drift lines: 0
+[load full_v53dmk_160k_lc100m] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dmk_160k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+结果已存 longrange_results.json
