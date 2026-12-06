@@ -1,0 +1,1890 @@
+﻿=== run_fla_pack_validation start 2026-12-06 14:28:11 ===
+wsl : warning: in the working copy of 'ParticleMind/parallel_mind.py', LF will be replaced by CRLF the next time Git to
+uches it
+所在位置 行:1 字符: 20
++ ... penASH2605; wsl -e bash -lc 'cd /mnt/f/OpenASH2605 && bash run_fla_pa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'ParticleMind/particlemind_train.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of '_bench_compile.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_bench_cudagraph.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_bench_full_compile.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_bench_fused_graph.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_bench_runner.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_run_100m.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ad_a_crash_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'adaptive_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'add_loomport.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'after_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'after_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'after_restart_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'after_shutdown.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'after_verdict_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'alpha_comparison.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analyze_loss.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analyze_preds.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analyze_preds_chain.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'b80k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backup_accept.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backup_accept_dmk120k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backup_flagship.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backup_scale.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ballistic-kernels/src/analyze6.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'ballistic-kernels/src/analyze_lc.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'ballistic-kernels/src/autoballistic.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'ballistic-kernels/src/bmodel.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'ballistic-kernels/src/core5.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/data6.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/decay5.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'ballistic-kernels/src/diag5.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/envv2.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/exp5.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'ballistic-kernels/src/exp5b.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/fig_explain.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'ballistic-kernels/src/make_bias_init_sub.py', LF will be replaced by CRLF the next tim
+e Git touches it
+warning: in the working copy of 'ballistic-kernels/src/make_sub.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'ballistic-kernels/src/pair6.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'ballistic-kernels/src/peek_bias.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'ballistic-kernels/src/sub5.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'ballistic-kernels/src/train6.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'baseline_fla.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'baseline_tf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_5arch.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_all_arch.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_fast.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_longrange.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_side_chunk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_v3_triton.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bench_v41_sparse.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bg_survive_test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'build_fastdata.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cf_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cf_quick.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_lc.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_lc_ctrl.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_lc_ctrl2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_lc_ctrl3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_loom.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_loom80k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_recall.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_recall2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_recall3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_recall4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_recall5.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_scale4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_scale4_b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chain_v525354.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'check_flip.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'check_kr_now.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'check_native_env.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'check_native_env_dmk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_accept_env.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_bench_fail.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_chain.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_chain80.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_cpu.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_data.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_data_win.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_dmg.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_dmh80k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_gpu.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_light.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_loom_env.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_pipe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_recall.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_scale.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_t1024.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chk_t1024b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ckpt_guard.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'clean_lfs.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'clean_lfs_filter.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_flat.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_flat2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_flat3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_gdn_curve.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_scale_curve.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cmp_val_curves.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'commit_wip_dmp_dmuon.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'compare_fla.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'compare_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'compare_lc2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'compare_lc3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'control_loom.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'control_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'copyfirst_redesign/ash30m_train.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/ash30m_train_tri.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'copyfirst_redesign/bench_triton.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/conv_linear.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/conv_linear_fused.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'copyfirst_redesign/conv_linear_triton.py', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of 'copyfirst_redesign/deepconv.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'copyfirst_redesign/deepconv_triton.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'copyfirst_redesign/eval_convw.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'copyfirst_redesign/eval_deepconv.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'copyfirst_redesign/eval_rankr.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'copyfirst_redesign/eval_reg.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'copyfirst_redesign/eval_reg2.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'copyfirst_redesign/eval_reg3.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'copyfirst_redesign/eval_stable.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/openash_age.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/openash_age2.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/openash_age_any.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'copyfirst_redesign/openash_queryfirst.py', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of 'copyfirst_redesign/openash_reg.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/openash_reg2.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/openash_reg3.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/openash_stable.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'copyfirst_redesign/rankr.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'copyfirst_redesign/reg_data.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'copyfirst_redesign/reg_data2.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'copyfirst_redesign/reg_data3.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'copyfirst_redesign/sample_convash30.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'copyfirst_redesign/test_cl_bwdbench.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'copyfirst_redesign/test_cl_diag.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/test_cl_grad.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/test_cl_perf.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/test_cl_prof.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/test_convlinear_openash.py', LF will be replaced by CRLF the next t
+ime Git touches it
+warning: in the working copy of 'copyfirst_redesign/test_d2t.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'copyfirst_redesign/test_d2t_dbg.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'copyfirst_redesign/train_convash30.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'copyfirst_redesign/train_convash30_sft.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'copyfirst_redesign/train_convw.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/train_deepconv.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'copyfirst_redesign/train_rankr.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'copyfirst_redesign/train_reg.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'copyfirst_redesign/train_reg2.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'copyfirst_redesign/train_reg3.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'copyfirst_redesign/train_stable.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'corrupt_extent.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'corrupt_gdn160k_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cpu_info.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cpu_single_bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crc_fix2_dme40k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crc_fix_dme40k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'debug_held.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'decay_heads2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'decode_leak_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'decode_leak_probe2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'delta_chunk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'demo_o1_decode.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'demo_sft_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'depth_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_9p.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_9p_latency.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_after_crash.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_corruption.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_dme40k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_dms_io.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_dms_start.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_mem_decay_ablate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_pos_ablate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_pos_long.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_recall.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_recall_native.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_t1024.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diag_wsl_restart.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'diff_resume_dmuon.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmep_tables.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmg_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmh80k_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmh_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmp_checks_status.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dms80k_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dms_mech.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dms_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmuon_importtime.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmuon_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmuon_single.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'dmuon_test_status.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/acceleration.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/baseline.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/deep_model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/deep_trainer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/deq_lm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/deq_trainer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/energy_model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/ep_trainer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/mm_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/multi_model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/multi_trainer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/noncontractive_trainer.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'energy_lm/run.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/run_deep.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/run_deqlm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/run_mm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/run_multi.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'energy_lm/run_newton.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'eval_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'eval_full.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'eval_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'eval_math.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/ablation_state.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/analyze_layer_state.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_combo_cap_decay.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_extrap_limit.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_fixed_extrap.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_inference_check.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_oa_fix.py', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/bench_universal_cap.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'experiment_extrap_analysis/train_with_cap.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_compare.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_extrap_16k.py', LF will be replaced by CRLF the
+ next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_extrap_all3.py', LF will be replaced by CRLF th
+e next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_extrap_long.py', LF will be replaced by CRLF th
+e next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_longrange.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_sameparam.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_state_extrap.py', LF will be replaced by CRLF t
+he next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_train.py', LF will be replaced by CRLF the next
+ time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/bench/bench_train_sameparam.py', LF will be replaced by CRL
+F the next time Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/src_wdlm/infer.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'experiment_openash_vs_wdlm/src_wdlm/train.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'extend_watchdog.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'extract_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fastdata.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fetch_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fetch_ceval2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'find_novels.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fix_spread_bug.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fla_contrib/benchmarks/bench_decay_max_scan.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'fla_contrib/benchmarks/linux_probe.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'fla_contrib/benchmarks/varlen_bench.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'fla_contrib/benchmarks/ver_check.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'fla_contrib/ops/decay_max_scan/__init__.py', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'fla_contrib/ops/decay_max_scan/chunk.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'fla_contrib/ops/decay_max_scan/fused_recurrent.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'fla_contrib/ops/decay_max_scan/naive.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'fla_contrib/ops/decay_max_scan/triton_backend.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'fla_contrib/tests/conftest.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'fla_contrib/tests/ops/test_decay_max_scan.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'fla_pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fla_sig.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fla_src.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'forensic4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'forensic4_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'forensic4_finish.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm/config.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm/dataset.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm/model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm37_threeq_60m/_bench_speed.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'frsm37_threeq_60m/_make_train_subset.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'frsm37_threeq_60m/eval_confidence.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'frsm37_threeq_60m/eval_ppl.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'frsm37_threeq_60m/eval_reason.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'frsm37_threeq_60m/filter_dataset.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'frsm37_threeq_60m/frsm_classifier.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'frsm37_threeq_60m/model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm37_threeq_60m/refine_filter.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'frsm37_threeq_60m/three_q_filter.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'frsm37_threeq_60m/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_linear.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v2/model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v2/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v6_fast/train_frsm_v6_fast.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'frsm_v6_fast/train_frsm_v6_fast_sft.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'frsm_v6_moe/_test_longrange.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'frsm_v6_moe/_validate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v6_moe/ablation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v6_moe/ablation_memory.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'frsm_v6_moe/frsm_rwkv.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v6_moe/frsm_v6a_dense_moe.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'frsm_v6_moe/frsm_v6a_moe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsm_v6_moe/train_dense_moe.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'frsm_v6_moe/train_frsm_v6_moe.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'frsm_v6_moe/train_frsm_v6_moe_sft.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'frsm_v6_moe/train_hybrid_frsm.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'frsmash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsmash_cd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsmash_f.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frsmash_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'fused_norm_ops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gamma_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gamma_compare2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gate_test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gdn160_bc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gdn160_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gdn_gamma.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gdn_gprobe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gen_long_context_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gen_math_cot.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gpu_health.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gpu_launch_bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gpu_proc_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hash_repeat.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/bench_decode.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'hrc_validate/bench_speed.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/build_hrc_data.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'hrc_validate/causal_probe.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'hrc_validate/eval_hrc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/hrc_convash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/hrc_lite.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/hrc_spark_split.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'hrc_validate/hrc_stage2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/label_econ.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/meta_ash_30m.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'hrc_validate/meta_ash_ablation.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'hrc_validate/meta_ash_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/probe_zeroshot.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'hrc_validate/sft_lora.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hrc_validate/train_hrc_lite.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'hrc_validate/train_selector.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'hrc_validate/train_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'improve_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'init_regression.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'inst_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'install_dmuon_wsl.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'introspect_prof.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kill_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kill_chain_b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kill_recall4_chain.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kill_smoke.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kill_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'kint_experiment/analyze_invariance.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'kint_experiment/analyze_kint.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'kint_experiment/arc_llm/analyze_arc.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'kint_experiment/arc_llm/arc_llm.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'kint_experiment/arc_llm/arc_real_lm.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'kint_experiment/arc_llm/arch_compare.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'kint_experiment/arc_llm/benchmark.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'kint_experiment/arc_llm/clr_apply.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'kint_experiment/arc_llm/clr_real_lm.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'kint_experiment/arc_llm/hybrid_attn.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'kint_experiment/arc_llm/k_biomarker_lm.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'kint_experiment/arc_llm/lm_eval.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'kint_experiment/arc_llm/longctx_eval.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'kint_experiment/arc_llm/moe_clr.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'kint_experiment/arc_llm/sgr_v2.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'kint_experiment/arc_llm/train_arc.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'kint_experiment/arc_llm/triton_window_attn.py', LF will be replaced by CRLF the next t
+ime Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_grokking/analyze_closed.py', LF will be replaced by CRLF the n
+ext time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_grokking/analyze_frsmash_grokking.py', LF will be replaced by 
+CRLF the next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_grokking/analyze_improved.py', LF will be replaced by CRLF the
+ next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_grokking/frsmash_grokking.py', LF will be replaced by CRLF the
+ next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/analyze_statemoe.py', LF will be replaced by CRLF the n
+ext time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/frsmash_dense_statemoe.py', LF will be replaced by CRLF
+ the next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/frsmash_hybrid.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/frsmash_statemoe.py', LF will be replaced by CRLF the n
+ext time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/longctx_statemoe.py', LF will be replaced by CRLF the n
+ext time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/train_dense_statemoe.py', LF will be replaced by CRLF t
+he next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/train_frsmash_hybrid.py', LF will be replaced by CRLF t
+he next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_hybrid/train_statemoe.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/explore_signals.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_bigrecall.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_crossfeed.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_directadd.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_fixnorm.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_logic_directadd.py', LF will be replaced by CRL
+F the next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_logicstate.py', LF will be replaced by CRLF the
+ next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_noslow.py', LF will be replaced by CRLF the nex
+t time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/frsmash_tricross.py', LF will be replaced by CRLF the n
+ext time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/highfreq_grokking.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/optimize_I_v2_full.py', LF will be replaced by CRLF the
+ next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/optimize_intelligence.py', LF will be replaced by CRLF 
+the next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/test_intelligence.py', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/test_iq.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/test_iq_predict.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/train_bigrecall.py', LF will be replaced by CRLF the ne
+xt time Git touches it
+warning: in the working copy of 'kint_experiment/frsmash_noslow/train_noslow.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'kint_experiment/knet_mvp/analyze_grokking.py', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'kint_experiment/knet_mvp/knet_grokking.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'kint_experiment/run_existence.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'kint_experiment/train_kint.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'launch_bench_both.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_dmp_checks.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_dsb_checks.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_dsb_decode_init.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_dsb_smoke.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_integrity.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_integrity2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_law5.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_recall2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_recall3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_regress_shift_decode.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'launch_shift2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'launch_shift_checks.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lc_ctrl2_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lc_ctrl3_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lc_ctrl_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lc_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'light_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'load_check_after_fix.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log_matmuls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'loom80k_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'loom_activation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'loom_activation2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'loom_traj.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'loom_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lr_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'measure_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'mem_extrap.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'mem_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'mem_probe2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'mem_recall.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/bench_xgru.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/hybrid.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/hybrid_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/metaru.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/metaru_tune.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/mx_bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/mx_bench2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/mxgru.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/needle_trained.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/res_stack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/stack_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/stack_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/tasks.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/train_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/xgru.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'metaru/xgru_infer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'new_openash_voc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'open_ash_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'open_ash_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'optim_test_status.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'optim_test_summary.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'p2048.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'param_breakdown_dmk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'param_budget.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'patch_ce_bwd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'patch_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'patch_dm_heads.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'patch_fla_pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'patch_shift.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pos2048.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'posfix_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pre_accept_dmk_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pre_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'prelaunch_a.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'prepare_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_dm40k_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_dmg.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_grad_determinism.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_gw.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_gw2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'probe_recall_light.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'profile_leaf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'profile_step.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'prog80.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'progress_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ps_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ratio_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rebuild_fastdata.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall2_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall3_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall4_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall4_foreground_test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall4_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall5_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'recall_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'regress_and_save.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'regress_dm_heads.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'regress_shift_decode.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'relaunch_recall4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'relaunch_recall4_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rerun_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rerun_recall4_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'res_usage.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'res_usage2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'residual_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'restart_after_save.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'restore_fastdata.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'restore_gdn160k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resume_1.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resume_2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resume_3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resume_3b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rev80_diag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rm_alpha.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rm_alpha_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rm_alpha_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/alpha_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/bench_rubik_speed.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/compression_test.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'rubikgla/copy_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm3_confexit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm7_vs_cedlr.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm7_vs_cedlr2.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'rubikgla/deqlm_v1.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v10_tied_fullbp.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'rubikgla/deqlm_v11_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v12_multisandwich.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'rubikgla/deqlm_v13_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v13_triloop.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/deqlm_v14_quadloop.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/deqlm_v15_conv.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v15b_conv.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v16_200m.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v17_plain200m.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/deqlm_v18_flop23m.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/deqlm_v19_tuned23m.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/deqlm_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v20_tunedloop.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/deqlm_v21_hybrid2.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/deqlm_v23_hybrid2fix.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'rubikgla/deqlm_v24_hybrid2fast.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'rubikgla/deqlm_v25_gla.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v26_gla_full.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/deqlm_v27_multiscale.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'rubikgla/deqlm_v28_deltaloop.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/deqlm_v29_deltarubik.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'rubikgla/deqlm_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v30_kv4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v31_multislot.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/deqlm_v31_spd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v32_slotgate.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/deqlm_v33_rotread.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/deqlm_v4_multidepth.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/deqlm_v5_30m.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v6_30m_multidepth.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'rubikgla/deqlm_v7_full.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v8_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/deqlm_v9_vanilla.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'rubikgla/eval_sub.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/fix_rj.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gate_probe_v30.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gen_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gen_compare2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gen_relay.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gen_v31r_v34.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/gla_fast.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/kscan.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/lowrank.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/make_v20ctrl.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/matrix30_final.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/matrix30_masked.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/meta_ash_30m_recovered2.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'rubikgla/nan_scene.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/necessity_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/needle_diag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/needle_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/norm_diag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/patch_rot2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/patch_v22.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/phantom_memtest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/ref_duel.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/relay_deploy.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/relay_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/relay_min.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/relay_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/relay_v2_phase2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/run_ced.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/run_lm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/run_lowrank.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/run_phase1.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/scan.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/scan_ab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/suspend_proc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/tasks.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/test_delta_triton.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/test_ident.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/test_s0.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/triton_atomic_test.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/triton_atomic_test2.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/triton_atomic_test3.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/triton_min_probe.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'rubikgla/triton_vsplit_diag.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'rubikgla/v24_incremental.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v26_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v27_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v28_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v29_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v30_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_bisect.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_ceiling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_pace_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_profile.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_scanbench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_speedbench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_speedbench2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_speedprobe2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31_stability_probe.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'rubikgla/v31s_profile2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v31s_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v32_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v33_graddebug.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v33_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_16k_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_bisect.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_capture_probe.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'rubikgla/v36_e2e_train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_e4_16k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_e4_64k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_longctx.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_math_verify.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_multistate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_recall_ft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_selwake.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v36_selwake4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_behavior.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_e3_moe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_e3_real.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_e5_rotation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_e6_engram.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rubikgla/v37_moe_vs_relay.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'rubikgla/verify_v24.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run80k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_control_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_decode_leak_probe2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_diag_mem_decay_ablate.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'run_diag_pos_ablate.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_diag_pos_long.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_diff_resume_dmuon.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dme_ns_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dmh80k_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dmh_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dml80k_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dms80k_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_dn80k_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_fla_pack_validation.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_fused_validation.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_gpu_health.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_lc_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_lc_ctrl2_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_lc_ctrl3_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_lc_ctrl_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_lc_trend.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_log_matmuls.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_loom_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_mem_probe2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_probe_grad_determinism.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'run_profile_leaf.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_profile_step.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_py.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall2_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall3_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall4_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall5_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_recall_def.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_restore_gdn160k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_scale_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_scale_def.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_smoke_dmp.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_smoke_dms8.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_speed2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_speed3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_speed4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_speed_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_ce_bwd.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_dm_decode.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_dm_decode2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_dm_decode3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_dmuon_single.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_fused_full.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_fused_small.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_test_loom_decode.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_time_long_cont.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_venv_verify.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sample_en_zh_analysis.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'save_baseline62.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'save_init_baseline.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scale_analysis.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scale_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scan_integrity.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scan_integrity_e.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scan_integrity_f.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'show_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_accum.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dmep.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dmep2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dmg.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dmh.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dmp.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dms.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dms8.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_dn.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_gdn160.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_gw.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_gw2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_loom.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_shift.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'smoke_wsl_v525354.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spark_draft/distill_spec.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spark_draft/gamma_sweep_v2.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'speed_bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'speed_history.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'speed_v6a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spread_audit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'status_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'stop_chain.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'summarize_ab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sync_release.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 't1024_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'teardown2_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_ablation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_ablation_mini.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_bs.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_ce_bwd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_cf_quick.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_copyfirst_big.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_decode_fp32_160k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_default_path_lc.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_delta_chunk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_dmuon_single.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_dsb_decode_init.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_fill_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_fla_pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_frsmash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_fused_norm_ops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_fused_step.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_hybrid.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_imp.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_imp2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_long_range.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_loom_decode.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_mini_dependency.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_novel_needle.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_optim_integration.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_optim_integration_finish.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'test_pos_code.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_resume.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_resume_dmuon.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_retention.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_tf_pi.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_verdict_dryrun.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_verdict_ns_dryrun.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_verdict_recall2_dryrun.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'test_verdict_recall3_dryrun.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'test_verdict_recall4_dryrun.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'test_verdict_recall_dryrun.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'test_verdict_scale_dryrun.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'test_voc_final.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_voc_pipeline.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_voc_sweep.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_watchdog.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'time_long_cont.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_20m/benchmark.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_20m/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_1m.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'train_30m_cap_decay/bench_extrap_limit.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_frsmash_stability.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_needle.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'train_30m_cap_decay/bench_needle_58.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_needle_all.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_needle_depth_scan.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_novels.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'train_30m_cap_decay/bench_novels_85cd.py', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of 'train_30m_cap_decay/bench_v1_v2.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'train_30m_cap_decay/hybrid_ash_mem.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'train_30m_cap_decay/train.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'train_30m_cap_decay/train_frsmash_full.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'train_30m_cap_decay/train_frsmash_needle.py', LF will be replaced by CRLF the next tim
+e Git touches it
+warning: in the working copy of 'train_30m_cap_decay/train_needle.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'train_30m_cap_decay/train_needle_85m.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of 'train_30m_cap_decay/v3_vs_oa85.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'train_60m/bench_compare.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_60m/infer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_60m/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_60m/train_openash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_ab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_eval_frsmash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_gdn160k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_grpo_v53.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_lc_resume.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_long_context.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_minimind_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_pretrain.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_v6_60m/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'triton_ops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'try_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/_bench_compile.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/_bench_cudagraph.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/_bench_full_compile.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/_bench_fused_graph.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/_bench_runner.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/_run_100m.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/ad_a_crash_check.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/adaptive_test.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/add_loomport.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/after_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/after_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/after_restart_check.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/after_shutdown.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/after_verdict_check.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/alpha_comparison.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/analyze_loss.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/analyze_preds.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/analyze_preds_chain.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/b80k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/backup_accept.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/backup_accept_dmk120k.sh', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/backup_flagship.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/backup_scale.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/baseline_fla.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/baseline_tf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/bench_5arch.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/bench_all_arch.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/bench_fast.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/bench_longrange.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/bench_side_chunk.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/bench_v3_triton.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/bench_v41_sparse.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/bg_survive_test.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/build_fastdata.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/cf_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/cf_quick.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_lc.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_lc_ctrl.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_lc_ctrl2.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/chain_lc_ctrl3.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/chain_loom.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_loom80k.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_recall.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_recall2.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_recall3.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_recall4.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_recall5.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/chain_scale4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chain_scale4_b.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/chain_v525354.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/check_flip.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/check_kr_now.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/check_native_env.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/check_native_env_dmk.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/chk_accept_env.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/chk_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_bench_fail.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/chk_chain.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_chain80.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_cpu.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_data.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_data_win.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_dmg.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_dmh80k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_dn.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_gpu.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_light.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_loom_env.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_pipe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_recall.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_scale.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_t1024.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/chk_t1024b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/ckpt_guard.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/clean_lfs.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/clean_lfs_filter.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/cmp_flat.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/cmp_flat2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/cmp_flat3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/cmp_gdn_curve.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/cmp_scale_curve.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/cmp_val_curves.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/commit_wip_dmp_dmuon.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/compare_fla.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/compare_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/compare_lc2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/compare_lc3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/control_loom.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/control_verdict.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/corrupt_extent.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/corrupt_gdn160k_diag.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/cpu_info.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/cpu_single_bench.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/crc_fix2_dme40k.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/crc_fix_dme40k.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/debug_held.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/decay_heads2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/decode_leak_probe.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/decode_leak_probe2.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/delta_chunk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/demo_o1_decode.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/demo_sft_compare.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/depth_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_9p.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_9p_latency.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/diag_after_crash.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/diag_corruption.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/diag_dme40k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_dms_io.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_dms_start.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/diag_mem_decay_ablate.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/diag_pos_ablate.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/diag_pos_long.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/diag_recall.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_recall_native.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/diag_t1024.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/diag_wsl_restart.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/diff_resume_dmuon.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/dmep_tables.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmg_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmh80k_verdict.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/dmh_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmp_checks_status.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/dms80k_verdict.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/dms_mech.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dms_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmuon_importtime.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/dmuon_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmuon_single.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/dmuon_test_status.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/eval_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/eval_full.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/eval_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/eval_math.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/extend_watchdog.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/extract_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fastdata.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fetch_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fetch_ceval2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/find_novels.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fix_spread_bug.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/fla_sig.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fla_src.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/forensic4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/forensic4_diag.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/forensic4_finish.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/frsm_linear.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/frsmash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/frsmash_cd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/frsmash_f.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/frsmash_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/fused_norm_ops.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/gamma_compare.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/gamma_compare2.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/gate_test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gdn160_bc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gdn160_verdict.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/gdn_gamma.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gdn_gprobe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gen_long_context_data.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/gen_math_cot.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gpu_health.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/gpu_launch_bench.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/gpu_proc_check.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/hash_repeat.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/improve_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/init_regression.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/inst_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/install_dmuon_wsl.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/introspect_prof.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/kill_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/kill_chain_b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/kill_recall4_chain.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/kill_smoke.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/kill_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/launch_bench_both.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/launch_dmp_checks.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/launch_dsb_checks.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/launch_dsb_decode_init.sh', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/launch_dsb_smoke.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/launch_integrity.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/launch_integrity2.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/launch_law5.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/launch_recall2.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/launch_recall3.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/launch_regress_shift_decode.sh', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'v35_release/launch_shift2.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/launch_shift_checks.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/lc_ctrl2_supervise.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/lc_ctrl3_supervise.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/lc_ctrl_supervise.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/lc_supervise.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/light_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/load_check_after_fix.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/log_matmuls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/loom80k_verdict.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/loom_activation.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/loom_activation2.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/loom_traj.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/loom_verdict.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/lr_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/measure_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/mem_extrap.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/mem_probe.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/mem_probe2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/mem_recall.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/new_openash_voc.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/open_ash_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/open_ash_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/optim_test_status.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/optim_test_summary.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/p2048.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/param_breakdown_dmk.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/param_budget.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/patch_ce_bwd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/patch_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/patch_dm_heads.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/patch_shift.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/pos2048.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/posfix_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/pre_accept_dmk_check.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/pre_probe.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/prelaunch_a.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/prepare_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/probe_dm40k_v2.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/probe_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/probe_dmg.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/probe_grad_determinism.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/probe_gw.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/probe_gw2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/probe_recall_light.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/profile_leaf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/profile_step.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/prog80.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/progress_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/ps_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/ratio_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rebuild_fastdata.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/recall2_supervise.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/recall3_supervise.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/recall4_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/recall4_foreground_test.sh', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'v35_release/recall4_supervise.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/recall5_supervise.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/recall_supervise.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/regress_and_save.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/regress_dm_heads.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/regress_shift_decode.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/relaunch_recall4.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/relaunch_recall4_check.sh', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/rerun_dme_ns.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rerun_recall4_bench.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/res_usage.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/res_usage2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/residual_test.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/restart_after_save.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/restore_fastdata.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/restore_gdn160k.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/resume_1.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/resume_2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/resume_3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/resume_3b.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rev80_diag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rm_alpha.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rm_alpha_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/rm_alpha_v3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run80k.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_control_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_decode_leak_probe2.sh', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/run_diag_mem_decay_ablate.sh', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of 'v35_release/run_diag_pos_ablate.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/run_diag_pos_long.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_diff_resume_dmuon.sh', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/run_dme_ns_bench.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_dmh80k_bench.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_dmh_bench.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/run_dml80k_bench.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_dms80k_bench.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_dn80k_bench.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/run_eval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_fused_validation.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/run_gpu_health.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/run_lc_bench.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_lc_ctrl2_bench.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/run_lc_ctrl3_bench.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/run_lc_ctrl_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_lc_trend.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_log_matmuls.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/run_loom_bench.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/run_mem_probe2.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/run_probe_grad_determinism.sh', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'v35_release/run_profile_leaf.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_profile_step.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_py.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_recall2_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_recall3_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_recall4_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_recall5_bench.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/run_recall_bench.sh', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/run_recall_def.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/run_restore_gdn160k.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/run_scale_bench.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/run_scale_def.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/run_smoke_dmp.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/run_smoke_dms8.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/run_speed2.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_speed3.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_speed4.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/run_speed_bench.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/run_test_ce_bwd.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/run_test_dm_decode.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/run_test_dm_decode2.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/run_test_dm_decode3.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/run_test_dmuon_single.sh', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/run_test_fused_full.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/run_test_fused_small.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/run_test_loom_decode.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/run_time_long_cont.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/run_venv_verify.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/sample_en_zh_analysis.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/save_baseline62.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/save_init_baseline.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/scale_analysis.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/scale_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/scan_integrity.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/scan_integrity_e.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/scan_integrity_f.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/show_speed.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_accum.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dme.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dmep.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dmep2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dmg.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dmh.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dmp.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dms.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dms8.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_dn.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_gdn160.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_gw.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_gw2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_loom.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_shift.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/smoke_wsl_v525354.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/speed_bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/speed_history.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/speed_v6a.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/spread_audit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/status_now.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/stop_chain.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/summarize_ab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/sync_release.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/t1024_verdict.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/teardown2_check.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/test_ablation.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/test_ablation_mini.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/test_bs.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_ce_bwd.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_cf_quick.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/test_copyfirst_big.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/test_decode_fp32_160k.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'v35_release/test_default_path_lc.sh', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/test_delta_chunk.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/test_dmuon_single.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/test_dsb_decode_init.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/test_fill_eval.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/test_frsmash.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_fused_norm_ops.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/test_fused_step.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/test_hybrid.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_imp.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_imp2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_long_range.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/test_loom_decode.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'v35_release/test_mini_dependency.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'v35_release/test_novel_needle.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/test_optim_integration.sh', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/test_optim_integration_finish.sh', LF will be replaced by CRLF the next ti
+me Git touches it
+warning: in the working copy of 'v35_release/test_pos_code.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/test_resume.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_resume_dmuon.sh', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/test_retention.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/test_tf_pi.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/test_verdict_dryrun.sh', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'v35_release/test_verdict_ns_dryrun.sh', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/test_verdict_recall2_dryrun.sh', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'v35_release/test_verdict_recall3_dryrun.sh', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'v35_release/test_verdict_recall4_dryrun.sh', LF will be replaced by CRLF the next time
+ Git touches it
+warning: in the working copy of 'v35_release/test_verdict_recall_dryrun.sh', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'v35_release/test_verdict_scale_dryrun.sh', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of 'v35_release/test_voc_final.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/test_voc_pipeline.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/test_voc_sweep.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/test_watchdog.sh', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/time_long_cont.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/train_ab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/train_eval_frsmash.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/train_gdn160k.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/train_grpo_v53.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/train_lc_resume.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/train_long_context.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/train_minimind_v3.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v35_release/train_pretrain.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/train_sft.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/triton_ops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/try_ceval.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v5_final.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v5_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v5a_noln.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v5a_noln_only.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/v5a_solo.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v6_lm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v6_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/v6a_fast_cf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/venv_verify.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/verdict_accept.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/verdict_accept_dmk.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/verdict_accept_dmk120k.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'v35_release/verdict_dme_ns.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/verdict_dn.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/verdict_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/verdict_recall.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/verdict_recall2.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/verdict_recall3.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/verdict_recall4.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/verdict_recall5.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/verdict_scale.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/verdict_valsel.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/verify_ckpts.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/verify_project.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/which_tensor.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/wsl_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v35_release/wsl_gpu_sanity.sh', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'v35_release/wsl_panic_settings.sh', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/wsl_quick_state.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/wsl_smoke_v47.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/wsl_smoke_v47_bf16.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'v35_release/wsl_smoke_v48.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/wsl_smoke_v50.py', LF will be replaced by CRLF the next time Git touches i
+t
+warning: in the working copy of 'v35_release/wsl_state_check.sh', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'v35_release/xor_history.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v5_final.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v5_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v5a_noln.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v5a_noln_only.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v5a_solo.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/analyze6.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/analyze_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/bmodel.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/core5.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/data6.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/envv2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/make_bias_init_sub.py', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'v6_attbias/make_sub.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/make_sub_big.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/pair6.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/patch_explain.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/patch_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/patch_pair.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/peek_bias.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_attbias/train6.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_lm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v6a_fast_cf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'venv_verify.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_accept.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_accept_dmk.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_accept_dmk120k.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_dme_ns.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_dn.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_lc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_recall.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_recall2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_recall3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_recall4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_recall5.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_scale.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verdict_valsel.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verify_ckpts.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'verify_project.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wdlm_verification/bench_long.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'wdlm_verification/compare_neural.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of 'wdlm_verification/compare_phasegate.py', LF will be replaced by CRLF the next time Git
+ touches it
+warning: in the working copy of 'wdlm_verification/compare_train.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'wdlm_verification/converge_test.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of 'wdlm_verification/hard_bench.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'wdlm_verification/openash_enhanced.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'wdlm_verification/test_evo.py', LF will be replaced by CRLF the next time Git touches 
+it
+warning: in the working copy of 'wdlm_verification/test_state.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'wdlm_verification/test_wdlm.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'wdlm_verification/train_wdlm.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'wdlm_verification/wdlm.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wdlm_verification/wdlm_dataset.py', LF will be replaced by CRLF the next time Git touc
+hes it
+warning: in the working copy of 'wdlm_verification/wdlm_fast.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'wdlm_verification/wdlm_lean.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'wdlm_verification/wdlm_real.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of 'wdlm_verification/wdlm_turbo.py', LF will be replaced by CRLF the next time Git touche
+s it
+warning: in the working copy of 'which_tensor.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_diag.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_gpu_sanity.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_panic_settings.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_quick_state.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_smoke_v47.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_smoke_v47_bf16.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_smoke_v48.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_smoke_v50.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'wsl_state_check.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'xor_history.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/exp_multibasin.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/exp_multibasin2.py', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/exp_multibasin3.py', LF will be replaced by CRLF the next time G
+it touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/exp_simcost.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/exp_triadic.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/necessity_test.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/prototype_main.py', LF will be replaced by CRLF the next time Gi
+t touches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/quine.py', LF will be replaced by CRLF the next time Git touches
+ it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/stage0_lm.py', LF will be replaced by CRLF the next time Git tou
+ches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/stage1_grid.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/verify_ico.py', LF will be replaced by CRLF the next time Git to
+uches it
+warning: in the working copy of '浜岄樁鑷_鍏ㄥ/浜岄樁鑷_鍏ㄥ/娴滃矂妯侀懛顏囶潕_閸樼喎鐎?py', LF will be replaced by CRLF the next time Gi
+t touches it
+######## 0. patch ########
+patched open_ash_v3.py: v5.4-FP wired in (default off; eager blocks moved verbatim into the else branches)
+syntax OK
+ 1 file changed, 89 insertions(+), 65 deletions(-)
+######## 1. law #5 (default path must stay bitwise) ########
+  v53dms  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?8 涓叡鍚屽紶閲忥級| 瑙ｇ爜 60 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dmk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dsk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+SHIFT DECODE REGRESSION (law #5 layer): PASS
+######## 2. kernel test ########
+exit=1 -> test_fla_pack.out
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/test_fla_pack.py", line 82, in <module>
+    ref_outs, gr = run(FP.fla_pack_ref, leaves(vals), kprev0, mh, shift, g)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/test_fla_pack.py", line 68, in run
+    outs = fn(*vals, kprev0, mh, shift)[:5]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/fla_pack.py", line 41, in fla_pack_ref
+    cc_perm = torch.cat([cc_perm[..., :dh], k_x], dim=-1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Sizes of tensors must match except in dimension 3. Expected size 4 but got size 7 for tensor number 1 in the list.
+######## 3. full model: gradient deviation + interleaved timing ########
+exit=0 -> test_fused_step.out
+[fastdata] loaded flat cache in 41s (sha256 21s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+1) forward loss: A default 10.1881733 | B ce-bf16 10.1881733 | C ce+fused 10.1881609 | D C+flapack 10.1881609
+   A == B bitwise: True | C - B = -1.240e-05 | D - C = 0.000e+00 (expected: tiny, last bits)
+2) gradient relative L2 deviation vs default, over 348 tensors:
+   B ce-bf16    median 1.62e-03 | 90th pct 4.19e-03 | worst 3.68e-02 (decoder_layers.0.self_attention_linear.em_scale)
+   C ce+fused   median 3.51e-03 | 90th pct 6.83e-03 | worst 7.41e-02 (decoder_layers.6.self_attention_linear.em_scale)
+   D C+flapack  median 3.51e-03 | 90th pct 6.83e-03 | worst 7.41e-02 (decoder_layers.6.self_attention_linear.em_scale)
+   flapack alone (D vs C): median 0.00e+00 | 90th pct 0.00e+00 | worst 0.00e+00 (pos_em.weight)
+   five tensors most affected by flapack: 0.0e+00 pos_em.weight; 0.0e+00 head_score.weight; 0.0e+00 final_norm.weight; 0.0e+00 em.P.weight; 0.0e+00 em.E.weight
+3) full training step (AdamW, bs32; median of rounds 2-8; A: 411.1 ms):
+   A default     411.1 ms  (+0.0 ms vs A, +0.0%; +0.0 ms vs previous column)
+   B ce-bf16     393.1 ms  (-18.0 ms vs A, -4.4%; -18.0 ms vs previous column)
+   C ce+fused    379.4 ms  (-31.7 ms vs A, -7.7%; -13.7 ms vs previous column)
+   D C+flapack   379.2 ms  (-31.9 ms vs A, -7.7%; -0.2 ms vs previous column)
+   per-round spread of A: 410.2 - 412.2 ms | of D: 378.6 - 380.3 ms
+peak VRAM: 16.96 GB | total 63.3s
+FUSED STEP TEST DONE
+######## 4. 300-step A/B: default / ce-bf16 / ce+fused / ce+fused+flapack ########
+   exit=0 14:43:07
+config                 loss@100   loss@200   loss@300    ms/step   val ppl@300
+default                  5.1939     4.7428     4.5535        456       103.320
+ce-bf16                  5.1940     4.7422     4.5532        430       103.289
+ce+fused                 5.1940     4.7430     4.5534        410       103.311
+ce+fused+flapack         5.1940     4.7430     4.5534        414       103.311
+=== run_fla_pack_validation done 2026-12-06 14:43:08 ===

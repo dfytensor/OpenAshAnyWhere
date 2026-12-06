@@ -16,6 +16,12 @@ eager 路径每个候选步要做的事（open_ash_v3.py `if qq is not None:` �
   k       = 前一位置的 key（MEM 头且移位；序列首位置用状态携带的 kprev0，没有则用自己的 key）| key
 反向是解析式，在 fp32 下一次算出；三个逐头参数（β_h、w、b）的梯度先写每个 program 的部分和，再对 program 维求和
 （不用原子加，确定性成立）。唯一不能与 eager 逐位复刻的是求和顺序（归一化、β 门的点积）。
+
+状态（2026-12-06 15:24）：已验证并接入 open_ash_v3.py（随 OPENASH_TRITON_FUSE 启用，默认关闭；单步增量解码不走融合）。
+test_fla_pack.py 9 组形状全过（前向最大相对差 ≤ 4e-7，梯度约 1e-7，重复两次逐位相同）；完整模型 test_fused_step.py：
+训练步 393.6 → 343.2 ms（本内核 −50.4 ms；连同其余加速项对默认路径 −19.5%），300 步 loss 轨迹无法区分。
+本内核单独造成的梯度偏差中位数 3.7e-3：模型里 eager 的 β 门点积在自动混合精度下按 bf16 计算，这里按 fp32。
+数字见 REPORT_v35.md「v5.4-FP」。
 """
 import torch
 
@@ -31,13 +37,13 @@ TRITON_OK = _HAS_TRITON and torch.cuda.is_available()
 
 def fla_pack_ref(qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift):
     """eager 参考：逐行对应 open_ash_v3.py 的 eager 路径（归一化键 + 每头 β + 逐 token β + MEM 头拆分 + 移位写入）。
-    qq: (B, H, S, D)；c_tok: (B, dh, S, H) fp32；kx: (B, H, S, D−dh) 或 None；log_a: (B, H, S)；
-    返回 q / k / v: (B, S, H, D) fp32，g / beta: (B, S, H) fp32，k_last: (B, mh, D)（仅移位时有意义）。"""
+    qq: (B, H, S, D)；c_tok: (B, dh, S, H)，fp32 或 bf16（dmk 里它经过 Linear，是 bf16）；kx: (B, H, S, D−dh) 或 None；
+    log_a: (B, H, S)。返回 q / k / v: (B, S, H, D) fp32，g / beta: (B, S, H) fp32，k_last: (B, mh, D)（仅移位时有意义）。"""
     B, H, S, D = qq.shape
     dh = c_tok.shape[1]
     cc_perm = c_tok.permute(0, 3, 2, 1)                                   # (B, H, S, dh)
     if D > dh:
-        k_x = kx.permute(0, 2, 1, 3).float()                              # (B, H, S, D − dh)
+        k_x = kx.float()                                                  # (B, H, S, D − dh)：与模型里的 .float() 同值
         cc_perm = torch.cat([cc_perm[..., :dh], k_x], dim=-1)
     kk = cc_perm / (cc_perm.norm(dim=-1, keepdim=True) + 1e-6)
     kk = kk * beta_h.view(1, -1, 1, 1)
@@ -144,9 +150,10 @@ if _HAS_TRITON:
                          S, D, DH, MH, H,
                          sq0, sq1, sq2, sq3, sc0, sc1, sc2, sc3, sx0, sx1, sx2, sx3,
                          gq0, gq1, gq2, gq3, gc0, gc1, gc2, gc3, gx0, gx1, gx2, gx3, gl0, gl1, gl2,
-                         HAS_KX: tl.constexpr, SHIFT: tl.constexpr, MEM: tl.constexpr,
+                         HAS_KX: tl.constexpr, HAS_KPREV: tl.constexpr, SHIFT: tl.constexpr, MEM: tl.constexpr,
                          BLOCK_H: tl.constexpr, BLOCK_D: tl.constexpr):
-        """gkey = gv + [非 MEM 移位头] gk + [MEM 移位头] gq + [MEM 移位头且 s+1<S] gk(s+1) + [h ≥ mh] gβ·σ'·w
+        """gkey = gv + [非 MEM 移位头] gk + [MEM 移位头] gq + [MEM 移位头且 s+1<S] gk(s+1)
+                 + [MEM 移位头、首位置且无携带键] gk + [h ≥ mh] gβ·σ'·w
            gkn = gkey·β_h；graw = gkn/n − (Σ gkn·raw)/(n²·r)·raw。参数梯度写每个 program 的部分和。
            读前向张量用它们各自的步长（sq* / sc* / sx*），写梯度缓冲区用缓冲区自己的步长（gq* / gc* / gx* / gl*）。"""
         pid = tl.program_id(0)
@@ -190,7 +197,9 @@ if _HAS_TRITON:
 
         if SHIFT:
             gk_next = tl.load(GK + op + H * D + h2 * D + d2, mask=mem2 & mask_d[None, :] & (s + 1 < S), other=0.0)
-            gkey = gv + tl.where(mem2, gq, gk) + tl.where(mem2, gk_next, 0.0)
+            # 没有携带前一位置键时，首位置写入的是自己的键 → 它还要再接收一份 k 的梯度
+            first_own = (s == 0) & (not HAS_KPREV)
+            gkey = gv + tl.where(mem2, gq, gk) + tl.where(mem2, gk_next, 0.0) + tl.where(mem2 & first_own, gk, 0.0)
             gq_out = tl.where(mem2, 0.0, gq)
         else:
             gkey = gv + gk
@@ -204,16 +213,16 @@ if _HAS_TRITON:
 
         tl.store(GQo + b * gq0 + h2 * gq1 + s * gq2 + d2 * gq3, gq_out.to(GQo.dtype.element_ty), mask=mask_id)
         tl.store(GCo + b * gc0 + s * gc2 + h2 * gc3 + d2 * gc1,
-                 tl.where(is_c[None, :], graw, 0.0), mask=mask_h[:, None] & is_c[None, :])
+                 tl.where(is_c[None, :], graw, 0.0).to(GCo.dtype.element_ty), mask=mask_h[:, None] & is_c[None, :])
         if HAS_KX:
             tl.store(GXo + b * gx0 + h2 * gx1 + s * gx2 + (d2 - DH) * gx3,
                      tl.where(is_x[None, :], graw, 0.0).to(GXo.dtype.element_ty), mask=mask_h[:, None] & is_x[None, :])
         tl.store(GLAo + b * gl0 + offs_h * gl1 + s * gl2, tl.where(reg, gg, 0.0), mask=mask_h)
-        # 部分和：[Σ gkey·kn (β_h) | dz·key[d] (w) | dz (b)]
-        pp = PB + pid.to(tl.int64) * (H * (D + 2)) + h2 * (D + 2)
-        tl.store(pp, tl.sum(gkey * kn, axis=1)[:, None], mask=mask_h[:, None] & (offs_d[None, :] < 1))
-        tl.store(pp + 1 + d2, dz[:, None] * key, mask=mask_id)
-        tl.store(pp + 1 + D, dz[:, None], mask=mask_h[:, None] & (offs_d[None, :] < 1))
+        # 部分和：每行 [Σ gkey·kn (β_h) | dz·key[d] (w) | dz (b)]；首尾两列按 head 一维存，中间一段是 (H, D) 的二维存
+        pbase = PB + pid.to(tl.int64) * (H * (D + 2)) + offs_h * (D + 2)       # (H,)
+        tl.store(pbase, tl.sum(gkey * kn, axis=1), mask=mask_h)
+        tl.store(pbase[:, None] + 1 + d2, dz[:, None] * key, mask=mask_id)
+        tl.store(pbase + 1 + D, dz, mask=mask_h)
 
 
 class _FlaPackFn(torch.autograd.Function):
@@ -237,17 +246,17 @@ class _FlaPackFn(torch.autograd.Function):
             HAS_KX=(e > 0), HAS_KPREV=(kprev0 is not None), SHIFT=bool(shift), MEM=(mh > 0),
             BLOCK_H=_pow2(H), BLOCK_D=_pow2(D), num_warps=4)
         ctx.save_for_backward(qq, c_tok, kx, log_a, beta_h, w, b)
-        ctx.meta = (B, H, S, D, dh, mh, bool(shift), e > 0)
+        ctx.meta = (B, H, S, D, dh, mh, bool(shift), e > 0, kprev0 is not None)
         return q, k, v, g, beta, k_last.detach()      # k_last 只作状态携带：不传梯度（整段训练里它不参与损失）
 
     @staticmethod
     def backward(ctx, gq, gk, gv, gg, gb, _gkl):
         qq, c_tok, kx, log_a, beta_h, w, b = ctx.saved_tensors
-        B, H, S, D, dh, mh, shift, has_kx = ctx.meta
+        B, H, S, D, dh, mh, shift, has_kx, has_kprev = ctx.meta
         dev = qq.device
         gqq = torch.empty(qq.shape, dtype=qq.dtype, device=dev)
-        gc = torch.empty(c_tok.shape, dtype=torch.float32, device=dev)
-        gx = torch.empty(kx.shape, dtype=kx.dtype, device=dev) if has_kx else c_tok[:0]
+        gc = torch.empty(c_tok.shape, dtype=c_tok.dtype, device=dev)       # c_tok 可能是 bf16（经过 Linear）：梯度按它的类型存
+        gx = torch.empty(kx.shape, dtype=kx.dtype, device=dev) if has_kx else None
         gla = torch.empty(log_a.shape, dtype=torch.float32, device=dev)
         pb = torch.empty((B * S, H, D + 2), dtype=torch.float32, device=dev)
         _pack_bwd_kernel[(B * S,)](
@@ -257,7 +266,7 @@ class _FlaPackFn(torch.autograd.Function):
             S, D, dh, mh, H,
             *qq.stride(), *c_tok.stride(), *(kx.stride() if has_kx else (0, 0, 0, 0)),
             *gqq.stride(), *gc.stride(), *(gx.stride() if has_kx else (0, 0, 0, 0)), *gla.stride(),
-            HAS_KX=has_kx, SHIFT=shift, MEM=(mh > 0),
+            HAS_KX=has_kx, HAS_KPREV=has_kprev, SHIFT=shift, MEM=(mh > 0),
             BLOCK_H=_pow2(H), BLOCK_D=_pow2(D), num_warps=4)
         p = pb.sum(0)                                                     # (H, D+2) 对 program 维求和：确定性
         return gqq, gc, gx, gla, p[:, 0].contiguous(), p[:, 1:1 + D].contiguous(), p[:, 1 + D].contiguous(), None, None, None
@@ -265,9 +274,9 @@ class _FlaPackFn(torch.autograd.Function):
 
 def fla_pack(qq, c_tok, kx, log_a, beta_h, w, b, kprev0=None, mh=0, shift=False):
     """返回 (q, k, v, g, beta, k_last)：q / k / v (B,S,H,D) fp32，g / beta (B,S,H) fp32，k_last (B,mh,D)（移位时）。
-    启用条件不满足（非 CUDA、无 Triton、c_tok 或 log_a 不是 fp32、键比身份窄）时回退到 eager 参考。"""
+    启用条件不满足（非 CUDA、无 Triton、c_tok 不是 fp32/bf16、log_a 不是 fp32、键比身份窄）时回退到 eager 参考。"""
     B, H, S, D = qq.shape
-    ok = (TRITON_OK and qq.is_cuda and c_tok.dtype == torch.float32 and log_a.dtype == torch.float32
+    ok = (TRITON_OK and qq.is_cuda and c_tok.dtype in (torch.float32, torch.bfloat16) and log_a.dtype == torch.float32
           and D >= c_tok.shape[1] and c_tok.shape[1] > 0 and (kx is not None or D == c_tok.shape[1]))
     if not ok:
         return fla_pack_ref(qq, c_tok, kx, log_a, beta_h, w, b, kprev0, mh, shift)

@@ -1,0 +1,19 @@
+﻿=== run_fla_pack_final_checks start 2026-12-06 15:16:33 ===
+######## 1. law #5 (final code, default path) ########
+  v53dms  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?8 涓叡鍚屽紶閲忥級| 瑙ｇ爜 60 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dmk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+  v53dsk  鏁存鍓嶅悜 logits |螖|max = 0 | prefill 鐘舵€?|螖|max = 0锛?5 涓叡鍚屽紶閲忥級| 瑙ｇ爜 0 姝?logits |螖|max = 0锛岀姸鎬?|螖|max = 0 鈫?BITWISE IDENTICAL
+SHIFT DECODE REGRESSION (law #5 layer): PASS
+######## 2. smoke with every fusion on ########
+exit=0 -> smoke_dmp.out
+[fastdata] loaded flat cache in 1s (sha256 0s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_902f5ffc385a8791.pt (6404021 tokens)
+v53dmp params 104140387 (expect 104140387) | input pos_em is None: True | state_pos=True rows=384 | dm_shift=False kv_shift=True
+2) clamp: |out(500) 鈭?out(383)| max = 0 | |out(2047) 鈭?out(383)| max = 0锛堝簲鍧囦负 0锛?3) sensitivity: |out(100) 鈭?out(383)| mean = 0.00186 | |out(0) 鈭?out(383)| mean = 0.00171锛堝簲鏄庢樉澶т簬 0锛沴ogits std 0.579锛?4) decode consistency at init: single-step |螖| 0.0009 (std 鐨?0.1%) argmax 99.61% | chunk+decode |螖| 0.0009 (std 鐨?0.2%) argmax 99.61%
+4b) with pos_scale x25 (position code dominates): single-step |螖| 0.0014 (std 鐨?0.2%) argmax 99.61% | chunk+decode |螖| 0.0010 (std 鐨?0.2%) argmax 100.00%
+5) 1 train step @bs4: loss 10.2112 | all grads finite: True | new params with non-zero grad: 21 / 21
+peak VRAM allocated: 2.53 GB
+DMP SMOKE DONE
+=== init regression (62 archs) ===
+######## 3. wait for the init-hash regression ########
+init regression: 62 archs compared, 0 differ
+=== run_fla_pack_final_checks done 2026-12-06 15:23:49 ===

@@ -20,9 +20,15 @@ assert FP.TRITON_OK, 'Triton unavailable'
 DEV = 'cuda'
 torch.backends.cuda.matmul.allow_tf32 = True            # 与 train_ab.py 一致（参考实现里 β 门的 einsum 走 TF32）
 TIME = '--time' in sys.argv
-BF16 = torch.bfloat16
+BF16, F32 = torch.bfloat16, torch.float32
 NAMES = ('qq', 'c_tok', 'kx', 'log_a', 'beta_h', 'w', 'b')
-G_TOL = {'qq': 1e-2, 'kx': 1e-2}
+
+
+def tol(name, cdt):
+    """梯度相对 L2 偏差的通过线：经 bf16 舍入的梯度（qq、kx，以及 c_tok 为 bf16 时）≤ 1e-2，其余 ≤ 1e-4"""
+    if name in ('qq', 'kx') or (name == 'c_tok' and cdt == BF16):
+        return 1e-2
+    return 1e-4
 
 
 def rel(a, b):
@@ -35,10 +41,10 @@ def maxrel(a, b):
     return ((a - b).abs() / b.abs().clamp_min(1e-3)).max().item(), (a == b).float().mean().item()
 
 
-def make(B, H, S, dh, D, mh, shift, has_kprev):
+def make(B, H, S, dh, D, mh, shift, has_kprev, cdt=BF16):
     torch.manual_seed(0)
     qq = (torch.randn(B, S, H, D, device=DEV) * 0.5).to(BF16).permute(0, 2, 1, 3)               # 线性层输出的置换视图
-    c_tok = ((torch.randn(B, S, dh, H, device=DEV) * 0.7).permute(0, 2, 1, 3) * 0.8).detach()     # 与模型同样的布局
+    c_tok = ((torch.randn(B, S, dh, H, device=DEV) * 0.7).to(cdt).permute(0, 2, 1, 3) * 0.8).detach()  # dmk 里是 Linear 的 bf16 输出
     kx = (torch.randn(B, S, H, D - dh, device=DEV) * 0.5).to(BF16).permute(0, 2, 1, 3) if D > dh else None
     la = torch.randn(H, S, device=DEV) * 0.3 - 1.0
     log_a = la.view(1, H, S).expand(B, H, S).detach()                                        # 与模型同样的展开视图（批维步长 0）
@@ -73,25 +79,26 @@ def run(fn, vals, kprev0, mh, shift, g):
 
 
 ok = True
-cases = [(2, 4, 7, 3, 5, 1, True, False), (2, 4, 7, 3, 5, 1, True, True), (2, 4, 7, 3, 5, 1, False, False),
-         (2, 4, 7, 3, 3, 1, True, False), (3, 8, 5, 96, 240, 3, True, True), (3, 8, 5, 96, 240, 3, True, False),
-         (32, 8, 384, 96, 240, 3, True, False)]
+cases = [(2, 4, 7, 3, 5, 1, True, False, F32), (2, 4, 7, 3, 5, 1, True, True, F32), (2, 4, 7, 3, 5, 1, False, False, F32),
+         (2, 4, 7, 3, 3, 1, True, False, F32), (2, 4, 7, 3, 5, 1, True, True, BF16), (2, 4, 7, 3, 5, 1, False, False, BF16),
+         (3, 8, 5, 96, 240, 3, True, True, BF16), (32, 8, 384, 96, 240, 3, True, False, BF16),
+         (32, 8, 384, 96, 240, 3, True, False, F32)]
 for case in cases:
     vals, kprev0, g = make(*case)
-    mh, shift = case[5], case[6]
+    mh, shift, cdt = case[5], case[6], case[8]
     ref_outs, gr = run(FP.fla_pack_ref, leaves(vals), kprev0, mh, shift, g)
     outs_f, gf = run(FP.fla_pack, leaves(vals), kprev0, mh, shift, g)
     fwd = [maxrel(a, b) for a, b in zip(outs_f, ref_outs)]
     pairs = [(n_, a, b) for n_, a, b in zip(NAMES, gf, gr) if a is not None and b is not None]
     f_ok = all(m <= 1e-5 for m, _ in fwd)
-    g_ok = all(rel(a, b) <= G_TOL.get(n_, 1e-4) for n_, a, b in pairs)
+    g_ok = all(rel(a, b) <= tol(n_, cdt) for n_, a, b in pairs)
     outs1, g1 = run(FP.fla_pack, leaves(vals), kprev0, mh, shift, g)
     outs2, g2 = run(FP.fla_pack, leaves(vals), kprev0, mh, shift, g)
     det = all(torch.equal(a, b) for a, b in zip(outs1, outs2))
     det &= all((a is None and b is None) or (a is not None and torch.equal(a, b)) for a, b in zip(g1, g2))
     good = f_ok and g_ok and det
     ok &= good
-    print('[B%d H%d S%d dh%d D%d mh%d shift%d kprev%d]' % case)
+    print('[B%d H%d S%d dh%d D%d mh%d shift%d kprev%d] c=%s' % (case[:8] + (str(cdt).split('.')[-1],)))
     print('   fwd max rel: ' + ' '.join('%.1e' % m for m, _ in fwd) + ' | bitwise: ' + ' '.join('%.3f' % f for _, f in fwd)
           + ' -> %s' % ('OK' if f_ok else 'MISMATCH'))
     print('   grad rel L2: ' + ' '.join('%s %.1e' % (n_, rel(a, b)) for n_, a, b in pairs) + ' -> %s' % ('OK' if g_ok else 'MISMATCH'))
@@ -100,7 +107,7 @@ print('FLA PACK TEST', 'PASS' if ok else 'FAIL')
 if not TIME:
     sys.exit(0 if ok else 1)
 
-vals, kprev0, g = make(32, 8, 384, 96, 240, 3, True, False)
+vals, kprev0, g = make(32, 8, 384, 96, 240, 3, True, False, BF16)
 MH, SH = 3, True
 
 

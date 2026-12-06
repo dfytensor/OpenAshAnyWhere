@@ -1,15 +1,29 @@
-[fastdata] loaded flat cache in 40s (sha256 20s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
-1) forward loss: A default 10.2103310 | B ce-bf16 10.2103310 | C ce-bf16+fused 10.2103252
-   A == B bitwise: True | C - B = -5.722e-06 (expected: tiny, gate output stage last bits)
-2) gradient relative L2 deviation vs default, over 368 tensors:
-   B ce-bf16          median 1.56e-03 | 90th pct 4.23e-03 | worst 1.80e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
-                      three worst: 1.80e-02 decoder_layers.3.self_attention_linear.dm_dt_bias; 1.80e-02 decoder_layers.3.self_attention_linear.dm_A_log; 1.25e-02 decoder_layers.2.self_attention_linear.dm_dt_bias
-   C ce-bf16+fused    median 3.24e-03 | 90th pct 6.37e-03 | worst 3.24e-02 (decoder_layers.3.self_attention_linear.dm_dt_bias)
-                      three worst: 3.24e-02 decoder_layers.3.self_attention_linear.dm_dt_bias; 3.24e-02 decoder_layers.3.self_attention_linear.dm_A_log; 2.61e-02 decoder_layers.2.self_attention_linear.pos_scale
-3) full training step (AdamW, bs32; median of rounds 2-8; A: 426.4 ms):
-   A default           426.4 ms  (+0.0 ms, +0.0%)
-   B ce-bf16           407.8 ms  (-18.7 ms, -4.4%)
-   C ce-bf16+fused     393.0 ms  (-33.4 ms, -7.8%)
-   per-round spread of A: 425.5 - 430.2 ms
-peak VRAM: 17.10 GB | total 49.9s
+[fastdata] loaded flat cache in 47s (sha256 23s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+In file included from /mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpj68w90id/__triton_launcher.c:7:
+/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpj68w90id/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+1) forward loss: A default 10.1881733 | B ce-bf16 10.1881733 | C ce+fused 10.1881609 | D C+flapack 10.1881580
+   A == B bitwise: True | C - B = -1.240e-05 | D - C = -2.861e-06 (expected: tiny, last bits)
+2) gradient relative L2 deviation vs default, over 348 tensors:
+   B ce-bf16    median 1.62e-03 | 90th pct 4.19e-03 | worst 3.68e-02 (decoder_layers.0.self_attention_linear.em_scale)
+   C ce+fused   median 3.51e-03 | 90th pct 6.83e-03 | worst 7.41e-02 (decoder_layers.6.self_attention_linear.em_scale)
+   D C+flapack  median 3.89e-03 | 90th pct 6.90e-03 | worst 1.39e-01 (decoder_layers.6.self_attention_linear.em_scale)
+   flapack alone (D vs C): median 3.65e-03 | 90th pct 6.93e-03 | worst 7.00e-02 (decoder_layers.6.self_attention_linear.em_scale)
+   five tensors most affected by flapack: 7.0e-02 decoder_layers.6.self_attention_linear.em_scale; 4.3e-02 decoder_layers.1.self_attention_linear.em_scale; 1.9e-02 decoder_layers.4.self_attention_linear.alpha3; 1.5e-02 decoder_layers.3.self_attention_linear.dm_dt_bias; 1.5e-02 decoder_layers.3.self_attention_linear.dm_A_log
+3) full training step (AdamW, bs32; median of rounds 2-8; A: 426.6 ms):
+   A default     426.6 ms  (+0.0 ms vs A, +0.0%; +0.0 ms vs previous column)
+   B ce-bf16     409.8 ms  (-16.8 ms vs A, -3.9%; -16.8 ms vs previous column)
+   C ce+fused    393.6 ms  (-33.0 ms vs A, -7.7%; -16.2 ms vs previous column)
+   D C+flapack   343.2 ms  (-83.4 ms vs A, -19.5%; -50.4 ms vs previous column)
+   per-round spread of A: 425.6 - 432.7 ms | of D: 342.2 - 347.6 ms
+peak VRAM: 16.96 GB | total 66.0s
 FUSED STEP TEST DONE

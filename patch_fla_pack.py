@@ -34,13 +34,15 @@ head = "        if qq is not None:\n"
 block_a = src[a0 + len(head):a1_end]
 assert block_a.startswith("            cc_perm = c_tok.permute(0, 3, 2, 1)\n")
 new_a = head + '''            # v5.4-FP：这一层的 FLA 输入打包能否走融合内核。条件就是 dmk 的配置：归一化键 + 每头 β + 逐 token β 门、
-            #   无位置调制、查询不做 L2 归一化、值 = 键、键不比身份窄、输入是 fp32。不满足则下面的 eager 路径原样执行。
-            _pack = (_FUSE_FLAPACK and _use_fused(c_tok) and self.kv_norm_keys and self.kv_beta is not None and self.kv_beta_tok
+            #   无位置调制、查询不做 L2 归一化、值 = 键、键不比身份窄、log_a 是 fp32、c_tok 是 fp32 或 bf16。不满足则下面的 eager 路径原样执行。
+            #   单步增量解码（sx == 1 且带状态）要走下面的 eager 中间量 kk，不经融合内核
+            _decode1 = (s_kv is not None and sx == 1) and self.kv_backend in ('delta_fla', 'delta_chunk')
+            _pack = (_FUSE_FLAPACK and not _decode1 and _use_fused(c_tok) and self.kv_norm_keys and self.kv_beta is not None and self.kv_beta_tok
                      and not getattr(self, 'pos_mod', False) and not self.kv_q_l2norm
                      and self.kv_value_proj is None
                      and not (self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh)
                      and self.kv_dh >= self.d_head and self.kv_backend == 'delta_fla'
-                     and c_tok.dtype == torch.float32 and log_a.dtype == torch.float32)
+                     and c_tok.dtype in (torch.float32, torch.bfloat16) and log_a.dtype == torch.float32)
             if not _pack:
 ''' + indent_block(block_a)
 src = src[:a0] + new_a + src[a1_end:]

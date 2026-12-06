@@ -24,6 +24,9 @@ except ImportError:
 _TRITON_FUSE = os.environ.get('OPENASH_TRITON_FUSE', '0') == '1'
 if _TRITON_FUSE:
     import fused_norm_ops as _fused
+    import fla_pack as _fpack        # v5.4-FP：FLA 输入打包
+# v5.4-FP：FLA 输入打包的融合内核，随 OPENASH_TRITON_FUSE 一起启用；设 OPENASH_TRITON_FUSE_FLAPACK=0 可单独关闭（测试用）
+_FUSE_FLAPACK = os.environ.get('OPENASH_TRITON_FUSE_FLAPACK', '1') == '1'
 
 # v5.3-CEB：交叉熵反向的 bf16 路径（默认关闭 = 与此前全部 run 逐位一致）。见 patch_ce_bwd.py。
 _CE_BF16_BWD = os.environ.get('OPENASH_CE_BF16_BWD', '0') == '1'
@@ -613,77 +616,100 @@ class MaxStateSuper(torch.nn.Module):
                 return out, (e[:, :, -1:], (s_kv_new, s_dm_new) if self.dm_state else s_kv_new)
             return out, e[:, :, -1:]
         if qq is not None:
-            cc_perm = c_tok.permute(0, 3, 2, 1)
-            if self.kv_dh > self.d_head:
-                # v5.3W: 宽键 = c 流身份(96) + 学习扩展(96)——标准分支 fp32 实现
-                #        （v47 的 concat 在独立 bf16 分支且 IMA；v50 已证标准分支宽键可训）。
-                #        身份半区保留精确自命中（承重墙），学习半区扩内容容量
-                k_x = self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head) \
-                    .permute(0, 2, 1, 3).float()                     # (B,H,S,extra)
-                cc_perm = torch.cat([cc_perm[..., :self.d_head], k_x], dim=-1)
-            elif self.kv_dh < self.d_head:
-                cc_perm = cc_perm[..., :self.kv_dh]     # 瘦身：KV 通道用 c 流前 kv_dh 个 lane
-            kk = cc_perm
-            if self.kv_norm_keys:
-                kk = kk / (kk.norm(dim=-1, keepdim=True) + 1e-6)
-            if self.kv_beta is not None:
-                kk = kk * self.kv_beta.view(1, -1, 1, 1).to(kk.dtype)
+            # v5.4-FP：这一层的 FLA 输入打包能否走融合内核。条件就是 dmk 的配置：归一化键 + 每头 β + 逐 token β 门、
+            #   无位置调制、查询不做 L2 归一化、值 = 键、键不比身份窄、log_a 是 fp32、c_tok 是 fp32 或 bf16。不满足则下面的 eager 路径原样执行。
+            #   单步增量解码（sx == 1 且带状态）要走下面的 eager 中间量 kk，不经融合内核
+            _decode1 = (s_kv is not None and sx == 1) and self.kv_backend in ('delta_fla', 'delta_chunk')
+            _pack = (_FUSE_FLAPACK and not _decode1 and _use_fused(c_tok) and self.kv_norm_keys and self.kv_beta is not None and self.kv_beta_tok
+                     and not getattr(self, 'pos_mod', False) and not self.kv_q_l2norm
+                     and self.kv_value_proj is None
+                     and not (self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh)
+                     and self.kv_dh >= self.d_head and self.kv_backend == 'delta_fla'
+                     and c_tok.dtype in (torch.float32, torch.bfloat16) and log_a.dtype == torch.float32)
+            if not _pack:
+                cc_perm = c_tok.permute(0, 3, 2, 1)
+                if self.kv_dh > self.d_head:
+                    # v5.3W: 宽键 = c 流身份(96) + 学习扩展(96)——标准分支 fp32 实现
+                    #        （v47 的 concat 在独立 bf16 分支且 IMA；v50 已证标准分支宽键可训）。
+                    #        身份半区保留精确自命中（承重墙），学习半区扩内容容量
+                    k_x = self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head) \
+                        .permute(0, 2, 1, 3).float()                     # (B,H,S,extra)
+                    cc_perm = torch.cat([cc_perm[..., :self.d_head], k_x], dim=-1)
+                elif self.kv_dh < self.d_head:
+                    cc_perm = cc_perm[..., :self.kv_dh]     # 瘦身：KV 通道用 c 流前 kv_dh 个 lane
+                kk = cc_perm
+                if self.kv_norm_keys:
+                    kk = kk / (kk.norm(dim=-1, keepdim=True) + 1e-6)
+                if self.kv_beta is not None:
+                    kk = kk * self.kv_beta.view(1, -1, 1, 1).to(kk.dtype)
             if self.kv_backend in ('delta_fla', 'delta_chunk') and FLA_GDN_OK \
                     and not (s_kv is not None and sx == 1):
                 r = None
-                # ---- v3.6/v3.9：delta-rule 写入（FLA kernel 或自研分块 torch 版）----
-                # 布局：q/k/v (B,S,H,D)、g (B,S,H) log 域、beta (B,S,H)
-                qq_f = qq.permute(0, 2, 1, 3).float()        # (B,S,H,kv_dh)
-                if self.kv_q_l2norm:
-                    qq_f = qq_f / (qq_f.norm(dim=-1, keepdim=True) + 1e-6)
-                kk_f = kk.permute(0, 2, 1, 3).float()        # (B,S,H,kv_dh) 归一化键
-                if self.kv_value_proj is not None:
-                    vv_f = self.kv_value_proj(x).view(bx, sx, self.heads, self.kv_dh).float()
-                elif self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh:
-                    # v5.3V384: 值拼接扩展——v = concat(k̂_256, v_extra_128)，状态 K×[0:256] 块
-                    #           保持对称 k̂⊗k̂（承重墙），[256:384] 块为新内容容量；K 顶 kernel 帽 256
-                    vex_f = self.v_extra_proj(x).view(bx, sx, self.heads,
-                                                      self.kv_v_dim - self.kv_dh).float()
-                    vv_f = torch.cat([kk_f.float(), vex_f], dim=-1)
+                if _pack:
+                    # v5.4-FP：FLA 输入打包的融合内核（fla_pack.py）——与 else 分支的 eager 路径是同一套数学
+                    _sh = bool(self.kv_shift and self.state_split)
+                    _mh = self.mem_heads if self.state_split else 0
+                    _kp0 = k_prev[0] if (_sh and k_prev is not None and k_prev[0] is not None) else None
+                    kx_b = (self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
+                            if self.kv_dh > self.d_head else None)
+                    qq_f, kk_f, vv_f, g_f, beta_f, _klast = _fpack.fla_pack(
+                        qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh)
+                    if _sh:
+                        k_prev_new = (_klast, k_prev_new[1])
                 else:
-                    vv_f = kk_f.float()                      # delta 写入 v = k（旧约定）
-                g_f = log_a.permute(0, 2, 1).float()         # (B,S,H) log 域衰减
-                if getattr(self, 'pos_mod', False):
-                    pos_idx = torch.arange(sx, device=x.device)
-                    g_f = g_f + self.decay_pos_table[pos_idx].float()[None]
-                if getattr(self, 'kv_beta_tok', False):
-                    # v3.8: per-token β（fp32 einsum，kk_f 已归一化）
-                    if getattr(self, 'pos_mod', False):
-                        pos_idx = torch.arange(sx, device=kk_f.device)
-                        beta_f = torch.sigmoid(
-                            torch.einsum('bshd,hd->bsh', kk_f, self.kv_beta_w.float())
-                            + self.kv_beta_b.view(1, 1, -1).float()
-                            + self.beta_pos_table[pos_idx].float()[None])
+                    # ---- v3.6/v3.9：delta-rule 写入（FLA kernel 或自研分块 torch 版）----
+                    # 布局：q/k/v (B,S,H,D)、g (B,S,H) log 域、beta (B,S,H)
+                    qq_f = qq.permute(0, 2, 1, 3).float()        # (B,S,H,kv_dh)
+                    if self.kv_q_l2norm:
+                        qq_f = qq_f / (qq_f.norm(dim=-1, keepdim=True) + 1e-6)
+                    kk_f = kk.permute(0, 2, 1, 3).float()        # (B,S,H,kv_dh) 归一化键
+                    if self.kv_value_proj is not None:
+                        vv_f = self.kv_value_proj(x).view(bx, sx, self.heads, self.kv_dh).float()
+                    elif self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh:
+                        # v5.3V384: 值拼接扩展——v = concat(k̂_256, v_extra_128)，状态 K×[0:256] 块
+                        #           保持对称 k̂⊗k̂（承重墙），[256:384] 块为新内容容量；K 顶 kernel 帽 256
+                        vex_f = self.v_extra_proj(x).view(bx, sx, self.heads,
+                                                          self.kv_v_dim - self.kv_dh).float()
+                        vv_f = torch.cat([kk_f.float(), vex_f], dim=-1)
                     else:
-                        beta_f = torch.sigmoid(
-                            torch.einsum('bshd,hd->bsh', kk_f, self.kv_beta_w.float())
-                            + self.kv_beta_b.view(1, 1, -1).float())
-                else:
-                    beta_f = torch.sigmoid(self.kv_beta_fla).view(1, 1, -1)\
-                        .expand(bx, sx, self.heads).to(qq_f.dtype)
-                if self.state_split:
-                    # v4.2: MEM 头组（0:2）零衰减 + β=1 → 永久键值存储（永不遗忘）
-                    mh = self.mem_heads
-                    g_f = torch.cat([torch.zeros_like(g_f[..., :mh]), g_f[..., mh:]], dim=-1)
-                    beta_f = torch.cat([torch.ones_like(beta_f[..., :mh]), beta_f[..., mh:]], dim=-1)
-                    if self.kv_shift:
-                        # v5.3DMK: MEM 永久头移位写入——前一位置的键 → 当前 token 的值；其余头与非 MEM 路径不变。
-                        #          MEM 头的查询绑定当前位置自己的键（与写入键同源，匹配精确）
-                        #          序列首位置（无前一位置）写自己的键；续块时首位置用状态携带的前一位置的键
-                        mem_k_last = kk_f[:, -1, :mh]
-                        if k_prev is not None and k_prev[0] is not None:
-                            first_k = k_prev[0].to(kk_f.dtype).unsqueeze(1)
+                        vv_f = kk_f.float()                      # delta 写入 v = k（旧约定）
+                    g_f = log_a.permute(0, 2, 1).float()         # (B,S,H) log 域衰减
+                    if getattr(self, 'pos_mod', False):
+                        pos_idx = torch.arange(sx, device=x.device)
+                        g_f = g_f + self.decay_pos_table[pos_idx].float()[None]
+                    if getattr(self, 'kv_beta_tok', False):
+                        # v3.8: per-token β（fp32 einsum，kk_f 已归一化）
+                        if getattr(self, 'pos_mod', False):
+                            pos_idx = torch.arange(sx, device=kk_f.device)
+                            beta_f = torch.sigmoid(
+                                torch.einsum('bshd,hd->bsh', kk_f, self.kv_beta_w.float())
+                                + self.kv_beta_b.view(1, 1, -1).float()
+                                + self.beta_pos_table[pos_idx].float()[None])
                         else:
-                            first_k = kk_f[:, :1, :mh]
-                        k_shift = torch.cat([first_k, kk_f[:, :-1, :mh]], dim=1)
-                        qq_f = torch.cat([kk_f[:, :, :mh], qq_f[:, :, mh:]], dim=2)
-                        kk_f = torch.cat([k_shift, kk_f[:, :, mh:]], dim=2)
-                        k_prev_new = (mem_k_last, k_prev_new[1])
+                            beta_f = torch.sigmoid(
+                                torch.einsum('bshd,hd->bsh', kk_f, self.kv_beta_w.float())
+                                + self.kv_beta_b.view(1, 1, -1).float())
+                    else:
+                        beta_f = torch.sigmoid(self.kv_beta_fla).view(1, 1, -1)\
+                            .expand(bx, sx, self.heads).to(qq_f.dtype)
+                    if self.state_split:
+                        # v4.2: MEM 头组（0:2）零衰减 + β=1 → 永久键值存储（永不遗忘）
+                        mh = self.mem_heads
+                        g_f = torch.cat([torch.zeros_like(g_f[..., :mh]), g_f[..., mh:]], dim=-1)
+                        beta_f = torch.cat([torch.ones_like(beta_f[..., :mh]), beta_f[..., mh:]], dim=-1)
+                        if self.kv_shift:
+                            # v5.3DMK: MEM 永久头移位写入——前一位置的键 → 当前 token 的值；其余头与非 MEM 路径不变。
+                            #          MEM 头的查询绑定当前位置自己的键（与写入键同源，匹配精确）
+                            #          序列首位置（无前一位置）写自己的键；续块时首位置用状态携带的前一位置的键
+                            mem_k_last = kk_f[:, -1, :mh]
+                            if k_prev is not None and k_prev[0] is not None:
+                                first_k = k_prev[0].to(kk_f.dtype).unsqueeze(1)
+                            else:
+                                first_k = kk_f[:, :1, :mh]
+                            k_shift = torch.cat([first_k, kk_f[:, :-1, :mh]], dim=1)
+                            qq_f = torch.cat([kk_f[:, :, :mh], qq_f[:, :, mh:]], dim=2)
+                            kk_f = torch.cat([k_shift, kk_f[:, :, mh:]], dim=2)
+                            k_prev_new = (mem_k_last, k_prev_new[1])
                 if self.kv_backend == 'delta_chunk':
                     # v3.9: 自研分块实现（纯 torch，autograd 反向；test_delta_chunk.py 全 PASS）
                     from delta_chunk import chunked_delta_rule
