@@ -1,0 +1,19 @@
+=== 1. read_mix ===
+  B2 S5 H4 N96 | 前向逐位相同 100.0000% | 梯度相对 L2：o 0.0e+00 aux 0.0e+00 o_mix 9.0e-08 | 重复反向逐位相同 True | PASS
+  B3 S7 H8 N240 | 前向逐位相同 100.0000% | 梯度相对 L2：o 0.0e+00 aux 0.0e+00 o_mix 9.8e-08 | 重复反向逐位相同 True | PASS
+  B1 S1 H8 N240 | 前向逐位相同 100.0000% | 梯度相对 L2：o 0.0e+00 aux 0.0e+00 o_mix 1.4e-07 | 重复反向逐位相同 True | PASS
+  B2 S17 H3 N130 | 前向逐位相同 100.0000% | 梯度相对 L2：o 0.0e+00 aux 0.0e+00 o_mix 9.3e-08 | 重复反向逐位相同 True | PASS
+=== 2. gated_rms_out ===
+  B2 S5 H8 D96 acc=float32 o2=False | 前向逐位相同 100.0000%（最大差 0.0e+00）| 梯度相对 L2 4.0e-03 3.3e-03 0.0e+00 | 确定性 True | PASS
+  B3 S7 H8 D96 acc=float32 o2=True | 前向逐位相同 100.0000%（最大差 0.0e+00）| 梯度相对 L2 4.0e-03 3.1e-03 0.0e+00 4.0e-03 | 确定性 True | PASS
+  B2 S9 H4 D96 acc=bfloat16 o2=True | 前向逐位相同 100.0000%（最大差 0.0e+00）| 梯度相对 L2 3.8e-03 2.6e-03 0.0e+00 3.8e-03 | 确定性 True | PASS
+  B1 S3 H8 D96 acc=None o2=True | 前向逐位相同 100.0000%（最大差 0.0e+00）| 梯度相对 L2 3.7e-03 2.9e-03 3.7e-03 | 确定性 True | PASS
+  B2 S5 H8 D130 acc=float32 o2=False | 前向逐位相同 100.0000%（最大差 0.0e+00）| 梯度相对 L2 4.0e-03 3.4e-03 0.0e+00 | 确定性 True | PASS
+=== 3. shared_cast ===
+  M300 K768 N64 ×8 | 前向逐位相同 True | dx 相对差 0.0e+00 | dW 逐位相同 True | PASS
+  M1024 K192 N2304 ×3 | 前向逐位相同 True | dx 相对差 0.0e+00 | dW 逐位相同 True | PASS
+=== 4. lse_gather / softmax_minus_onehot ===
+  M37 V501 | lse 相对最大差 5.9e-08 | 目标 logit 逐位相同 True | p−onehot 逐位相同 100.000%、相对 L2 0.0e+00 | PASS
+  M256 V1023 | lse 相对最大差 4.6e-08 | 目标 logit 逐位相同 True | p−onehot 逐位相同 99.990%、相对 L2 2.0e-08 | PASS
+  M64 V4096 | lse 相对最大差 1.1e-07 | 目标 logit 逐位相同 True | p−onehot 逐位相同 99.990%、相对 L2 2.7e-08 | PASS
+FUSED HOT OPS TEST PASS

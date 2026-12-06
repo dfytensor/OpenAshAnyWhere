@@ -1,0 +1,27 @@
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+events: 27444 | device-type: 3821 | cpu-type: 23623
+device event names (top 8 kinds): [('void at::native::vectorized_elementwise_', 1307), ('void at::native::elementwise_kernel<128,', 616), ('void at::native::unrolled_elementwise_ke', 504), ('void cutlass::Kernel2<cutlass_80_tensoro', 343), ('Memset (Device)', 212), ('void at::native::reduce_kernel<512, 1, a', 144), ('void at::native::reduce_kernel<128, 4, a', 142), ('void cublasLt::splitKreduce_kernel<32, 1', 78)]
+device events with identical (name, start, end): 0 kinds
+sum self_device_time over device events: 122.65 ms
+sum self_device_time over cpu events: 32.89 ms
+sum kernels[] over cpu events: 32.89 ms
+   device ev  89758.2 us  ts 6732..96490  FWD
+   device ev    308.1 us  ts 98108..98416  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x128
+   device ev    286.6 us  ts 98979..99266  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_
+   device ev    285.0 us  ts 99276..99561  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_256x128
+   device ev    227.4 us  ts 100382..100609  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunc
+   device ev    225.5 us  ts 116086..116312  _decay_bwd_kernel
+   device ev    224.3 us  ts 151845..152070  _decay_bwd_kernel
+   device ev    223.6 us  ts 223493..223716  _decay_bwd_kernel
+   device ev    223.0 us  ts 188003..188226  _decay_bwd_kernel
+   device ev    222.8 us  ts 205744..205967  _decay_bwd_kernel
+device events by name (top 8 by total ms): FWD: 1 ev 89.76 ms | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16: 343 ev 8.29 ms | void at::native::vectorized_elementwise_kernel<4, : 1306 ev 5.07 ms | void at::native::unrolled_elementwise_kernel<at::n: 504 ev 2.30 ms | void at::native::elementwise_kernel<128, 4, at::na: 281 ev 2.15 ms | void at::native::elementwise_kernel<128, 2, at::na: 335 ev 1.65 ms | _decay_bwd_kernel: 7 ev 1.56 ms | chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64: 14 ev 1.30 ms
+   Memset (Device): device events 212 (0.5 us avg) | attached entries 212 (0.5 us avg)
+   _decay_bwd_kernel: device events 7 (223.1 us avg) | attached entries 7 (223.1 us avg)
+   chunk_bwd_kernel_dqkwg: device events 14 (83.0 us avg) | attached entries 14 (83.0 us avg)
+kernel entries attached to >1 cpu op: 104 of 110
+aten::mm with input [256,768] and kernels: 6 | sum kernel time 0.52 ms | kernels per event: Counter({1: 6})
+example kernels: [('void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16', 86.46199999999953)]
+key_averages aten::mm rows: 1
+DEBUG PROF DONE

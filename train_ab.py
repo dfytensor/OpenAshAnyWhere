@@ -782,6 +782,9 @@ def main():
     #   见 dmuon_single.py），其余参数保持本脚本原有的 AdamW 设置（--lr / betas 0.9,0.95 / wd 0.01）不变；
     #   两组学习率按同一条调度曲线（线性预热 + 余弦到 10%）分别缩放。默认 adamw：与此前全部 run 逐位一致。
     ap.add_argument('--optim', choices=['adamw', 'dmuon'], default='adamw')
+    # v5.6-FA（2026-12-07）：AdamW 用 torch 的融合内核（fused=True：矩估计与更新在同一个 kernel 里、按同一个公式计算，
+    #   只是浮点舍入顺序不同；每步少十来个 foreach kernel，约省 8 ms）。默认关闭 = 与此前全部 run 逐位一致。
+    ap.add_argument('--fused_adam', action='store_true', help='AdamW 走融合内核（数值只差舍入顺序；默认关闭）')
     ap.add_argument('--muon_lr', type=float, default=0.02, help='Muon 组峰值学习率（--optim dmuon）')
     ap.add_argument('--muon_momentum', type=float, default=0.95)
     ap.add_argument('--muon_wd', type=float, default=0.0)
@@ -855,7 +858,8 @@ def main():
               f'AdamW params {len(opt.param_groups[1]["params"])} | muon_lr {args.muon_lr} adamw_lr {args.lr} '
               f'| momentum {args.muon_momentum} wd {args.muon_wd} | ns {args.ns_backend}')
     else:
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01,
+                                fused=args.fused_adam)
 
     # v5.3R: 召回锚定——向初始值锚定的绝对 L2 惩罚（仅 kv_beta_w + o_mix）。
     #   依据：移植实验证明 15k→40k 的召回侵蚀由 β 锐化（kv_beta_w 范数翻倍，LM 代价仅 +0.03）
@@ -975,7 +979,7 @@ def main():
                'optim_hparams': ({'muon_lr': args.muon_lr, 'momentum': args.muon_momentum, 'muon_wd': args.muon_wd,
                                   'ns_backend': args.ns_backend, 'adamw_lr': args.lr, 'adamw_betas': [0.9, 0.95],
                                   'adamw_wd': 0.01, 'source': 'DMuon v0.2.0 (X-Square-Robot), single-GPU wrapper dmuon_single.py'}
-                                 if args.optim == 'dmuon' else {'lr': args.lr, 'betas': [0.9, 0.95], 'wd': 0.01})},
+                                 if args.optim == 'dmuon' else {'lr': args.lr, 'betas': [0.9, 0.95], 'wd': 0.01, 'fused_adam': bool(args.fused_adam)})},
               open(os.path.join(args.out, 'train_log.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
     print(f'[{args.arch}] done -> {args.out}/')

@@ -1,0 +1,15 @@
+forward-only wall (no profiler, 3 runs): 151.5 ms
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+aten::mm [256,768] events with kernels: 48
+  kernels per event: Counter({1: 48}) | sum time 3.97 ms
+  event ts 105124..105220 | kernels: [('void cutlass::Kernel2<cutlass_80_tensorop_bf', 83.7)]
+  event ts 107436..107518 | kernels: [('void cutlass::Kernel2<cutlass_80_tensorop_bf', 83.4)]
+  event ts 108007..108074 | kernels: [('void cutlass::Kernel2<cutlass_80_tensorop_bf', 83.4)]
+  event ts 108578..108645 | kernels: [('void cutlass::Kernel2<cutlass_80_tensorop_bf', 81.5)]
+device events (bf16 cutlass, 60-110 us): 0, sum 0.00 ms
+device events total: 2213 | sum self time 83.55 ms
+cpu events: 10810 | sum kernels[] 83.55 ms | sum self_device 83.55 ms
+device events by kind: kernel: 2165 ev, 83.50 ms | Memcpy: 48 ev, 0.05 ms
+most common (name, ms): ('void at::native::vectorized_elementwise_kernel<4, at::native', 0.0) x981; ('void at::native::vectorized_elementwise_kernel<4, at::native', 0.1) x187; ('void at::native::reduce_kernel<512, 1, at::native::ReduceOp<', 0.0) x186; ('void at::native::unrolled_elementwise_kernel<at::native::dir', 0.0) x118; ('void at::native::elementwise_kernel<128, 2, at::native::gpu_', 0.0) x110; ('void at::native::elementwise_kernel<128, 4, at::native::gpu_', 0.0) x84
+DEBUG PROF CE DONE

@@ -1,0 +1,23 @@
+[fastdata] loaded flat cache in 36s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== 1. 前向 loss ===
+   F 10.1881599 | G1 fused-adam 10.1881599 | G2 +ce-chunks 10.1881599 | G3 +tf2 10.1881580
+   G1 == F bitwise: True | G2 - F = +0.000e+00 | G3 - G2 = -1.907e-06
+=== 2. 梯度 ===
+   G1 对 F 逐位相同：True | G2 对 F 逐位相同：False（反向块变大后 bf16 矩阵乘的分块不同，梯度差 bf16 末位）
+   G2 对 F 的相对 L2 偏差 — 全部张量：中位数 3.24e-03 | 90 分位 5.89e-03 | 最大 1.01e-01 (decoder_layers.4.self_attention_linear.alpha2)；|g| > 1e-2 的 45 个：中位数 3.27e-03，最大 5.07e-03
+   G3 对 F 的相对 L2 偏差 — 全部张量：中位数 3.38e-03 | 90 分位 6.48e-03 | 最大 1.73e-01 (decoder_layers.4.self_attention_linear.alpha2)；|g| > 1e-2 的 45 个：中位数 3.31e-03，最大 5.49e-03
+
+=== 3. 完整训练步耗时（AdamW，bs32×384 = 12288 token；第 2–8 轮的中位数）===
+   F               268.5 ms  (+0.0 ms vs F，+0.0%)  每轮 268.3–269.5 ms
+   G1 fused-adam   260.1 ms  (-8.4 ms vs F，-3.1%；-8.4 ms vs 上一列)  每轮 259.4–260.2 ms
+   G2 +ce-chunks   259.0 ms  (-9.5 ms vs F，-3.5%；-1.1 ms vs 上一列)  每轮 258.5–283.6 ms
+   G3 +tf2         227.2 ms  (-41.3 ms vs F，-15.4%；-31.7 ms vs 上一列)  每轮 226.4–227.7 ms
+   对 GDN（2026-12-06 的同进程交替计时 129.1 ms）：F 2.08× → G3 1.76×
+[ 79.5s] 300 个批次就绪
+
+=== 4. 300 步配对训练（同一份初始权重，每步同一批数据，lr 3e-4 恒定）===
+   F        loss @1 7.8304 | @100 4.8029 | @200 4.4257 | @300 4.0903 | 末 100 步均值 4.27684
+   G3 +tf2  loss @1 7.8306 | @100 4.8007 | @200 4.4277 | @300 4.0938 | 末 100 步均值 4.27772
+   G3 − F：末 100 步 |Δ| 均值 0.0018，带符号均值 -0.00089；逐步 |Δ| 的中位数 0.0016、最大 0.0157
+峰值显存 15.24 GB | 总耗时 232s
+TF2 SPEED TEST DONE

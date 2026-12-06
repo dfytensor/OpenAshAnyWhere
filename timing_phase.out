@@ -1,0 +1,7 @@
+[fastdata] loaded flat cache in 34s (sha256 17s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+flags: CEB=True TF=True FP=True FB=True CG=True
+中位数（第 4–12 步）：zero_grad issue 0.8 | 前向 issue 70.4 | 反向 issue 127.1 | 裁剪 issue 2.6 | AdamW issue 3.4 | 整步墙钟 269.9 ms | 最后的 synchronize 65.3 ms
+解读：前向 issue 如果接近它自己的 GPU 时间（约 80–97 ms）就是 GPU 受限，明显更大就是 CPU 发射受限；反向 issue 小而整步墙钟大 = 反向是 GPU 受限，CPU 发完后在等 GPU。
+只跑前向（不带反向）：issue 中位数 69.8 ms | 墙钟 88.2 ms | 逐次 issue 74 73 70 76 73 70 69 67
+反向（单独一次）：issue 113.8 ms | 墙钟 171.1 ms
+TIMING PHASE DONE

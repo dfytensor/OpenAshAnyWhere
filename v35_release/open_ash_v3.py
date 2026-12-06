@@ -40,6 +40,12 @@ _FLA_BF16_IN = os.environ.get('OPENASH_FLA_BF16_IN', '0') == '1'
 #   保存下来的 x 是 fp32 残差流，weight.to(x.dtype) 把权重转回了 fp32，三个矩阵乘实际是 fp32 kernel。本开关只在
 #   OPENASH_CE_BF16_BWD=1 时生效；默认关闭 = CEB 的既有数值逐位不变。
 _CE_BF16_GEMM = os.environ.get('OPENASH_CE_BF16_GEMM', '0') == '1'
+# v5.6-TF2（2026-12-07）：第三批融合（fused_hot_ops.py）：主记忆的「aux 读出混合」与输出级（_kv_out + 侧记忆读出相加 + 与 out_l 相加）
+#   各融成一个前向 kernel + 一个反向 kernel；每层 8 个 Linear 共用一次 bf16 输入转换；交叉熵的逐行归约各融成一个 kernel。
+#   默认关闭 = 此前所有配置逐位不变；OPENASH_TRITON_FUSE2=1 时启用，设计上与上面四个开关同时开（它依赖主记忆的 o 是 bf16）。
+_TRITON_FUSE2 = os.environ.get('OPENASH_TRITON_FUSE2', '0') == '1'
+if _TRITON_FUSE2:
+    import fused_hot_ops as _fused2
 
 
 def _use_fused(x):
@@ -450,8 +456,14 @@ class MaxStateSuper(torch.nn.Module):
 
     def forward(self, x, ids, state=None, pos_offset=0):
         b, s, d = x.shape
+        # v5.6-TF2：本层 8 个 Linear 共用一次 bf16 输入转换（autocast 下原本每个 Linear 各转一次，反向各自转回再用 add_ 累加）。
+        #   开关关闭时 _xs 的每一项就是 x 本身，下面的调用逐位不变。
+        if _TRITON_FUSE2 and _fused2.TRITON_OK and x.dtype == torch.float32 and torch.is_autocast_enabled():
+            _xs = _fused2.shared_cast(x, 8, torch.get_autocast_dtype('cuda'))
+        else:
+            _xs = (x,) * 8
         # 布局 [b, s, 3, d_head, heads] → 各流 permute 为 [b, d_head, s, heads]（heads 连续，利于合并访问）
-        combined = self.combined(x).view(b, s, 3, self.d_head, self.heads)
+        combined = self.combined(_xs[0]).view(b, s, 3, self.d_head, self.heads)
         if self.wkey_em is not None:
             # v4.1: token-id 查表 rank-1 权重调制（门零初始化，渐进启用）
             a_t = self.iw_Pa(self.wkey_em(ids))                       # (B,S,D)
@@ -515,7 +527,7 @@ class MaxStateSuper(torch.nn.Module):
         if self.kv_channel:
             bx, sx = x.shape[0], x.shape[1]
             if not self.gdn_core:
-                qq = self.q_proj(x).view(bx, sx, self.heads, self.kv_dh).permute(0, 2, 1, 3)
+                qq = self.q_proj(_xs[1]).view(bx, sx, self.heads, self.kv_dh).permute(0, 2, 1, 3)
             if self.kv_decay_mod:
                 # v5.3G: 输入调制衰减 g_t = -exp(A_log)·softplus(a_proj(x_t)+dt_bias)（逐 token）
                 dt = F.softplus(self.kv_a_proj(x).view(bx, sx, self.heads)
@@ -659,7 +671,7 @@ class MaxStateSuper(torch.nn.Module):
                     _sh = bool(self.kv_shift and self.state_split)
                     _mh = self.mem_heads if self.state_split else 0
                     _kp0 = k_prev[0] if (_sh and k_prev is not None and k_prev[0] is not None) else None
-                    kx_b = (self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
+                    kx_b = (self.k_extra_proj(_xs[2]).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
                             if self.kv_dh > self.d_head else None)
                     qq_f, kk_f, vv_f, g_f, beta_f, _klast = _fpack.fla_pack(
                         qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh,
@@ -737,10 +749,18 @@ class MaxStateSuper(torch.nn.Module):
                         q=q_in, k=k_in, v=v_in, g=g_f, beta=beta_f,
                         initial_state=s_kv, output_final_state=True,
                         use_qk_l2norm_in_kernel=False)
-                    if _FLA_BF16_IN:
+                    # v5.6-TF2：aux 读出混合融成一个 kernel，o 保持 FLA 输出的 bf16（bf16→fp32→bf16 本来无损）
+                    _f2r = (_TRITON_FUSE2 and _FLA_BF16_IN and _fused2.TRITON_OK and o.dtype == torch.bfloat16
+                            and self.state_split and not self.pure_read and not self.kv_ogate
+                            and self.o_read.shape[-1] == self.kv_dh)
+                    if _FLA_BF16_IN and not _f2r:
                         o = o.float()                        # 下游（读出、混合、输出门）照旧在 fp32 里算
                 # o (B,S,H,kv_dh) → gen_model 布局 (B,d_head,S,H)
-                if self.state_split and not self.pure_read:
+                _f2k = False
+                if _f2r:
+                    o_aux = torch.einsum('bshd,hde->bshe', o, self.o_read.to(o.dtype))
+                    o = _fused2.read_mix(o, o_aux, torch.sigmoid(self.o_mix))
+                if self.state_split and not self.pure_read and not _f2r:
                     # v4.2: 多位读取——aux 读出（同记忆的不同读取视角），per-head 混合
                     # v5.3R0: pure_read=True 时切除 aux（诊断：模型长训练中主动调低 aux 权重
                     #         0.95→0.88——它想要更纯的主读出；锚定冻结实验亦证明纯主读无害）
@@ -750,11 +770,11 @@ class MaxStateSuper(torch.nn.Module):
                 if self.kv_ogate:
                     # v5.3OG: GDN 输出级——逐头 RMS over kv_dh + o_norm 权重 + sigmoid 输入门
                     if _use_fused(o):   # v5.3-TF：整条链融成 前向 1 个 + 反向 1 个 kernel（参考实现前向 6 个、反向约 12 个）
-                        o = _fused.rms_out_gate(o, self.kv_g_proj(x).view(bx, sx, self.heads, self.kv_dh), self.o_norm_w, 1e-6)
+                        o = _fused.rms_out_gate(o, self.kv_g_proj(_xs[3]).view(bx, sx, self.heads, self.kv_dh), self.o_norm_w, 1e-6)
                     else:
                         rms = o.float().pow(2).mean(dim=-1, keepdim=True).add_(1e-6).rsqrt()
                         o = o * rms.to(o.dtype) * self.o_norm_w.to(o.dtype).view(1, 1, 1, -1)
-                        o = o * torch.sigmoid(self.kv_g_proj(x).view(bx, sx, self.heads,
+                        o = o * torch.sigmoid(self.kv_g_proj(_xs[3]).view(bx, sx, self.heads,
                                                  self.kv_dh)).to(o.dtype)
                 if self.kv_v_dim is not None and self.kv_v_dim > self.kv_dh:
                     # v5.3V384: o (B,S,H,V=384) 经 W_v 压回 d_head（值侧扩展读出）
@@ -764,6 +784,12 @@ class MaxStateSuper(torch.nn.Module):
                     # v5.3W: 状态宽度突破 d_head——逐头 W_out_state 压回 d_head
                     o_out = torch.einsum('bshd,hde->bshe', o, self.W_out_state.to(o.dtype))
                     o_p = o_out.permute(0, 3, 1, 2)               # (B,d_head,S,H)
+                    # v5.6-TF2：输出级（_kv_out 的 GDN 式分支 + 与侧记忆读出相加 + 与 out_l 相加）融成一个 kernel，
+                    #   直接读 (B,S,H,d_head)、写 (B,d_head,S,H)，省掉 eager 的转置拷贝与十来个逐元素 kernel
+                    _f2k = (_TRITON_FUSE2 and _fused2.TRITON_OK and o_out.dtype == torch.bfloat16
+                            and self.kv_out_gdn and not self.kv_ogate
+                            and not self.kv_gamma_on and self.d_head == o_out.shape[-1]
+                            and out_l.is_contiguous() and out_l.dtype in (torch.bfloat16, torch.float32))
                 else:
                     o_p = o.permute(0, 3, 1, 2)                   # (B,kv_dh,S,H)
                     if self.kv_dh < self.d_head:
@@ -775,7 +801,7 @@ class MaxStateSuper(torch.nn.Module):
                     #        多步 CoT 的中间量写入内容记忆，按内容命中（v53v 教训的正面利用）。
                     #        v5.3DM.c: chunk_delta_rule 纯 delta 路径（无门控 bf16 最快核）
                     from fla.ops.delta_rule import chunk_delta_rule
-                    d_k = self.dm_k(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_k = self.dm_k(_xs[4]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     d_k = (d_k / (d_k.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
                     d_q = None
                     if self.dm_shift:
@@ -790,10 +816,10 @@ class MaxStateSuper(torch.nn.Module):
                         d_k = torch.cat([first_dk, d_k[:, :-1]], dim=1)
                         k_prev_new = (k_prev_new[0], d_q[:, -1])
                     if d_q is None:
-                        d_q = self.dm_q(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                        d_q = self.dm_q(_xs[5]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     if self.dm_qnorm:
                         d_q = (d_q / (d_q.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
-                    d_v = self.dm_v(x).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_v = self.dm_v(_xs[6]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     db = torch.sigmoid(self.dm_beta.view(1, 1, -1)
                                        + torch.einsum('bsd,hd->bsh', x.float(),
                                                       self.dm_beta_w.float())
@@ -801,7 +827,7 @@ class MaxStateSuper(torch.nn.Module):
                     if self.dm_gate:
                         # v5.3DMS: GDN 式门控 delta（输入调制衰减）
                         d_g = (-torch.exp(self.dm_A_log.float()).view(1, 1, -1)
-                               * torch.nn.functional.softplus(self.dm_a_proj(x).float()
+                               * torch.nn.functional.softplus(self.dm_a_proj(_xs[7]).float()
                                                               + self.dm_dt_bias.float().view(1, 1, -1)))
                         d_g = d_g * self.dm_gmask.view(1, 1, -1)
                         d_o, s_dm_new = chunk_gated_delta_rule(
@@ -823,8 +849,12 @@ class MaxStateSuper(torch.nn.Module):
                     else:
                         d_route = torch.sigmoid(self.dm_route).view(1, 1, -1, 1).to(d_out.dtype)
                     d_out = d_out * d_route
-                    o_p = o_p + d_out.permute(0, 3, 1, 2).to(o_p.dtype)
-                    out_l = out_l + self._kv_out_scaled(o_p)
+                    if _f2k and d_out.is_contiguous() and d_out.dtype == o_out.dtype and d_out.shape == o_out.shape:
+                        out_l = _fused2.gated_rms_out(o_out, self.kv_out_gate, out_l, 1e-6, o2=d_out)
+                        o_p = None
+                    else:
+                        o_p = o_p + d_out.permute(0, 3, 1, 2).to(o_p.dtype)
+                        out_l = out_l + self._kv_out_scaled(o_p)
                 else:
                     out_l = out_l + self._kv_out_scaled(o_p)
             elif s_kv is not None and sx == 1 and self.kv_backend in ('delta_fla', 'delta_chunk'):
@@ -1274,12 +1304,23 @@ class FusedCrossEntropy(torch.autograd.Function):
         lse = torch.empty(N, dtype=torch.float32, device=x.device)
         loss = x.new_zeros((), dtype=torch.float32)
         with torch.no_grad():
+            # v5.6（2026-12-07）：autocast 下逐块转换权重时，`weight.t()` 每块都是新的视图、缓存命中不了，
+            #   一块一次 (768×23004) 的 bf16 拷贝。这里在循环外只转一次：舍入结果与逐块转换相同，前向逐位不变。
+            if torch.is_autocast_enabled():
+                wb = weight.to(torch.get_autocast_dtype('cuda'))
+                xb = x.to(torch.get_autocast_dtype('cuda'))
+            else:
+                wb, xb = weight, x
             for s in range(0, N, chunk_size):
                 e = min(s + chunk_size, N)
-                logits = (x[s:e] @ weight.t()).float()
-                lse[s:e] = torch.logsumexp(logits, dim=-1)
-                tgt = logits.gather(1, targets[s:e, None]).squeeze(1).float()
-                loss = loss + (lse[s:e] - tgt).sum()
+                logits = (xb[s:e] @ wb.t()).float()
+                if _TRITON_FUSE2 and _fused2.TRITON_OK:      # v5.6-TF2：logsumexp + 目标 logit 融成一个逐行 kernel
+                    l_, t_ = _fused2.lse_gather(logits, targets[s:e])
+                else:
+                    l_ = torch.logsumexp(logits, dim=-1)
+                    t_ = logits.gather(1, targets[s:e, None]).squeeze(1).float()
+                lse[s:e] = l_
+                loss = loss + (l_ - t_).sum()
         ctx.save_for_backward(x, weight, targets, lse)
         ctx.chunk_size = chunk_size
         return loss / N
@@ -1303,9 +1344,12 @@ class FusedCrossEntropy(torch.autograd.Function):
                 e = min(s + _CE_BWD_CHUNK, N)
                 xc = x[s:e].to(gd)
                 logits = (xc @ wb.t()).float()
-                p = torch.softmax(logits, dim=-1)
-                p.scatter_add_(1, targets[s:e, None], p.new_full((e - s, 1), -1.0))   # p - onehot(target)
-                pb = p.to(gd)
+                if _TRITON_FUSE2 and _fused2.TRITON_OK:      # v5.6-TF2：softmax − onehot + 舍入融成一个逐行 kernel
+                    pb = _fused2.softmax_minus_onehot(logits, targets[s:e], gd)
+                else:
+                    p = torch.softmax(logits, dim=-1)
+                    p.scatter_add_(1, targets[s:e, None], p.new_full((e - s, 1), -1.0))   # p - onehot(target)
+                    pb = p.to(gd)
                 gx[s:e] = (pb @ wb) * scale
                 part = (pb.t() @ xc).float()
                 if gW is None:
@@ -1349,6 +1393,14 @@ class OpenASH_V3(torch.nn.Module):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
+        # v5.6（2026-12-07）：OPENASH_CE_FWD_CHUNK=N 时前向按 N 个 token 分块。只在 OPENASH_CE_BF16_BWD=1 时生效
+        #   （那条路径的反向分块由 OPENASH_CE_BWD_CHUNK 决定，与本值无关；默认路径的反向沿用前向的块，不能动）。
+        #   块越大，逐块的算子越少（每块约 10 个）；前向 loss 的累加顺序随之改变（fp32 求和的结合顺序），
+        #   所以默认不设 = 既有数值逐位不变。
+        if _CE_BF16_BWD:
+            _fc = int(os.environ.get('OPENASH_CE_FWD_CHUNK', '0') or 0)
+            if _fc > 0:
+                self.ce_chunk = _fc
 
         if em_factor_r:
             # v5.3EF: em 因子化 E(voc,R)@P(R,dim)——等规模资金来源（R=192 省 ~13.1M）

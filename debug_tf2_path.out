@@ -1,0 +1,5 @@
+state_split=True pure_read=False kv_ogate=False o_read=(8, 240, 240) kv_dh=240 | TRITON_OK=True
+loss 10.226490 | calls: {'read_mix': 7, 'shared_cast': 7, 'gated_rms_out': 7}（7 层 → 期望各 7）| 参考实现的回退次数: {'gated_rms_out_ref': 0, 'read_mix_ref': 0}
+kv_out_gdn=True kv_gamma_on=False d_head=96 | W_out_state.shape=(8, 240, 96)
+fused2 module is the same object used by the model: True
+DEBUG TF2 PATH DONE
