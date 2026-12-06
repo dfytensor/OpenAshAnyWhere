@@ -1,0 +1,302 @@
+[fastdata] loaded flat cache in 40s (sha256 19s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[  40.3s] stream loaded: 357,442,165 tokens
+=== A. 同进程交替计时：dmk（两个加速项开）对 GDN，同每步 token 数（中位数，两轮均值）===
+flags: OPENASH_CE_BF16_BWD=1 OPENASH_TRITON_FUSE=1
+torch 2.11.0+cu128 | NVIDIA GeForce RTX 4090 D
+[  41.7s] built gdn 106,293,052 params
+[  47.9s] A L384 6144 gdn round 0 median 71.0 ms  min 70.7 ms  peak 3.82 GB
+[  48.8s] built dmk 105,197,148 params
+[  52.3s] A L384 6144 dmk round 0 median 173.9 ms  min 172.0 ms  peak 8.76 GB
+[  54.8s] A L384 6144 dmk round 1 median 173.8 ms  min 172.3 ms  peak 8.76 GB
+[  55.9s] A L384 6144 gdn round 1 median 71.1 ms  min 70.8 ms  peak 5.39 GB
+[  57.7s] A L384 12288 gdn round 0 median 129.1 ms  min 128.4 ms  peak 7.76 GB
+[  62.6s] A L384 12288 dmk round 0 median 341.6 ms  min 338.7 ms  peak 14.49 GB
+[  67.4s] A L384 12288 dmk round 1 median 340.5 ms  min 339.3 ms  peak 14.49 GB
+[  69.3s] A L384 12288 gdn round 1 median 129.0 ms  min 128.4 ms  peak 7.76 GB
+[  72.3s] A L384 24576 gdn round 0 median 247.3 ms  min 247.0 ms  peak 12.49 GB
+[  80.1s] A L384 24576 dmk round 0 median 672.6 ms  min 670.5 ms  peak 14.79 GB
+[  87.9s] A L384 24576 dmk round 1 median 673.9 ms  min 670.7 ms  peak 14.79 GB
+[  91.0s] A L384 24576 gdn round 1 median 247.8 ms  min 246.8 ms  peak 12.49 GB
+[  95.7s] A L384 49152 gdn round 0 median 485.5 ms  min 483.9 ms  peak 12.79 GB
+[ 108.2s] A L384 49152 dmk round 0 median 1337.6 ms  min 1335.4 ms  peak 14.80 GB
+[ 120.6s] A L384 49152 dmk round 1 median 1338.3 ms  min 1336.2 ms  peak 14.80 GB
+[ 125.4s] A L384 49152 gdn round 1 median 486.7 ms  min 484.6 ms  peak 12.79 GB
+[ 127.4s] A L2048 12288 gdn round 0 median 132.0 ms  min 131.5 ms  peak 7.76 GB
+[ 132.1s] A L2048 12288 dmk round 0 median 341.1 ms  min 339.3 ms  peak 14.11 GB
+[ 137.0s] A L2048 12288 dmk round 1 median 342.0 ms  min 339.5 ms  peak 14.11 GB
+[ 138.9s] A L2048 12288 gdn round 1 median 131.6 ms  min 131.3 ms  peak 7.76 GB
+
+窗长       token/步 |     dmk ms/步 (两轮) |     GDN ms/步 (两轮) |     步时比 | dmk ns/token | GDN ns/token |  每 token 比
+L384        6144 |    173.9    173.8 |     71.0     71.1 |    2.45 |      28295.1 |      11567.6 |       2.45
+L384       12288 |    341.6    340.5 |    129.1    129.0 |    2.64 |      27753.0 |      10501.2 |       2.64
+L384       24576 |    672.6    673.9 |    247.3    247.8 |    2.72 |      27395.7 |      10073.5 |       2.72
+L384       49152 |   1337.6   1338.3 |    485.5    486.7 |    2.75 |      27220.1 |       9889.9 |       2.75
+L2048      12288 |    341.1    342.0 |    132.0    131.6 |    2.59 |      27797.1 |      10725.4 |       2.59
+
+=== B. 逐 kernel 拆分（窗长 384，12288 token/步，各 3 步平均；只对 kernel 行的 self device time 求和）===
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+
+--- gdn：墙钟 128.9 ms/步 | kernel 合计 137.8 ms（GPU 忙碌 107%）| 发射 778 次/步 | kernel 种类 91 | 非 CUDA 行 139.5 ms ---
+  矩阵乘                   48.3 ms   37.5%  发射   163 次
+  FLA 状态内核              34.3 ms   26.6%  发射    70 次
+  优化器 / 梯度裁剪            21.7 ms   16.8%  发射    61 次
+  逐元素 / 拼接              12.7 ms    9.9%  发射   302 次
+  卷积                     7.7 ms    6.0%  发射    15 次
+  其他                     7.1 ms    5.5%  发射    35 次
+  归约 / 归一化               6.0 ms    4.6%  发射    81 次
+  拷贝 / 同步                0.0 ms    0.0%  发射    51 次
+  前 30 个 kernel：
+         ms     次数  kernel
+      12.56   40.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s1681
+      11.63   10.0  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+      10.17    1.0  Optimizer.step#AdamW.step
+       9.15   30.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s1681
+       6.91   20.0  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+       6.69    5.0  chunk_bwd_kernel_dqkwg
+       6.54    5.0  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+       4.43    5.0  causal_conv1d_bwd_kernel
+       3.71   10.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s1681
+       3.50   10.0  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_nn
+       3.42   10.0  void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<2u>
+       3.32   10.0  causal_conv1d_fwd_kernel
+       3.31    1.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2>(cutlass_80_tensorop_bf16_s16816ge
+       3.19    1.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_nn_align2>(cutlass_80_tensorop_bf16_s16816gem
+       3.04    1.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2>(cutlass_80_tensorop_bf16_s16816gem
+       3.00    5.0  chunk_fwd_kernel_o
+       2.71   10.0  recompute_w_u_fwd_kernel
+       2.46    5.0  prepare_wy_repr_bwd_kernel
+       2.40   35.0  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::
+       2.25    5.0  layer_norm_gated_bwd_kernel
+       2.17   97.0  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd
+       2.14    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarLis
+       2.11   10.0  ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn
+       2.07   12.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.71   15.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+       1.63   11.0  layer_norm_bwd_kernel_row
+       1.62    5.0  swiglu_fwdbwd_kernel
+       1.57    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.54    1.0  cross_entropy_bwd_kernel
+       1.46   87.0  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:
+  其余 ≥ 0.15 ms 的 kernel：
+       1.41    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.24    5.0  chunk_bwd_kernel_dv_local
+       1.21   10.0  l2norm_bwd_kernel
+       1.19    5.0  layer_norm_gated_fwd_kernel
+       0.97    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.96    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.96    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarLis
+       0.91    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.82    5.0  swiglu_fwd_kernel
+       0.74   10.0  l2norm_fwd_kernel
+       0.70   10.0  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(i
+       0.64    1.0  cross_entropy_fwd_kernel
+       0.62   11.0  layer_norm_fwd_kernel_row
+       0.57    5.0  chunk_gated_delta_rule_fwd_kkt_solve_kernel
+       0.55    5.0  void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, 4, TrivialOffse
+       0.48    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.40   10.0  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x1_nt_align2>(cutlass_80_wmma_tensorop_bf16
+       0.30   10.0  void cutlass::Kernel2<cutlass_75_tensorop_bf16_s1688gemm_bf16_128x64_nn_align1>(cutlass_75_tensorop_bf16_s1688gemm_bf16_
+       0.22   26.0  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+
+--- dmk：墙钟 342.0 ms/步 | kernel 合计 341.2 ms（GPU 忙碌 100%）| 发射 4922 次/步 | kernel 种类 140 | 非 CUDA 行 344.6 ms ---
+  逐元素 / 拼接             101.5 ms   29.7%  发射  3063 次
+  FLA 状态内核              83.7 ms   24.5%  发射   154 次
+  矩阵乘                   75.5 ms   22.1%  发射   515 次
+  其他                    45.0 ms   13.2%  发射   232 次
+  优化器 / 梯度裁剪            21.0 ms    6.1%  发射    67 次
+  归约 / 归一化              11.6 ms    3.4%  发射   491 次
+  卷积                     1.9 ms    0.6%  发射    21 次
+  拷贝 / 同步                0.9 ms    0.3%  发射   378 次
+  嵌入 / 查表                0.0 ms    0.0%  发射     1 次
+  前 30 个 kernel：
+         ms     次数  kernel
+      23.45   14.0  chunk_bwd_kernel_dqkwg
+      20.98   28.0  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+      19.55   14.0  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+      17.34  316.0  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::
+      14.29  568.0  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd
+      13.26  175.0  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+      13.15  106.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s1681
+      12.45   92.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s1681
+      11.36    7.0  _decay_bwd_kernel
+      10.91   12.0  ampere_sgemm_128x128_tn
+       9.87    1.0  Optimizer.step#AdamW.step
+       9.25   14.0  prepare_wy_repr_bwd_kernel
+       9.02  512.0  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:
+       8.80   12.0  void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(cutlass_80_simt_sgemm_256x128_8x4_nn_align1::Params)
+       8.63  140.0  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte
+       8.25   12.0  void cutlass::Kernel2<cutlass_80_simt_sgemm_128x256_8x4_nt_align1>(cutlass_80_simt_sgemm_128x256_8x4_nt_align1::Params)
+       8.25   28.0  recompute_w_u_fwd_kernel
+       6.17   14.0  chunk_fwd_kernel_o
+       5.70   36.0  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+       5.60    7.0  _gen_bwd_kernel
+       5.30   97.0  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::
+       5.19   77.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+       4.44    7.0  _cm_fixup_kernel
+       4.04    7.0  _pack_bwd_kernel
+       3.96   93.0  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+       3.96   48.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_tn_align2>(cutlass_80_tensorop_bf16_s16816gem
+       3.40   28.0  ampere_bf16_s1688gemm_bf16_128x128_ldg8_relu_f2f_stages_32x1_tn
+       3.24   21.0  void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<float, float, float, at::native::binary_internal:
+       3.22   14.0  chunk_bwd_kernel_dv_local
+       3.13    7.0  _pack_fwd_kernel
+  其余 ≥ 0.15 ms 的 kernel：
+       3.13   70.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, 
+       3.10   35.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s1681
+       3.06   49.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, a
+       2.45   12.0  void at::native::(anonymous namespace)::cunn_SoftMaxForward<4, float, float, float, at::native::(anonymous namespace)::S
+       2.16  173.0  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+       2.08    7.0  _gen_fwd_kernel
+       2.01   14.0  chunk_gated_delta_rule_fwd_kkt_solve_kernel
+       2.00    8.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarLis
+       1.89   12.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.65   21.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::BFloat16
+       1.61   42.0  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+       1.50    7.0  ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_nt
+       1.46   15.0  _rms_bwd_kernel
+       1.41   35.0  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnOther_add<float>, std::array<char*, 2ul> >(in
+       1.40    7.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.40    8.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.39   14.0  _swiglu_bwd_kernel
+       1.32   14.0  void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned 
+       1.25   14.0  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn
+       1.20   69.0  void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::op
+       1.18    7.0  void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned 
+       1.17   14.0  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::CompareFunctor<float>, std::array<c
+       1.13   94.0  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::nati
+       1.13   35.0  void at::native::vectorized_elementwise_kernel<4, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}
+       1.07    7.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       1.01   14.0  _swiglu_fwd_kernel
+       1.00    7.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::silu_b
+       0.97    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.97   63.0  void at::native::vectorized_elementwise_kernel<4, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::op
+       0.96    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListScalarLis
+       0.95    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.94    7.0  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi
+       0.86    7.0  void at::native::(anonymous namespace)::conv_depthwise2d_forward_kernel_generic<c10::BFloat16, int>(torch::headeronly::d
+       0.82    7.0  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_nn
+       0.81   28.0  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(i
+       0.79   49.0  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::func_wrapper_t<c10::BFloat16, at:
+       0.68    7.0  void at::native::(anonymous namespace)::conv_depthwise2d_backward_kernel<0, 1, c10::BFloat16, int>(torch::headeronly::de
+       0.65   21.0  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<c10::BFloat16, at::native::func_wrapper_t<c10::BFloat16, at:
+       0.65   67.0  Memcpy DtoD (Device -> Device)
+       0.61   21.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, a
+       0.61    7.0  ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_nn
+       0.61   30.0  void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte
+       0.58   14.0  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<c10::BFloat16, c10::BF
+       0.51   28.0  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::softplus_kernel(at::TensorIteratorB
+       0.48   14.0  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x1_nt_align2>(cutlass_80_wmma_tensorop_bf16
+       0.47    6.0  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<
+       0.44   15.0  _rms_fwd_kernel
+       0.44   14.0  void cutlass::Kernel2<cutlass_75_tensorop_bf16_s1688gemm_bf16_128x64_nn_align1>(cutlass_75_tensorop_bf16_s1688gemm_bf16_
+       0.40   48.0  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::MaxNanF
+       0.39    7.0  void at::native::(anonymous namespace)::conv_depthwise2d_grad_weight_kernel<c10::BFloat16, unsigned int>(torch::headeron
+       0.39   42.0  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+       0.38    7.0  _cm_local_kernel
+       0.30   64.0  void at_cuda_detail::cub::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::DeviceRadixSortPolicy<long, at::cuda::cub::
+       0.28    7.0  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float
+       0.23    7.0  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2>(cutlass_80_tensorop_bf16_s16816gem
+       0.22  310.0  Memset (Device)
+       0.16    7.0  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BUnaryFunctor<float, float, f
+
+=== C. FLOP 记账（每 token，前向 + 反向）===
+dmk：层数 7 | 主记忆 头 8 × K 240 × V 240 | 侧记忆 头 4 × K 96 × V 96
+gdn：层数 5 | 主记忆 头 6 × K 256 × V 512
+每序列状态浮点数：dmk 3,489,024（每层 498,432）| GDN 递归状态 3,932,160（每层 786,432）+ 卷积缓冲 92,160 | 比值 dmk/GDN = 0.89
+  gdn 主体（不含 LM 头）前向 1740.6 GFLOP/步；前向 + 反向 实测 5221.8 GFLOP/步 = 424.9 MFLOP/token；按算子（前向）：
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/profile_state_cost.py", line 304, in <module>
+    flat[str(k)] += v
+TypeError: unsupported operand type(s) for +=: 'int' and 'dict'
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/profile_state_cost.py", line 293, in <module>
+    h = body()
+        ^^^^^^
+  File "/mnt/f/OpenASH2605/profile_state_cost.py", line 284, in body
+    return m._hidden(X, None, 0)[0]
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1405, in _hidden
+    x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1885, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1833, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 1225, in forward
+    x1, sub_state = self.self_attention_linear(xn, ids, sub_state, pos_offset=pos_offset)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1885, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1833, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/open_ash_v3.py", line 720, in forward
+    o, s_kv_new = chunk_gated_delta_rule(
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/backends.py", line 200, in wrapper
+    return default_function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 571, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/autograd/function.py", line 596, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/utils/decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 481, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/gated_delta_rule/chunk.py", line 111, in chunk_gated_delta_rule_fwd
+    o = chunk_fwd_o(
+        ^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/backends.py", line 200, in wrapper
+    return default_function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/ops/common/chunk_o.py", line 565, in chunk_fwd_o
+    o = torch.empty_like(v)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/utils/flop_counter.py", line 920, in __torch_dispatch__
+    out = func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_ops.py", line 865, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA driver error: device not ready
+
+模型     |       主体 MFLOP |   LM头+CE MFLOP |     状态内核 MFLOP(解析) |       合计 MFLOP |       占峰值的 |   ns/token
+gdn    |            nan |          106.3 |               88.5 |            nan |       nan% |    10501.2
+dmk    |            nan |          106.3 |               87.5 |            nan |       nan% |    27753.0
+（"占峰值的" = 合计 FLOP ÷ 实测步时 ÷ 165 TFLOPS；它衡量的是矩阵乘之外的工作把算力利用率压到了多低）
+
+=== D. 只量 FLA 状态内核（chunk_gated_delta_rule 前向 + 反向，12288 token = 32 × 384，按模型里的调用方式）===
+调用                                每步 ms      TFLOP/s         状态 浮点/序列
+dmk 主记忆（fp32 入）                 18212.8         0.05        3,225,600
+dmk 侧记忆（bf16 入）                  4059.9         0.03          258,048
+exit=143

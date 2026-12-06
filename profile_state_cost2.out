@@ -1,0 +1,67 @@
+torch 2.11.0+cu128 | NVIDIA GeForce RTX 4090 D | flags: OPENASH_CE_BF16_BWD=1 OPENASH_TRITON_FUSE=1
+=== F. 只量 FLA 状态内核（chunk_gated_delta_rule 前向 + 反向，12288 token = 32 × 384，中位数 / 最小值）===
+调用                                ms 中位    ms 最小     TFLOP/s         状态 浮点/序列   FLOP/步 GFLOP
+[   0.6s] --- stage: F dmk 主记忆（fp32 入）
+dmk 主记忆（fp32 入）                   102.4    102.2        9.45        3,225,600          967.1
+[   5.2s] --- stage: F dmk 主记忆（bf16 入，仅计时）
+dmk 主记忆（bf16 入，仅计时）                40.9     40.4       23.65        3,225,600          967.1
+[  82.0s] --- stage: F dmk 侧记忆（bf16 入）
+dmk 侧记忆（bf16 入）                    13.8     13.1        7.80          258,048          107.8
+[  82.3s] --- stage: F GDN（bf16 入，官方层）
+GDN（bf16 入，官方层）                    43.0     42.3       25.29        3,932,160         1087.2
+[fastdata] loaded flat cache in 29s (sha256 14s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[ 112.6s] batch ready: 12288 tokens
+
+=== G. 矩阵乘按形状记账（完整前向 + 反向，不含优化器；2 步平均）===
+[ 112.6s] --- stage: G dmk
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+
+--- dmk（12288 token）---
+  ms/步        次数  算子           形状                                             kernel                               GFLOP/步   TFLOP/s
+    11.43   12.0  mm           [(1024, 768), (768, 23004)]                    ampere_sgemm_128x128_tn                434.2      38.0  ← LM头/CE
+     8.61   12.0  mm           [(1024, 23004), (23004, 768)]                  Memset (Device)                        434.2      50.4  ← LM头/CE
+     8.51   12.0  mm           [(23004, 1024), (1024, 768)]                   void cutlass::Kernel2<cutlass_80_s     434.2      51.0  ← LM头/CE
+     3.95   48.0  mm           [(256, 768), (768, 23004)]                     void cutlass::Kernel2<cutlass_80_t     434.2     109.8  ← LM头/CE
+     3.53   28.0  mm           [(12288, 896), (896, 768)]                     void cutlass::Kernel2<cutlass_80_t     473.5     134.3
+     3.51   28.0  mm           [(896, 12288), (12288, 768)]                   Memset (Device)                        473.5     135.0
+     3.42   28.0  addmm        [(896,), (12288, 768), (768, 896), (), ()]     ampere_bf16_s1688gemm_bf16_128x128     473.5     138.4
+     2.21    7.0  mm           [(2304, 12288), (12288, 768)]                  Memset (Device)                        304.4     137.5
+     2.20    7.0  mm           [(12288, 768), (768, 2304)]                    ampere_bf16_s16816gemm_bf16_128x64     304.4     138.3
+     2.15    7.0  mm           [(12288, 2304), (2304, 768)]                   void cutlass::Kernel2<cutlass_80_t     304.4     141.5
+     2.01    7.0  mm           [(12288, 768), (768, 1920)]                    ampere_bf16_s16816gemm_bf16_128x64     253.7     126.3
+     1.90   14.0  addmm        [(768,), (12288, 896), (896, 768), (), ()]     void cutlass::Kernel2<cutlass_80_t     236.8     124.4
+     1.83    7.0  mm           [(1920, 12288), (12288, 768)]                  Memset (Device)                        253.7     138.4
+     1.81   28.0  mm           [(12288, 768), (768, 384)]                     void cutlass::Kernel2<cutlass_80_t     202.9     112.0
+     1.80    7.0  mm           [(12288, 1920), (1920, 768)]                   void cutlass::Kernel2<cutlass_80_t     253.7     140.7
+     1.78   14.0  mm           [(12288, 768), (768, 896)]                     void cutlass::Kernel2<cutlass_80_t     236.8     133.3
+  主体矩阵乘：43.9 ms/步（12.8% 的 342.0 / 128.9 ms 步时）| 5243.6 GFLOP/步 = 426.7 MFLOP/token | 119.4 TFLOP/s
+  LM 头 + 交叉熵的矩阵乘：32.5 ms/步（9.5% 的 342.0 / 128.9 ms 步时）| 1736.7 GFLOP/步 = 141.3 MFLOP/token | 53.4 TFLOP/s
+[ 120.9s] --- stage: G gdn
+
+--- gdn（12288 token）---
+  ms/步        次数  算子           形状                                             kernel                               GFLOP/步   TFLOP/s
+     6.68   15.0  mm           [(12288, 3072), (3072, 768)]                   void cutlass::Kernel2<cutlass_80_t     869.7     130.1
+     4.25   15.0  mm           [(12288, 2048), (2048, 768)]                   void cutlass::Kernel2<cutlass_80_t     579.8     136.4
+     4.12   10.0  mm           [(12288, 768), (768, 3072)]                    ampere_bf16_s16816gemm_bf16_128x64     579.8     140.8
+     4.08   10.0  mm           [(3072, 12288), (12288, 768)]                  Memset (Device)                        579.8     142.2
+     3.39    1.0  mm           [(12288, 23004), (23004, 768)]                 Memset (Device)                        434.2     128.0  ← LM头/CE
+     3.31    1.0  mm           [(23004, 12288), (12288, 768)]                 void cutlass::Kernel2<cutlass_80_t     434.2     131.3  ← LM头/CE
+     3.17    1.0  mm           [(12288, 768), (768, 23004)]                   void cutlass::Kernel2<cutlass_80_t     434.2     136.8  ← LM头/CE
+     3.09   10.0  mm           [(2048, 12288), (12288, 768)]                  Memset (Device)                        386.5     125.0
+     3.01   10.0  mm           [(12288, 768), (768, 2048)]                    ampere_bf16_s16816gemm_bf16_128x64     386.5     128.5
+     2.31   10.0  mm           [(1536, 12288), (12288, 768)]                  Memset (Device)                        289.9     125.5
+     2.15   10.0  mm           [(12288, 768), (768, 1536)]                    ampere_bf16_s1688gemm_bf16_64x128_     289.9     134.8
+     2.06   10.0  mm           [(12288, 1536), (1536, 768)]                   void cutlass::Kernel2<cutlass_80_t     289.9     141.0
+     2.03    5.0  mm           [(768, 12288), (12288, 3072)]                  Memset (Device)                        289.9     142.6
+     2.01    5.0  mm           [(12288, 768), (768, 3072)]                    ampere_bf16_s16816gemm_bf16_128x64     289.9     144.5
+     1.53    5.0  bmm          [(1, 768, 12288), (1, 12288, 2048)]            Memset (Device)                        193.3     126.2
+     1.36    5.0  mm           [(12288, 768), (768, 2048)]                    ampere_bf16_s16816gemm_bf16_128x64     193.3     142.3
+  主体矩阵乘：39.5 ms/步（30.6% 的 342.0 / 128.9 ms 步时）| 5221.8 GFLOP/步 = 424.9 MFLOP/token | 132.3 TFLOP/s
+  LM 头 + 交叉熵的矩阵乘：9.9 ms/步（7.7% 的 342.0 / 128.9 ms 步时）| 1302.6 GFLOP/步 = 106.0 MFLOP/token | 131.9 TFLOP/s
+
+=== 汇总（12288 token/步，窗长 384）===
+gdn：步时 128.9 ms | 主体矩阵乘 39.5 ms（424.9 MFLOP/token）| LM 头 + CE 矩阵乘 9.9 ms（106.0 MFLOP/token）
+dmk：步时 342.0 ms | 主体矩阵乘 43.9 ms（426.7 MFLOP/token）| LM 头 + CE 矩阵乘 32.5 ms（141.3 MFLOP/token）
+PROFILE STATE COST 2 DONE
+exit=0
