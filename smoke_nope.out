@@ -1,0 +1,7 @@
+1) dmk 105197148 | dmn 103624284（差 1572864；pos_em 是 None；no_pos=True；max_seq_len=2048）
+   PASS
+2) 初始化：382 个张量与 dmk 逐位相同，0 个不同；只在 dmk 里的：['pos_em.weight'] → PASS
+3) 同权重、dmk 推理时去掉位置嵌入：logits 最大差 0.000e+00 → PASS（逐位相同）
+4) 解码一致性（随机初始化）：prefill 128 + 逐 token 128 步 对 整段：|Δ| 均值 0.0008（std 的 0.14%）argmax 一致 99.80% → PASS
+5) 一步训练（融合 AdamW）：loss 10.1807（dmk 同权重 10.1807）| 没有梯度的参数 35 个，与 dmk 的集合相同（架构里本就不参与前向的旧参数） | 梯度平方和 dmn 4.364735e+00 对 dmk 4.364735e+00 | 非有限梯度 0 个 → PASS
+NOPE SMOKE PASS

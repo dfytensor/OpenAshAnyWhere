@@ -367,6 +367,25 @@ def build(arch):
                           kv_beta_tok=True, em_factor_r=192, use_read=False,
                           dm_state=True,
                           dm_gate=True, kv_shift=True)
+    if arch == 'v53dmn':
+        # v5.3DMN（NOPE-1，2026-12-07）：dmk 去掉输入端的位置嵌入——no_pos=True，并把这张表从模块里摘掉
+        #   （少 1,572,864 参数：103,624,284）。构造时仍照常初始化 pos_em 再摘除，所以其余参数的初值与 dmk 逐位相同
+        #   （配对从同一起点出发）。动机：位置嵌入只在 0–383 行上训练过，训练长度之外是净负担（dmk@160k 在推理时把位置
+        #   钳到 383，@2048 整体 −0.65%、远端 −0.85%）；训练长度以内去掉它的在役代价是推理时 +1.44%（diag_pos_384），
+        #   重新训练能不能补回来只能实测。对照 dmk@80k（同数值路径同批）。预注册见 REPORT「NOPE-1」。
+        m = OpenASH_V3(VOC, HID, 8, 7, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True,
+                       pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=240, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=1792, kv_out_gdn=True,
+                       kv_beta_tok=True, em_factor_r=192, use_read=False,
+                       dm_state=True,
+                       dm_gate=True, kv_shift=True, no_pos=True)
+        m.pos_em = None
+        return m
     if arch == 'v53dsb':
         # v5.3DSB: 合并移位写入——侧记忆（dsk）与主记忆 MEM 永久头（dmk）同时移位，两处都存"上下文 → 下一 token"的转移。
         #        RECALL-2 筛选里两处单独生效（dmk 在 5/5 gap 领先 GDN@160k，dsk 3/5），改的是不同部件；本变体测二者是否叠加。
