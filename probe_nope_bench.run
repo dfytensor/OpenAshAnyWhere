@@ -1,0 +1,6 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_nope_dmn.json
+config-drift lines: 0
+[load full_v53dmn_80k] arch=v53dmn params=103,624,284 missing=0 unexpected=0
+[load full_v53dmk_80k_g3] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dmk_80k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
