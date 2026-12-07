@@ -9,6 +9,7 @@
 5) 一步训练：loss 有限；没有梯度的参数只有架构里本就不参与前向的那几个，其余梯度全部有限
 """
 import math
+import os
 import sys
 import time
 
@@ -19,24 +20,30 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 from train_ab import build                                         # noqa: E402
 import open_ash_v3 as O                                            # noqa: E402
 
-EXPECTED_PARAMS = 105_673_949   # params_lean.py / timing_lean2.out（2026-12-08 00:20）
+# 默认 = dx（LEAN-1）；LEAN-2 的链用环境变量换成 dy：LEAN_ARCH=v53dy LEAN_EXPECTED_PARAMS=105494237 LEAN_EXPECTED_EM=full
+ARCH = os.environ.get('LEAN_ARCH', 'v53dx')
+EXPECTED_PARAMS = int(os.environ.get('LEAN_EXPECTED_PARAMS', '105673949'))   # params_lean.py / timing_lean2.out（2026-12-08 00:20）
 EXPECTED_LAYERS, EXPECTED_KV = 5, 256
+EM_KIND = os.environ.get('LEAN_EXPECTED_EM', 'factorized')                  # factorized（秩 192）| full（768 维）
 GDN_PARAMS = 106_293_052
 DEV = 'cuda'
 torch.manual_seed(2024)
-m = build('v53dx')
+m = build(ARCH)
 m.cuda()
 n = sum(p.numel() for p in m.parameters())
 ok = True
 a0 = m.decoder_layers[0].self_attention_linear
+em_full = type(m.em).__name__ == 'Embedding'
+em_ok = em_full == (EM_KIND == 'full')
 lean_ok = (getattr(a0, 'lean', False) and a0.combined is None and a0.decay_v is None and a0.decay_b is None
            and a0.head_linear is None and a0.o_read is None and a0.o_mix is None and not a0.use_decay and a0.pure_read
            and a0.state_em is not None and a0.kv_shift and a0.dm_state and a0.mem_heads == 3 and a0.heads == 8)
-c1 = (n == EXPECTED_PARAMS and n <= GDN_PARAMS and lean_ok and len(m.decoder_layers) == EXPECTED_LAYERS
+c1 = (n == EXPECTED_PARAMS and n <= GDN_PARAMS and lean_ok and em_ok and len(m.decoder_layers) == EXPECTED_LAYERS
       and a0.kv_dh == EXPECTED_KV and m.pos_em is None)
 ok &= c1
-print('1) 参数 %s（登记值 %s；GDN 106,293,052）| %d 层 | 键宽 %d | 精简开关 %s → %s' % (
-    f'{n:,}', f'{EXPECTED_PARAMS:,}', len(m.decoder_layers), a0.kv_dh, lean_ok, 'PASS' if c1 else 'FAIL'))
+print('1) %s：参数 %s（登记值 %s；GDN 106,293,052）| %d 层 | 键宽 %d | 精简开关 %s | 词嵌入 %s → %s' % (
+    ARCH, f'{n:,}', f'{EXPECTED_PARAMS:,}', len(m.decoder_layers), a0.kv_dh, lean_ok,
+    '满秩 %d 维' % m.em.embedding_dim if em_full else '因子化秩 %d' % m.em.E.embedding_dim, 'PASS' if c1 else 'FAIL'))
 
 raw = torch.load('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_30000_384.pt', map_location='cpu', weights_only=True)
 stream = torch.cat([d.long() for d in raw])

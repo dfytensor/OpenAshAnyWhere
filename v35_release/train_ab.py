@@ -404,6 +404,28 @@ def build(arch):
                        dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
         m.pos_em = None
         return m
+    if arch == 'v53dy':
+        # v5.3DY（LEAN-2，2026-12-08）：dx + 满秩词嵌入——把 OpenASH 全部变体共用的秩 192 因子化嵌入（4.5M，v5.3EF 用它换了一层）
+        #   换回 768 维的 nn.Embedding（17.7M，与 GDN 相同），FFN 专家隐层 2432 → 1856 腾出参数，保持等规模。
+        #   动机：LEAN-1 里 dx 的训练 loss 一致更低而验证 ppl 略高——FFN 参数在这份语料上的边际价值低于注意力侧；
+        #   满秩嵌入不耗时，且是与 GDN 比较时共有的混杂因素。其余与 dx 逐项相同（lean=True、5 层、键宽 256、无位置嵌入）。
+        #   初始化取 N(0, 1/√3)：与因子化嵌入的输出标准差相同（E ~ N(0,1)，P 的默认均匀初始化方差 1/576，192 × 1/576 = 1/3），
+        #   所以两条 run 的输入尺度一致，只差秩。对照 dmn@80k 与 dx@80k。预注册见 REPORT「LEAN-2」。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=3712, kv_out_gdn=True,
+                       kv_beta_tok=True, use_read=False,
+                       dm_state=True,
+                       dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        with torch.no_grad():
+            m.em.weight.normal_(0.0, 0.5773502691896258)
+            m.em.weight[0].zero_()
+        m.pos_em = None
+        return m
     if arch == 'v53dsb':
         # v5.3DSB: 合并移位写入——侧记忆（dsk）与主记忆 MEM 永久头（dmk）同时移位，两处都存"上下文 → 下一 token"的转移。
         #        RECALL-2 筛选里两处单独生效（dmk 在 5/5 gap 领先 GDN@160k，dsk 3/5），改的是不同部件；本变体测二者是否叠加。

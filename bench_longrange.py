@@ -88,6 +88,8 @@ def load_model(key):
                      ('full_v53dmn_80k', 'v53dmn'),
                      # LEAN-1（2026-12-08）：精简版 dx（去掉 ① 衰减最大值通道与 aux 读出，主干换成 GDN 的形状），80k
                      ('full_v53dx_80k', 'v53dx'),
+                     # LEAN-2（2026-12-08）：dx + 满秩词嵌入，80k
+                     ('full_v53dy_80k', 'v53dy'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

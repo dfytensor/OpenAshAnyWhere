@@ -2,16 +2,16 @@ params: dmk 105,197,148 | dmn 103,624,284 | GDN 106,293,052
 [fastdata] loaded flat cache in 36s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 
 === 完整训练步（融合 AdamW；同进程交替 8 轮 × 4 步，第 2–8 轮中位数）===
-   GDN 12288               122.7 ms/步 | 9982.0 ns/token | 每轮 122.3–123.2 ms
-   dmk 12288               200.7 ms/步 | 16333.3 ns/token | 每轮 200.2–202.9 ms
-   dmn 12288               200.0 ms/步 | 16279.8 ns/token | 每轮 199.5–200.5 ms | 比 dmk -0.7 ms | 是 GDN 的 1.63 倍
-   dmk 12288 CE整块          199.5 ms/步 | 比 4096 分块 -1.2 ms | 是 GDN 的 1.63 倍
-   dmn 12288 CE整块          199.3 ms/步 | 比 4096 分块 -0.7 ms | 是 GDN 的 1.62 倍
-   GDN 49152               472.7 ms/步 | 9616.1 ns/token | 每轮 472.2–473.0 ms
-   dmk 49152               784.5 ms/步 | 15961.5 ns/token | 每轮 782.8–785.8 ms
-   dmn 49152               782.8 ms/步 | 15925.4 ns/token | 每轮 782.0–784.0 ms | 比 dmk -1.8 ms | 是 GDN 的 1.66 倍
-   GDN 6144(默认批)            66.2 ms/步 | 10777.5 ns/token | 每轮 66.0–66.8 ms
-   同每步 12288 token：dmk 200.7 对 GDN 122.7 ms → 1.64 倍（dmk 每步多 78 ms）
-   同每步 49152 token：dmk 784.5 对 GDN 472.7 ms → 1.66 倍（dmk 每步多 312 ms）
+   GDN 12288               122.7 ms/步 | 9984.8 ns/token | 每轮 122.6–123.1 ms
+   dmk 12288               201.4 ms/步 | 16389.3 ns/token | 每轮 199.8–203.9 ms
+   dmn 12288               200.3 ms/步 | 16304.1 ns/token | 每轮 199.8–202.3 ms | 比 dmk -1.0 ms | 是 GDN 的 1.63 倍
+   dmk 12288 CE整块          199.4 ms/步 | 比 4096 分块 -2.0 ms | 是 GDN 的 1.63 倍
+   dmn 12288 CE整块          199.0 ms/步 | 比 4096 分块 -1.3 ms | 是 GDN 的 1.62 倍
+   GDN 49152               472.9 ms/步 | 9621.3 ns/token | 每轮 472.3–474.0 ms
+   dmk 49152               784.2 ms/步 | 15954.1 ns/token | 每轮 783.4–785.3 ms
+   dmn 49152               783.1 ms/步 | 15932.1 ns/token | 每轮 781.3–784.3 ms | 比 dmk -1.1 ms | 是 GDN 的 1.66 倍
+   GDN 6144(默认批)            66.2 ms/步 | 10774.5 ns/token | 每轮 66.0–67.1 ms
+   同每步 12288 token：dmk 201.4 对 GDN 122.7 ms → 1.64 倍（dmk 每步多 79 ms）
+   同每步 49152 token：dmk 784.2 对 GDN 472.9 ms → 1.66 倍（dmk 每步多 311 ms）
 峰值显存 15.57 GB | 总耗时 147s
 TIMING GDN GAP DONE
