@@ -177,7 +177,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -185,7 +185,13 @@ class MaxStateSuper(torch.nn.Module):
         self.kv_backend = kv_backend                     # 'sum'（v3.5s）| 'delta_fla'（v3.6）
         self.model_flag = model_flag
         self.use_fused = use_fused
-        self.use_decay = use_decay
+        # v5.3DX（2026-12-08，LEAN-1）：精简版——不建 ① 衰减最大值通道（衰减扫描 + gen_model + combined 投影 + decay_v/b +
+        #   head_linear + alpha1–3），也不建 aux 读出（o_read / o_mix）。身份码本（state_em / state_proj / em_scale）照建，
+        #   主记忆的键要用。状态元组的布局不变：① 的状态槽位换成零占位。默认关闭 = 此前所有变体逐位不变。
+        assert not lean or (kv_channel and state_split and pure_read and kv_dim is not None), \
+            'v5.3DX: lean requires the main memory (kv_channel + state_split + pure_read + kv_dim)'
+        self.lean = lean
+        self.use_decay = use_decay and not lean
         # v4.2: state 三分化——MEM 头组零衰减永久记忆 + 多位读取（aux 读出混入）
         self.state_split = state_split
         self.mem_heads = mem_heads
@@ -218,9 +224,11 @@ class MaxStateSuper(torch.nn.Module):
             self.q_mem = nn.Linear(dim_size, self.mem_heads * self.kv_dh, bias=False)
             self.o_gate_mem = nn.Parameter(torch.ones(self.mem_heads, self.kv_dh))
         self.k_extra = k_extra if gdn_core else 0
-        if state_split:
+        if state_split and not lean:
             self.o_read = nn.Parameter(torch.randn(heads, self.kv_dh, self.kv_dh) * 0.02)
             self.o_mix = nn.Parameter(torch.full((heads,), 4.0))   # sigmoid≈0.98 主读出
+        elif state_split:
+            self.o_read, self.o_mix = None, None
         # v4.3: GDN 式输出——RMS 归一化 + per-channel 门（通道恒开；门作用于残差通道维 d_head，
         #       kv_dh>d_head 时 o 已先经 W_out_state 压回 d_head）
         self.kv_out_gdn = kv_out_gdn
@@ -389,7 +397,9 @@ class MaxStateSuper(torch.nn.Module):
 
         # v1/v2 为 4 路投影；v3 中 c 路改由 state_em 查表提供，故只需 3 路
         self.pure_read = pure_read
-        if em_ref is not None:
+        if lean:
+            self.combined = None
+        elif em_ref is not None:
             self.combined = EmLinear(3 * dim_size, em_ref, 0, dim_size)
         else:
             self.combined = nn.Linear(dim_size, 3 * dim_size, bias=False)
@@ -397,7 +407,7 @@ class MaxStateSuper(torch.nn.Module):
         # 衰减参数（v3.1）：γ = exp(-softplus(c·v + b))，逐维、输入相关
         # 多尺度初始化：初始 γ 逐维 log 均匀散布；v3.2 扩展范围引入慢通道
         # （γ≈0.9999 → 半衰期 ~6931 tok，远程逐字记忆载体）
-        if use_decay:
+        if use_decay and not lean:
             s_lo, s_hi = decay_init
             bias = torch.log(torch.expm1(torch.linspace(s_lo, s_hi, dim_size)))
             self.decay_v = nn.Parameter(torch.randn(dim_size) * decay_v_std)
@@ -424,11 +434,15 @@ class MaxStateSuper(torch.nn.Module):
         # 状态幅度可学习缩放
         self.em_scale = nn.Parameter(torch.tensor(1.0))
 
-        self.alpha1 = torch.nn.Parameter(torch.tensor(0.5))
-        self.alpha2 = torch.nn.Parameter(torch.tensor(0.5))
-        self.alpha3 = torch.nn.Parameter(torch.tensor(0.5))
+        if lean:
+            self.alpha1 = self.alpha2 = self.alpha3 = None
+            self.head_linear = None
+        else:
+            self.alpha1 = torch.nn.Parameter(torch.tensor(0.5))
+            self.alpha2 = torch.nn.Parameter(torch.tensor(0.5))
+            self.alpha3 = torch.nn.Parameter(torch.tensor(0.5))
 
-        self.head_linear = torch.nn.Linear(heads * 5, heads, bias=False)
+            self.head_linear = torch.nn.Linear(heads * 5, heads, bias=False)
 
         # v4.1: token-id 查表驱动的 rank-1 权重调制通路（state_em 模式搬到值通路）
         #   combined_out_t += iw_gate · a_t · <w2, x_t>，a_t = Pa(wkey_em[ids_t])
@@ -463,21 +477,26 @@ class MaxStateSuper(torch.nn.Module):
         # v5.6-TF2：本层 8 个 Linear 共用一次 bf16 输入转换（autocast 下原本每个 Linear 各转一次，反向各自转回再用 add_ 累加）。
         #   开关关闭时 _xs 的每一项就是 x 本身，下面的调用逐位不变。
         if _TRITON_FUSE2 and _fused2.TRITON_OK and x.dtype == torch.float32 and torch.is_autocast_enabled():
-            _xs = _fused2.shared_cast(x, 8, torch.get_autocast_dtype('cuda'))
+            _xs = _fused2.shared_cast(x, 6 if self.lean else 8, torch.get_autocast_dtype('cuda'))   # 视图数 = 实际的消费者数（反向把每个视图的梯度相加）
         else:
             _xs = (x,) * 8
-        # 布局 [b, s, 3, d_head, heads] → 各流 permute 为 [b, d_head, s, heads]（heads 连续，利于合并访问）
-        combined = self.combined(_xs[0]).view(b, s, 3, self.d_head, self.heads)
-        if self.wkey_em is not None:
-            # v4.1: token-id 查表 rank-1 权重调制（门零初始化，渐进启用）
-            a_t = self.iw_Pa(self.wkey_em(ids))                       # (B,S,D)
-            mod = (self.iw_gate * a_t * (x @ self.iw_w2).unsqueeze(-1))  # (B,S,D)
-            combined = combined + mod.view(b, s, 1, self.d_head, self.heads)
-        out, out1, out3 = combined.unbind(2)
+        if self.lean:
+            # v5.3DX：精简版没有 ① 衰减最大值通道；本层 6 个 Linear 的共享输入是 _xs[0..5]（q / 键扩展 / 侧记忆 k q v / 侧记忆门）
+            _iq, _ik, _idak, _idaq, _idav, _idag = 0, 1, 2, 3, 4, 5
+        else:
+            _iq, _ik, _idak, _idaq, _idav, _idag = 1, 2, 4, 5, 6, 7
+            # 布局 [b, s, 3, d_head, heads] → 各流 permute 为 [b, d_head, s, heads]（heads 连续，利于合并访问）
+            combined = self.combined(_xs[0]).view(b, s, 3, self.d_head, self.heads)
+            if self.wkey_em is not None:
+                # v4.1: token-id 查表 rank-1 权重调制（门零初始化，渐进启用）
+                a_t = self.iw_Pa(self.wkey_em(ids))                       # (B,S,D)
+                mod = (self.iw_gate * a_t * (x @ self.iw_w2).unsqueeze(-1))  # (B,S,D)
+                combined = combined + mod.view(b, s, 1, self.d_head, self.heads)
+            out, out1, out3 = combined.unbind(2)
 
-        out = out.permute(0, 2, 1, 3)
-        out1 = out1.permute(0, 2, 1, 3)
-        out3 = out3.permute(0, 2, 1, 3)
+            out = out.permute(0, 2, 1, 3)
+            out1 = out1.permute(0, 2, 1, 3)
+            out3 = out3.permute(0, 2, 1, 3)
 
         # v3 核心：c = 本层嵌入查表结果，直接作为 cummax 的输入流
         c_raw = self.state_em(ids)
@@ -531,7 +550,7 @@ class MaxStateSuper(torch.nn.Module):
         if self.kv_channel:
             bx, sx = x.shape[0], x.shape[1]
             if not self.gdn_core:
-                qq = self.q_proj(_xs[1]).view(bx, sx, self.heads, self.kv_dh).permute(0, 2, 1, 3)
+                qq = self.q_proj(_xs[_iq]).view(bx, sx, self.heads, self.kv_dh).permute(0, 2, 1, 3)
             if self.kv_decay_mod:
                 # v5.3G: 输入调制衰减 g_t = -exp(A_log)·softplus(a_proj(x_t)+dt_bias)（逐 token）
                 dt = F.softplus(self.kv_a_proj(x).view(bx, sx, self.heads)
@@ -540,7 +559,12 @@ class MaxStateSuper(torch.nn.Module):
             else:
                 log_a = (-torch.nn.functional.softplus(self.kv_loga)).view(1, -1, 1).expand(bx, self.heads, sx)
         infer_mode = (not torch.is_grad_enabled()) and _fused_available(c) and self.use_fused
-        if infer_mode:
+        if self.lean:
+            # v5.3DX：① 的状态槽位（每层一个 (d_head, heads) 向量）换成零占位，状态布局不变；本层输出只来自 ② + ③
+            _ol_dt = torch.get_autocast_dtype('cuda') if torch.is_autocast_enabled() else x.dtype
+            e = x.new_zeros((b, self.d_head, 1, self.heads), dtype=_ol_dt)
+            out_l = x.new_zeros((b, self.d_head, s, self.heads), dtype=_ol_dt)
+        elif infer_mode:
             e = tops._CumMaxFn.apply(c, e_st, dv, db)
             out_l = tops.gen_model_fused(out, out1, c, out3, e,
                                          self.head_linear.weight,
@@ -675,7 +699,7 @@ class MaxStateSuper(torch.nn.Module):
                     _sh = bool(self.kv_shift and self.state_split)
                     _mh = self.mem_heads if self.state_split else 0
                     _kp0 = k_prev[0] if (_sh and k_prev is not None and k_prev[0] is not None) else None
-                    kx_b = (self.k_extra_proj(_xs[2]).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
+                    kx_b = (self.k_extra_proj(_xs[_ik]).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
                             if self.kv_dh > self.d_head else None)
                     qq_f, kk_f, vv_f, g_f, beta_f, _klast = _fpack.fla_pack(
                         qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh,
@@ -805,7 +829,7 @@ class MaxStateSuper(torch.nn.Module):
                     #        多步 CoT 的中间量写入内容记忆，按内容命中（v53v 教训的正面利用）。
                     #        v5.3DM.c: chunk_delta_rule 纯 delta 路径（无门控 bf16 最快核）
                     from fla.ops.delta_rule import chunk_delta_rule
-                    d_k = self.dm_k(_xs[4]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_k = self.dm_k(_xs[_idak]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     d_k = (d_k / (d_k.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
                     d_q = None
                     if self.dm_shift:
@@ -820,10 +844,10 @@ class MaxStateSuper(torch.nn.Module):
                         d_k = torch.cat([first_dk, d_k[:, :-1]], dim=1)
                         k_prev_new = (k_prev_new[0], d_q[:, -1])
                     if d_q is None:
-                        d_q = self.dm_q(_xs[5]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                        d_q = self.dm_q(_xs[_idaq]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     if self.dm_qnorm:
                         d_q = (d_q / (d_q.norm(dim=-1, keepdim=True) + 1e-6)).to(torch.bfloat16)
-                    d_v = self.dm_v(_xs[6]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
+                    d_v = self.dm_v(_xs[_idav]).view(bx, sx, self.dm_heads, self.dm_dim).to(torch.bfloat16)
                     db = torch.sigmoid(self.dm_beta.view(1, 1, -1)
                                        + torch.einsum('bsd,hd->bsh', x.float(),
                                                       self.dm_beta_w.float())
@@ -831,7 +855,7 @@ class MaxStateSuper(torch.nn.Module):
                     if self.dm_gate:
                         # v5.3DMS: GDN 式门控 delta（输入调制衰减）
                         d_g = (-torch.exp(self.dm_A_log.float()).view(1, 1, -1)
-                               * torch.nn.functional.softplus(self.dm_a_proj(_xs[7]).float()
+                               * torch.nn.functional.softplus(self.dm_a_proj(_xs[_idag]).float()
                                                               + self.dm_dt_bias.float().view(1, 1, -1)))
                         d_g = d_g * self.dm_gmask.view(1, 1, -1)
                         d_o, s_dm_new = chunk_gated_delta_rule(
@@ -1184,7 +1208,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1215,7 +1239,7 @@ class DecoderLayer(torch.nn.Module):
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
                                                     dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank)
+                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1405,7 +1429,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1463,7 +1487,7 @@ class OpenASH_V3(torch.nn.Module):
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
                           dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank)
+                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights

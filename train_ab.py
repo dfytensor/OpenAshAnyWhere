@@ -386,6 +386,24 @@ def build(arch):
                        dm_gate=True, kv_shift=True, no_pos=True)
         m.pos_em = None
         return m
+    if arch == 'v53dx':
+        # v5.3DX（LEAN-1，2026-12-08）：精简版——dmn 去掉 ① 衰减最大值通道与 aux 读出，主干换成 GDN 的形状，省下的参数全部给 FFN。
+        #   lean=True：不建 combined / decay_v / decay_b / head_linear / alpha1–3 / o_read / o_mix（默认关闭的构造开关，其余变体逐位不变）；
+        #   7 层 → 5 层（与 GDN 相同），键宽 240 → 256；MEM 头 × 3（移位写入）+ WRITE 头 × 5、侧记忆 4 头 × 96、身份码本、v = k̂ 全部不变；
+        #   MoE 专家隐层 896 → 2432。105,673,949 参数 = GDN 的 99.4%（FFN 28.9M → 56.1M）；每步约 158 ms（dmn 212，GDN 130）。
+        #   对照 dmn@80k（同配方同数据同种子）。预注册见 REPORT「LEAN-1」。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=4864, kv_out_gdn=True,
+                       kv_beta_tok=True, em_factor_r=192, use_read=False,
+                       dm_state=True,
+                       dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        m.pos_em = None
+        return m
     if arch == 'v53dsb':
         # v5.3DSB: 合并移位写入——侧记忆（dsk）与主记忆 MEM 永久头（dmk）同时移位，两处都存"上下文 → 下一 token"的转移。
         #        RECALL-2 筛选里两处单独生效（dmk 在 5/5 gap 领先 GDN@160k，dsk 3/5），改的是不同部件；本变体测二者是否叠加。

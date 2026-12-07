@@ -86,6 +86,8 @@ def load_model(key):
                     ('full_v53dmk_120k', 'v53dmk'), ('full_v53dmk_160k', 'v53dmk'),
                      # NOPE-1（2026-12-07）：dmk 去掉输入端位置嵌入，80k
                      ('full_v53dmn_80k', 'v53dmn'),
+                     # LEAN-1（2026-12-08）：精简版 dx（去掉 ① 衰减最大值通道与 aux 读出，主干换成 GDN 的形状），80k
+                     ('full_v53dx_80k', 'v53dx'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),
@@ -311,6 +313,11 @@ for k in [key for key in MODEL_KEYS if key not in wrapper_keys]:
             if att.state_proj is not None:
                 c_raw = att.state_proj(c_raw)
             c = c_raw.view(1, -1, DH, H).permute(0, 2, 1, 3) * att.em_scale
+            if getattr(att, 'decay_v', None) is None:
+                # v5.3DX：精简版没有 ① 衰减最大值通道，没有 γ 可统计
+                horizons.append(None)
+                print(f'  {k} layer {li:2d}: （精简版，无衰减最大值通道）')
+                continue
             v = att.decay_v.view(DH, H)
             b = att.decay_b.view(DH, H)
             gam = torch.exp(-F.softplus(c * v.view(1, DH, 1, H) + b.view(1, DH, 1, H)))
