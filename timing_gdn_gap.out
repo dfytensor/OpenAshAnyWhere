@@ -1,13 +1,15 @@
-params: dmk 105,197,148 | GDN 106,293,052
-[fastdata] loaded flat cache in 35s (sha256 17s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+params: dmk 105,197,148 | dmn 103,624,284 | GDN 106,293,052
+[fastdata] loaded flat cache in 37s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 
 === 完整训练步（融合 AdamW；同进程交替 8 轮 × 4 步，第 2–8 轮中位数）===
-   GDN 12288               127.1 ms/步 | 10340.9 ns/token | 每轮 126.6–127.2 ms
-   dmk 12288               233.7 ms/步 | 19015.6 ns/token | 每轮 233.2–234.5 ms
-   GDN 49152               489.1 ms/步 | 9951.8 ns/token | 每轮 488.6–489.8 ms
-   dmk 49152               917.0 ms/步 | 18656.9 ns/token | 每轮 916.1–930.9 ms
-   GDN 6144(默认批)            68.5 ms/步 | 11144.0 ns/token | 每轮 68.0–68.8 ms
-   同每步 12288 token：dmk 233.7 对 GDN 127.1 ms → 1.84 倍（dmk 每步多 107 ms）
-   同每步 49152 token：dmk 917.0 对 GDN 489.1 ms → 1.87 倍（dmk 每步多 428 ms）
-峰值显存 13.73 GB | 总耗时 105s
+   GDN 12288               126.6 ms/步 | 10300.7 ns/token | 每轮 126.2–126.7 ms
+   dmk 12288               232.1 ms/步 | 18891.5 ns/token | 每轮 232.0–233.8 ms
+   dmn 12288               231.9 ms/步 | 18869.5 ns/token | 每轮 231.5–232.3 ms | 比 dmk -0.3 ms | 是 GDN 的 1.83 倍
+   GDN 49152               487.3 ms/步 | 9914.6 ns/token | 每轮 486.9–487.7 ms
+   dmk 49152               911.5 ms/步 | 18543.5 ns/token | 每轮 910.8–912.2 ms
+   dmn 49152               911.4 ms/步 | 18542.8 ns/token | 每轮 909.7–911.8 ms | 比 dmk -0.0 ms | 是 GDN 的 1.87 倍
+   GDN 6144(默认批)            68.1 ms/步 | 11078.0 ns/token | 每轮 67.9–68.6 ms
+   同每步 12288 token：dmk 232.1 对 GDN 126.6 ms → 1.83 倍（dmk 每步多 106 ms）
+   同每步 49152 token：dmk 911.5 对 GDN 487.3 ms → 1.87 倍（dmk 每步多 424 ms）
+峰值显存 15.39 GB | 总耗时 147s
 TIMING GDN GAP DONE
