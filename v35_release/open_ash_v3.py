@@ -43,6 +43,10 @@ _CE_BF16_GEMM = os.environ.get('OPENASH_CE_BF16_GEMM', '0') == '1'
 # v5.6-TF2（2026-12-07）：第三批融合（fused_hot_ops.py）：主记忆的「aux 读出混合」与输出级（_kv_out + 侧记忆读出相加 + 与 out_l 相加）
 #   各融成一个前向 kernel + 一个反向 kernel；每层 8 个 Linear 共用一次 bf16 输入转换；交叉熵的逐行归约各融成一个 kernel。
 #   默认关闭 = 此前所有配置逐位不变；OPENASH_TRITON_FUSE2=1 时启用，设计上与上面四个开关同时开（它依赖主记忆的 o 是 bf16）。
+# v5.6-TF3（2026-12-07）：第四批——衰减最大值扫描的反向重写（fused_decay_ops.py，由 triton_ops.py 调用）+ MoE 全选中快路径
+#   （见 MoEFeedForward）。默认关闭 = 此前所有配置逐位不变；OPENASH_TRITON_FUSE3=1 时启用，设计上与上面五个开关同时开。
+#   只差 fp32 末位。
+_FUSE3 = os.environ.get('OPENASH_TRITON_FUSE3', '0') == '1'
 _TRITON_FUSE2 = os.environ.get('OPENASH_TRITON_FUSE2', '0') == '1'
 if _TRITON_FUSE2:
     import fused_hot_ops as _fused2
@@ -1114,6 +1118,18 @@ class MoEFeedForward(torch.nn.Module):
         w = torch.softmax(self.router(x.float()), dim=-1)              # (B,S,N)
         topv, topi = w.topk(self.topk, dim=-1)
         topv = topv / (topv.sum(-1, keepdim=True) + 1e-9)
+        if self.topk >= len(self.experts) and _FUSE3 and getattr(self, 'fast_all_selected', True):
+            # v5.6（2026-12-07，OPENASH_TRITON_FUSE3）：全部专家都被选中（topk ≥ 专家数；dmk 是 2 选 2）时的等价写法。
+            #   此时每个 msk 恒为 1，乘以它是精确的恒等运算；省掉 msk 与 (x * msk)（每层前向 4 个、反向 8 个
+            #   在整块隐藏态上的逐元素 kernel）。wt 的算法与通用路径逐字相同——注意 topv 是按大小排序的，
+            #   必须用 topi 把它对回专家编号，不能直接取第 e 列（第一版就是这么写错的，哈希测试当场拦下）。
+            #   前向逐位不变；梯度只差 fp32 末位（x 的四路梯度贡献的加法结合顺序变了，348 个张量里 2 个差 1e-10），
+            #   所以放在 OPENASH_TRITON_FUSE3 后面，不与此前的配置混用（hash_fused_step.py 验证）。
+            y = torch.zeros_like(x)
+            for e, expert in enumerate(self.experts):
+                wt = ((topi == e).to(x.dtype) * topv).sum(-1, keepdim=True)   # (B,S,1)
+                y = y + wt * expert(x)
+            return y
         y = torch.zeros_like(x)
         for e, expert in enumerate(self.experts):
             msk = (topi == e).any(-1, keepdim=True).to(x.dtype)        # (B,S,1) selected tokens

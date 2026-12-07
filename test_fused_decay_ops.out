@@ -1,0 +1,8 @@
+形状                                 | 前向         | 梯度：逐位相同率 / 相对 L2
+B2 DH16 S100 H8 float32 state=False | 逐位相同 | gc 61.4453% / 4.5e-08 (max 7.2e-07) ; gv 11.7188% / 2.0e-07 (max 5.7e-06) ; gb 11.7188% / 1.5e-07 (max 2.9e-06) | PASS
+B2 DH16 S100 H8 float32 state=True | 逐位相同 | gc 60.4102% / 4.7e-08 (max 7.2e-07) ; gv 16.4062% / 1.6e-07 (max 3.8e-06) ; gb 14.8438% / 2.0e-07 (max 3.8e-06) ; gs 76.5625% / 6.6e-08 (max 2.4e-07) | PASS
+B3 DH96 S384 H8 bfloat16 state=False | 逐位相同 | gc 99.9973% / 2.7e-06 (max 9.8e-04) ; gv 9.8958% / 3.2e-07 (max 2.7e-05) ; gb 9.8958% / 3.1e-07 (max 1.9e-05) | PASS
+B2 DH96 S384 H8 float32 state=True | 逐位相同 | gc 59.6829% / 4.7e-08 (max 9.5e-07) ; gv 10.0260% / 3.0e-07 (max 3.1e-05) ; gb 9.6354% / 3.1e-07 (max 1.5e-05) ; gs 74.6745% / 8.4e-08 (max 4.8e-07) | PASS
+B1 DH32 S13 H4 float32 state=False | 逐位相同 | gc 63.3413% / 4.1e-08 (max 2.4e-07) ; gv 27.3438% / 1.4e-07 (max 9.5e-07) ; gb 25.0000% / 1.0e-07 (max 4.8e-07) | PASS
+B2 DH96 S387 H8 float32 state=False | 逐位相同 | gc 59.6775% / 4.8e-08 (max 9.5e-07) ; gv 10.0260% / 3.1e-07 (max 2.0e-05) ; gb 10.8073% / 3.0e-07 (max 1.9e-05) | PASS
+FUSED DECAY OPS TEST PASS

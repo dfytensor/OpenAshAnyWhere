@@ -1,0 +1,19 @@
+[fastdata] loaded flat cache in 46s (sha256 24s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== 1. 前向 loss ===
+   G3 10.1881580 | G3+tf3 10.1881580 | 逐位相同：True
+=== 2. 梯度（G3+tf3 对 G3）===
+   348 个张量：有差别的 29 个 | 中位数 0.00e+00 | 90 分位 0.00e+00 | 最大 3.85e-05 (decoder_layers.2.self_attention_linear.state_proj.weight) | |g| > 1e-2 的 45 个：中位数 0.00e+00，最大 0.00e+00
+   差别最大的 6 个：3.8e-05 decoder_layers.2.self_attention_linear.state_proj.weight; 2.6e-05 decoder_layers.4.self_attention_linear.state_proj.weight; 1.9e-05 decoder_layers.1.self_attention_linear.state_proj.weight; 1.6e-05 decoder_layers.5.self_attention_linear.state_proj.weight; 1.1e-05 decoder_layers.4.self_attention_linear.state_em.weight; 1.0e-05 decoder_layers.0.self_attention_linear.state_proj.weight
+
+=== 3. 完整训练步耗时（bs32×384 = 12288 token；第 2–8 轮中位数）===
+   G3        229.4 ms  每轮 228.1–229.7 ms
+   G3+tf3    213.1 ms  每轮 212.3–213.6 ms
+   TF3：(-16.3 ms，-7.1%)
+
+[ 70.0s] 300 个批次就绪
+=== 4. 300 步配对训练（同一份初始权重，每步同一批数据，lr 3e-4 恒定）===
+   G3       loss @1 7.2106 | @100 4.7948 | @200 4.4205 | @300 4.0939 | 末 100 步均值 4.27692
+   G3+tf3   loss @1 7.2106 | @100 4.7932 | @200 4.4220 | @300 4.0915 | 末 100 步均值 4.27665
+   (G3+tf3) − G3：末 100 步 |Δ| 均值 0.0012，带符号均值 -0.00027；逐步 |Δ| 的中位数 0.0008、最大 0.0056
+峰值显存 12.99 GB | 总耗时 204s
+TF3 SPEED TEST DONE

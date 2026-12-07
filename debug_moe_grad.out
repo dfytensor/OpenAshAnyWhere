@@ -1,0 +1,18 @@
+flags: TF2=True TF3=False
+off1: loss 10.1857166290 grad-hash 86b7cd5aed95a383
+off2: loss 10.1857166290 grad-hash 86b7cd5aed95a383
+off3: loss 10.1857166290 grad-hash 86b7cd5aed95a383
+on1: loss 10.1857166290 grad-hash 533821ce3cc39594
+on2: loss 10.1857166290 grad-hash 533821ce3cc39594
+on3: loss 10.1857166290 grad-hash 533821ce3cc39594
+off1 对 off2：有差别的张量 0 个 []
+off2 对 off3：有差别的张量 0 个 []
+on1 对 on2：有差别的张量 0 个 []
+on2 对 on3：有差别的张量 0 个 []
+off1 对 on1：有差别的张量 2 个 ['decoder_layers.1.norm2.weight', 'decoder_layers.2.norm2.weight']
+     例：decoder_layers.1.norm2.weight 相对 L2 3.54e-10，最大 4.55e-13（范数 1.286e-03）
+off2 对 on1：有差别的张量 2 个 ['decoder_layers.1.norm2.weight', 'decoder_layers.2.norm2.weight']
+     例：decoder_layers.1.norm2.weight 相对 L2 3.54e-10，最大 4.55e-13（范数 1.286e-03）
+off3 对 on3：有差别的张量 2 个 ['decoder_layers.1.norm2.weight', 'decoder_layers.2.norm2.weight']
+     例：decoder_layers.1.norm2.weight 相对 L2 3.54e-10，最大 4.55e-13（范数 1.286e-03）
+DEBUG MOE GRAD DONE

@@ -44,6 +44,8 @@ B = {  # 名称: (model, 微批列表)
     'GDN 12288': (mg, [micro(32, 1000)]),
     'dmk 12288': (mk, [micro(32, 900000)]),
     'dmn 12288': (mn, [micro(32, 950000)]),
+    'dmk 12288 CE整块': (mk, [micro(32, 900000)], 12288),
+    'dmn 12288 CE整块': (mn, [micro(32, 950000)], 12288),
     'GDN 49152': (mg, [micro(64, 2000000), micro(64, 2600000)]),
     'dmk 49152': (mk, [micro(32, 4000000), micro(32, 4600000), micro(32, 5200000), micro(32, 5800000)]),
     'dmn 49152': (mn, [micro(32, 7000000), micro(32, 7600000), micro(32, 8200000), micro(32, 8800000)]),
@@ -55,7 +57,9 @@ opts = {id(m): torch.optim.AdamW(m.parameters(), lr=3e-4, betas=(0.9, 0.95), wei
 
 
 def run(name, n=4):
-    m, micros = B[name]
+    spec = B[name]
+    m, micros = spec[0], spec[1]
+    O._CE_BWD_CHUNK = spec[2] if len(spec) > 2 else 4096
     opt = opts[id(m)]
     for _ in range(n):
         opt.zero_grad(set_to_none=False)
@@ -84,6 +88,10 @@ print()
 print('=== 完整训练步（融合 AdamW；同进程交替 8 轮 × 4 步，第 2–8 轮中位数）===')
 for n in names:
     tok = 12288 if '12288' in n else 49152 if '49152' in n else 6144
+    if 'CE' in n:
+        base = 'dmk 12288' if n.startswith('dmk') else 'dmn 12288'
+        print('   %-20s %8.1f ms/步 | 比 4096 分块 %+.1f ms | 是 GDN 的 %.2f 倍' % (n, med[n], med[n] - med[base], med[n] / med['GDN 12288']))
+        continue
     if n.startswith('dmn'):
         tok_name = n.split()[0] + ' ' + str(tok)
         print('   %-20s %8.1f ms/步 | %6.1f ns/token | 每轮 %.1f–%.1f ms | 比 dmk %+.1f ms | 是 GDN 的 %.2f 倍' % (n, med[n], med[n] * 1e6 / tok, min(times[n][1:]), max(times[n][1:]), med[n] - med['dmk %d' % tok], med[n] / med['GDN %d' % tok]))

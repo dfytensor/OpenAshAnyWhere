@@ -3262,7 +3262,7 @@ L=384 的逐位置分桶（每 64 个 token 一桶，ppl）：dmk 原样 10.734 
 | G2 + 交叉熵分块 | 259.0 | −1.1 |
 | G3 + 第三批融合 | **227.2** | **−31.7（−12.2%）** |
 
-从默认路径算：419.7 → 227.2 ms（−46%）；对 GDN（129.1 ms）从 2.64 倍降到 1.76 倍。**同进程复测（2026-12-07 17:50，`timing_gdn_gap.out`，两个模型都用融合 AdamW，交替 8 轮）**：同 12288 token/步 dmk 233.7 对 GDN 127.1 ms，1.84 倍（每 token 19.0 对 10.3 ns）；同 49152 token/步 917.0 对 489.1 ms，1.87 倍（18.7 对 10.0 ns）；GDN 默认批（6144 token/步）68.5 ms。此后引用「对 GDN 的倍数」以这次同进程复测为准：约 1.85 倍。**dmn（去掉位置嵌入）与 dmk 耗时相同**（同场再测，三个模型交替：12288 token/步 dmn 231.9 对 dmk 232.1 ms、GDN 126.6 ms，1.83 倍；49152 token/步 911.4 对 911.5、GDN 487.3 ms，1.87 倍）——去掉的只是一次小查表和一次加法。前向 + 反向的峰值显存 11.41 → 9.55 GB。每步 kernel 发射次数约 4,980 → 3,870（第三批融合后、交叉熵归约融合前）。
+从默认路径算：419.7 → 227.2 ms（−46%）；对 GDN（129.1 ms）从 2.64 倍降到 1.76 倍。**同进程复测（2026-12-07 17:50，`timing_gdn_gap.out`，两个模型都用融合 AdamW，交替 8 轮）**：同 12288 token/步 dmk 233.7 对 GDN 127.1 ms，1.84 倍（每 token 19.0 对 10.3 ns）；同 49152 token/步 917.0 对 489.1 ms，1.87 倍（18.7 对 10.0 ns）；GDN 默认批（6144 token/步）68.5 ms。此后引用「对 GDN 的倍数」以这次同进程复测为准：约 1.85 倍。第四批之后降到约 1.65 倍，见下一节。**dmn（去掉位置嵌入）与 dmk 耗时相同**（同场再测，三个模型交替：12288 token/步 dmn 231.9 对 dmk 232.1 ms、GDN 126.6 ms，1.83 倍；49152 token/步 911.4 对 911.5、GDN 487.3 ms，1.87 倍）——去掉的只是一次小查表和一次加法。前向 + 反向的峰值显存 11.41 → 9.55 GB。每步 kernel 发射次数约 4,980 → 3,870（第三批融合后、交叉熵归约融合前）。
 
 **数值**
 - 前向 loss：G1 对 F 逐位相同；G2 对 F 相同（只有反向分块变了）；G3 对 G2 为 −1.9e-6。
@@ -3350,6 +3350,45 @@ L=384 的逐位置分桶（每 64 个 token 一桶，ppl）：dmk 原样 10.734 
 **此后实验口径的改动（自本节起）**：①同一对比的两条臂必须用同一数值路径（NOPE-1 已这样做）；②判读以多个检查点的均值为准，而不是末点——为此给训练脚本的周期验证加多个长度（待做，下一个对局发射前完成）；③长长度的结论用「同一对里的远端对近端差分」与逐桶一致性；④需要分辨 2% 以内的差别时用多种子。
 
 **归档**：`v35_release/results/longrange_results_nope_dmn.json`、`v35_release/results/pos2048_nope_dmn.json`、`verdict_nope.out`、`probe_nope_bench.out`、`diag_nope_curves.out`；权重 `E:\OpenASH_loom\full_v53dmn_80k\model.pt`（103,624,284）、`full_v53dmk_80k_g3\model.pt`；两臂的续训存档各约 1.2 GB 仍留在 E: 盘（可用 3.8 GB）。
+
+
+### 🚀 第四批压耗时：衰减扫描的死代码与反向重写、MoE 全选中快路径（v5.6-TF3，2026-12-07 晚）
+
+用户问「还能更快吗」。读代码加计时又找到三项，其中一项逐位不变、两项放在新开关 `OPENASH_TRITON_FUSE3` 后面。
+
+| 项 | 开关 | 内容 | 省多少 |
+|---|---|---|---|
+| 衰减扫描前向的死代码 | 无（逐位不变） | `DecayScanFn.forward` 末尾有一串「反向系数」的 torch 计算（rp / xwin / mx / rho / kap / kapx，约 11 个整块逐元素 kernel）。注释说是给反向预算的，但 v3.5 起反向自己从保存的张量重算，这些算完即丢 | 约 10 ms（相邻两次运行，同场的 GDN 都是 126.6 ms，dmk 232.1 → 222.2） |
+| 衰减扫描的反向重写 | `OPENASH_TRITON_FUSE3` | 系数重算约 20 个 kernel → 1 个；串行 BPTT kernel 按 4 步展开（原来只有 256 个 program、每个串行 384 步，每步等 6 次访存）；gv / gb 的两个大归约与 gc 的类型转换并进 kernel | 约 13 ms |
+| MoE 全选中快路径 | `OPENASH_TRITON_FUSE3` | 两个专家全被选中时 msk 恒为 1，省掉 `(x * msk)` 与 `* msk` | 约 2.5 ms |
+
+**耗时**
+- 同进程 A/B（`test_tf3_speed.out`，TF2 配置记作 G3）：G3 229.4 → G3 + TF3 213.1 ms（−16.3 ms，−7.1%）。
+- 对 GDN 的同进程交替复测（`timing_gdn_gap.out`，全部加速开关 + 融合 AdamW）：同 12288 token/步 dmk 215.0 对 GDN 131.7 ms，**1.63 倍**（dmn 213.7 ms，相同）；同 49152 token/步 844.4 对 506.2 ms，1.67 倍（dmn 839.6）；GDN 默认批（6144 token/步）70.9 ms。
+- 从默认路径算：419.7 → 约 214 ms（−49%）。80k 步约 4.8 小时。
+- 试过没采用：交叉熵反向一次算完整块（不再按 4096 分），只省约 1 ms。
+
+**数值（TF3）**
+- 前向 loss 逐位相同。梯度：348 个张量里 29 个有差别，最大相对 3.85e-5（state_proj），全是 fp32 末位；|g| > 1e-2 的 45 个张量全部逐位相同。
+- 单元测试（`test_fused_decay_ops.out`，6 种形状对原实现）：前向逐位相同；gc 相对差 4–5e-8，gv / gb 1.5–3e-7；重复反向逐位相同。
+- 300 步配对训练（同一份初始权重，每步同一批数据）：末 100 步均值 4.27692 对 4.27665，带符号差 −0.00027，逐步 |Δ| 中位数 0.0008、最大 0.0056——无法区分。
+
+**此前所有配置不变**（`run_tf3_checks.sh`，提交之前跑）
+- 定律 #5：dms / dmk / dsk 对 HEAD 逐位。
+- 现行链、第二批、TF2（NOPE-1 用的那套）三种配置下 `hash_fused_step.py` 与各自的存档逐字节相同；TF3 配置的指纹首次存档（`hash_fused_step_tf3_tf3.out`：loss 与 TF2 相同，梯度哈希 cf8cee77cf253ec4）。
+- 初始化哈希回归：63 个变体，0 个不同。
+
+**过程中的返工（如实）**
+1. 删死代码的第一版按行号多删了 19 行，把 torch 回退分支里算 e 的那几行一并删掉了；跑任何东西之前核对上下文时发现，还原后重新定位。
+2. MoE 快路径的第一版直接取了 topv 的第 e 列。topv 是按大小排序的，必须用 topi 对回专家编号。哈希测试当场拦下（loss 变了 6e-4）。
+3. MoE 快路径我曾按「逐位不变」归类：前向确实逐位相同，但梯度有 2/348 个张量差 1e-10——x 的四路梯度贡献的加法结合顺序变了（`debug_moe_grad.out`：关、开各三次各自逐位稳定，关对开稳定地差这两个张量）。已挪到 TF3 开关后面，TF2 配置恢复逐位可复现。
+4. 4 步展开的 BPTT kernel 第一版没有掩掉 DH = 96 之外的 lane，会读写相邻 batch 的数据；单元测试里 DH = 96 的三种形状全部报错，DH = 16 / 32 的通过。补上掩码后全过。
+
+**还剩什么**：`gen_model` 约 7 ms、残差流上的加法与拷贝约 14 ms、衰减扫描前向约 5 ms；FLA 与 GDN 相当。每项都要单独写内核，地板估计在 190 ms 左右，到此为止。
+
+**对后续链的含义**：dmk / dmn 的训练命令用六个开关 `OPENASH_CE_BF16_BWD=1 OPENASH_TRITON_FUSE=1 OPENASH_FLA_BF16_IN=1 OPENASH_CE_BF16_GEMM=1 OPENASH_TRITON_FUSE2=1 OPENASH_TRITON_FUSE3=1`，加 `OPENASH_CE_FWD_CHUNK=1024 OPENASH_CE_BWD_CHUNK=4096` 与 `--fused_adam`。TF3 只差 fp32 末位，但按第四节量出的离散度，任何末位差别都会在几万步后长成 run 级差异——同一对比的两条臂必须用同一组开关。
+
+**归档**：`test_tf3_speed.out`、`test_fused_decay_ops.out`、`timing_gdn_gap.out`、`debug_moe_grad.out`、`timing_moe_ab.out`、`hash_fused_step_dead_*.out`、`hash_fused_step_tf3_*.out`；代码 `fused_decay_ops.py`、`triton_ops.py`、`open_ash_v3.py`（`MoEFeedForward`）；脚本 `test_fused_decay_ops.py`、`test_tf3_speed.py`、`run_tf3_checks.sh`、`run_test_tf3.sh`、`run_deadcode_check.sh`、`timing_gdn_gap.py`、`debug_moe_grad.py`、`timing_moe_ab.py`。
 
 
 ### 🏁 阶段收官摘要（2026-11-14，kv192 时代 / v53 系冲刺归档——已被上方 kv256 与等规模两代超越）

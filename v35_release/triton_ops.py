@@ -10,6 +10,8 @@
 
 所有 kernel 对任意 stride 的输入都正确；CPU / 无 Triton 时回退到等价 eager 实现。
 """
+import os
+
 import torch
 import torch.nn.functional as F
 
@@ -23,6 +25,9 @@ except ImportError:
 F_softplus = torch.nn.functional.softplus
 
 TRITON_OK = _HAS_TRITON and torch.cuda.is_available()
+# v5.6-TF3（2026-12-07）：DecayScanFn 的反向改用 fused_decay_ops.py（反向系数 1 个 kernel + 4 步展开的 BPTT kernel）。
+#   默认关闭 = 此前所有配置逐位不变；OPENASH_TRITON_FUSE3=1 时启用（只差 fp32 末位，见该文件头注）。
+_FUSE3 = os.environ.get('OPENASH_TRITON_FUSE3', '0') == '1'
 
 
 # ---------------------------------------------------------------------------
@@ -435,25 +440,9 @@ if _HAS_TRITON:
                     ec = pref * torch.maximum(run, m)
                     e[:, :, lo:hi] = ec
                     run = ec[:, :, -1:]
-
-            vv = v.float().view(1, DH, 1, H)
-            bb = b.float().view(1, DH, 1, H)
-            cf = c.float()
-            pre = cf * vv + bb
-            g = torch.exp(-torch.nn.functional.softplus(pre))    # γ_j
-            sig = torch.sigmoid(pre)
-            # ---- 反向系数（torch 精确预算）----
-            rp0 = torch.full((B, DH, 1, H), -1e30, device=c.device, dtype=torch.float32) \
-                if state is None else state.float()
-            rp = torch.cat([rp0, e[:, :, :S - 1]], dim=2).contiguous()
-            # xwin = [x_j > γ_j·rp_j]：x 分支胜出指示（tie → carry 胜，与推理 kernel 惯例一致）
-            xwin = (cf > g * rp).float()
-            if state is None:
-                xwin[:, :, 0, :] = 1.0       # 无 init 首步 x 必胜（γ·(-1e30) 极小，显式置位防边界）
-            mx = xwin.contiguous()
-            rho = ((1.0 - xwin) * g).contiguous()
-            kap = ((1.0 - xwin) * g * sig).contiguous()
-            kapx = ((1.0 - xwin) * g * sig * cf).contiguous()   # κ 预乘 x：gv = Σ(-R·rp·κx)
+            # v5.6（2026-12-07）：这里原有一串「反向系数」的 torch 计算（rp / xwin / mx / rho / kap / kapx，约 11 个逐元素 kernel）。
+            #   v3.5 起反向不再使用它们（backward 自己从保存的 c / e / state / v / b 重算），它们算完即丢。实测每步约 6 ms，删除。
+            #   输出与保存的张量不变，所以各配置下数值逐位不变（hash_fused_step.py 验证）。
             ctx.save_for_backward(c, e, state, v, b)
             ctx.has_init = state is not None
             return e.to(c.dtype)
@@ -464,6 +453,10 @@ if _HAS_TRITON:
             12 层合计 ~1.8GB），反向由保存的 (c, e, state, v, b) 重算——
             多 ~10 个逐元素 kernel（~0.4ms/层），换 1.8GB 峰值显存。"""
             c, e, state, v, b = ctx.saved_tensors
+            if _FUSE3 and TRITON_OK and c.is_cuda:
+                import fused_decay_ops as _fdo
+                if _fdo.TRITON_OK:
+                    return _fdo.decay_backward(c, e, state, v, b, ge, ctx.needs_input_grad, ctx.has_init)
             B, DH, S, H = c.shape
             gef = ge.float().contiguous()
             cf = c.float().contiguous()
