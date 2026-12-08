@@ -3744,6 +3744,20 @@ LEAN-2 之后对 dy 的一步做了剖析（`profile_dy.out`，torch.profiler，
 **代价**：约 11.5 小时 GPU（A 约 5.6 小时 + B 约 5.6 小时 + 冒烟、bench 与探针约 15 分钟）。E: 盘两条臂各约 1.7 GB，顺序执行（可用 5.3 GB）。链 `chain_fair.sh`、驱动 `fair_driver.ps1`，结果无论正负都归档推送。
 
 
+### 🚀 发射记录：FAIR-1——公平配方对局（2026-12-08 10:27:14 发射）
+
+- **放行顺序**：预注册、训练脚本的多长度验证、链与判读脚本以提交 `814e6d3` 推送之后，才放放行标记 `E:\OpenASH_loom\FAIR_GO`。链在 10:27:14 起跑，源码完整性门通过（被跟踪的 .py / .sh 内容 == HEAD 814e6d3），E: 盘可用 5.57 GB（dy@80k 的续训存档 1.2 GB 已删，最终权重与日志保留）。
+- **发射前的检查（当天上午）**：
+  - 第五批的收尾检查（`run_lean5_checks.sh`）：定律 #5——dms / dmk / dsk 对 HEAD 逐位；现行链、第二批、TF2、TF3 四种配置的指纹与存档逐字节相同；初始化哈希 65 个变体 0 变化。dmk 在 TF3 + TF4 下与 TF3 的存档逐字节相同（`hash_fused_step_lean5_tf4_dmk.out`）。
+  - 训练脚本默认路径（`run_bitwise_train_ab.sh`）：HEAD 版与加了 `--eval_lengths` 的新版各跑 200 步，228 个模型张量、203 个优化器状态、采样器状态全部逐位相同。
+  - 冒烟（`smoke_fair.out`）：两条臂各 300 步——GDN loss 10.17 → 4.73，dy 10.20 → 5.32；三个长度（384 / 1024 / 2048）的验证值都出了；续训存档写出并通过 CRC。
+  - 判读脚本干跑（`dryrun_verdict_fair.out`）：抓到并修掉「共同验证点不足时除零崩溃」。
+- **驱动**：`fair_driver.ps1`（Windows 侧，每 2 分钟调用 `fair_supervise.sh`；上限 390 拍 = 13 小时）→ `chain_fair.sh`：续训存档每 4000 步、崩溃自动续训 ≤ 8 次、两段式看门狗；B 臂带 40k 守门。
+- **预计**：冒烟约 4 分钟 → A 臂（GDN）10:32 → 约 16:10 → B 臂（dy）→ 约 21:50 → bench 与探针约 10 分钟 → 判读约 22:05。输出目录 `E:\OpenASH_loom\full_gdn_bs32_160k`、`E:\OpenASH_loom\full_v53dy_160k`，状态文件 `E:\OpenASH_loom\fair_status.txt`，判读 `verdict_fair.out`。
+- **OpenASH 一侧**默认 dy；A 臂跑完之前把别的架构名（dx / dmn / dmk 之一）写进 `E:\OpenASH_loom\FAIR_CONTESTANT` 即可覆盖。
+- 本链运行期间不动驱动与链进程、已加载的源码；GPU 上不跑别的任务。
+
+
 ### 🏁 阶段收官摘要（2026-11-14，kv192 时代 / v53 系冲刺归档——已被上方 kv256 与等规模两代超越）
 
 ### 下一步（kv192 时代存档清单）
