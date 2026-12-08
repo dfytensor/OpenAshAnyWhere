@@ -1,0 +1,22 @@
+fair supervisor: chain not running and not finished -> relaunch 2026-12-08 10:36:25
+fair chain start 2026-12-08 10:36:25
+fair go marker present 2026-12-08 10:36:25
+fair supervisor: chain alive after relaunch 2026-12-08 10:36:29
+fair source integrity gate passed (tracked .py/.sh content == HEAD 362c7be) 2026-12-08 10:37:02
+fair E: free 5565768 KB（两条臂各约 1.7 GB，顺序执行）2026-12-08 10:37:02
+fair SMOKE start 2026-12-08 10:37:02
+fair SMOKE exit=0 2026-12-08 10:43:11
+fair gdn attempt 1 start 2026-12-08 10:43:34 resume=none
+fair gdn attempt 1 exit=0 last_step=160000 2026-12-08 16:26:33
+fair gdn done (attempt 1) 2026-12-08 16:26:33
+fair gdn result rc=0 (0 done / 1 failed) 2026-12-08 16:26:33
+fair contestant: v53dy -> full_v53dy_160k 2026-12-08 16:26:33
+fair 40k gate line for v53dy: 8.932 2026-12-08 16:26:33
+fair contestant attempt 1 start 2026-12-08 16:27:01 resume=none
+fair contestant KILLED at the 40k gate: val ppl 9.16 > 8.932 2026-12-08 17:56:02
+fair contestant attempt 1 exit=143 last_step=40000 2026-12-08 17:56:03
+fair contestant stopped by the 40k gate 2026-12-08 17:56:03
+fair contestant result rc=3 (0 done / 3 killed at 40k / 1 failed) 2026-12-08 17:56:03
+fair VERDICT start 2026-12-08 17:56:03
+fair VERDICT exit=0 2026-12-08 17:56:03
+fair chain DONE 2026-12-08 17:56:03

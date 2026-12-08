@@ -1,0 +1,5 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_fair1.json
+config-drift lines: 0
+[load full_v53dmk_160k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_v53dy_80k] arch=v53dy params=105,494,237 missing=0 unexpected=0
