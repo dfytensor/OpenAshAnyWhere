@@ -29,7 +29,7 @@ GDN_PARAMS = 106_293_052
 class MemHeads(nn.Module):
     """MEM 头 × 3：键宽 256（96 维身份 + 160 维学习扩展），读出 3 × 96。forward(x, ids)：x 是送进注意力的归一化输入。"""
 
-    def __init__(self, hidden_size, codebook, heads=3, kv_dim=256, id_dim=96, rank=64):
+    def __init__(self, hidden_size, codebook, heads=3, kv_dim=256, id_dim=96, rank=64, read_norm=False):
         super().__init__()
         self.heads, self.kv_dim, self.id_dim = heads, kv_dim, id_dim
         self.__dict__['_codebook'] = codebook                 # 共用的码本：只是引用，不登记成子模块（参数归模型顶层所有）
@@ -37,6 +37,11 @@ class MemHeads(nn.Module):
         self.k_extra = nn.Linear(hidden_size, heads * (kv_dim - id_dim), bias=False)
         self.W_out = nn.Parameter(torch.randn(heads, kv_dim, id_dim) * 0.02)
         self.out_proj = nn.Linear(heads * id_dim, hidden_size, bias=False)
+        # GM-2：读出按 OpenASH 的 _kv_out 口径归一化（逐 token、逐 lane 在头维上 RMS，再乘逐 lane 的门，初值 1）。
+        #   gm（GM-1）没有这一步：读出 = einsum(o, W_out[std 0.02]) 直接进残差，训练结束时只有 GDN 注意力输出的 5%–9%。
+        self.read_norm = bool(read_norm)
+        if self.read_norm:
+            self.gate = nn.Parameter(torch.ones(id_dim))
 
     def forward(self, x, ids):
         B, S, _ = x.shape
@@ -51,8 +56,12 @@ class MemHeads(nn.Module):
         beta = torch.ones((B, S, H), dtype=torch.float32, device=x.device)
         o, _ = chunk_gated_delta_rule(q=k, k=k_shift, v=k, g=g, beta=beta,
                                       initial_state=None, output_final_state=False, use_qk_l2norm_in_kernel=False)
-        out = torch.einsum('bshd,hde->bshe', o, self.W_out.to(o.dtype)).reshape(B, S, H * D)
-        return self.out_proj(out)
+        out = torch.einsum('bshd,hde->bshe', o, self.W_out.to(o.dtype))      # (B,S,H,D)
+        if self.read_norm:
+            r = out.float()
+            r = r * r.pow(2).mean(dim=2, keepdim=True).add(1e-6).rsqrt()   # 与 _kv_out 同式：fp32 里算，再转回
+            out = r.to(o.dtype) * self.gate.to(o.dtype).view(1, 1, 1, -1)
+        return self.out_proj(out.reshape(B, S, H * D))
 
     def init_like_openash(self, rank=64, hidden_size=768):
         """FLA 的 post_init 会把所有 Linear 初始化成 N(0, 0.02)，那会让身份段在键里几乎占不到分量（输出 std 只有学习扩展段的 1%）。
@@ -84,11 +93,13 @@ class GDNWithMem(nn.Module):
 
 
 class GatedDeltaNetMemModel(GatedDeltaNetModel):
-    def __init__(self, config: GatedDeltaNetConfig, mem_rank: int = 64, mem_heads: int = 3, mem_kv: int = 256, mem_id: int = 96):
+    def __init__(self, config: GatedDeltaNetConfig, mem_rank: int = 64, mem_heads: int = 3, mem_kv: int = 256, mem_id: int = 96,
+                 mem_read_norm: bool = False):
         super().__init__(config)
         self.codebook = nn.Embedding(config.vocab_size, mem_rank)
         for layer in self.layers:
-            layer.attn = GDNWithMem(layer.attn, MemHeads(config.hidden_size, self.codebook, mem_heads, mem_kv, mem_id, mem_rank))
+            layer.attn = GDNWithMem(layer.attn, MemHeads(config.hidden_size, self.codebook, mem_heads, mem_kv, mem_id, mem_rank,
+                                                          read_norm=mem_read_norm))
         self.post_init()
         nn.init.normal_(self.codebook.weight, mean=0.0, std=0.02)
         for layer in self.layers:
@@ -96,9 +107,9 @@ class GatedDeltaNetMemModel(GatedDeltaNetModel):
 
 
 class GatedDeltaNetMemForCausalLM(GatedDeltaNetForCausalLM):
-    def __init__(self, config):
+    def __init__(self, config, mem_read_norm: bool = False):
         super().__init__(config)
-        self.model = GatedDeltaNetMemModel(config)
+        self.model = GatedDeltaNetMemModel(config, mem_read_norm=mem_read_norm)
         self.post_init()
 
 
@@ -119,11 +130,12 @@ class FlaMemWrapper(nn.Module):
         return self.model(input_ids=x, mem_ids=x).logits, None
 
 
-def build_gdn_mem(intermediate_size=None, layers=5):
-    """等规模：先按 GDN 的默认 FFN 建一次数参数，再把 intermediate_size 调到总参数 ≤ GDN（向下取 32 的倍数）。"""
+def build_gdn_mem(intermediate_size=None, layers=5, read_norm=False):
+    """等规模：先按 GDN 的默认 FFN 建一次数参数，再把 intermediate_size 调到总参数 ≤ GDN（向下取 32 的倍数）。
+    read_norm=False 是 gm（GM-1，arch gdnm）；read_norm=True 是 GM-2（arch gdnm2），每层多 96 个门的参数。"""
     def build(inter):
         cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=layers, intermediate_size=inter)
-        return GatedDeltaNetMemForCausalLM(cfg)
+        return GatedDeltaNetMemForCausalLM(cfg, mem_read_norm=read_norm)
     if intermediate_size is None:
         base = build(2048)
         per = sum(p.numel() for n, p in base.named_parameters() if '.mlp.' in n) // layers

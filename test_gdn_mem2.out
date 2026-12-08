@@ -1,0 +1,5 @@
+1) MEM 头的 FLA 调用对朴素递推（FLA fp32 路径内部是 TF32；递推用 fp64）：相对 L2 1.47e-03 | 反面对照（不移位）1.02e+00 | o 的 std 1.198e-03 → PASS
+2) gdnm2：参数 106,014,748（GDN 的 99.7%）| 码本在 state_dict 里出现 1 次 | MEM 头的张量 25 个（5 层 × 5）→ PASS
+3) 一步训练：loss 10.1886 | MEM 头与码本的 26 个张量梯度全部有限 True，非零 26 个 → PASS
+4) MEM 旁路：原样时对 logits 的最大改变 4.211e+00；W_out 与 out_proj 置零后对「旁路整个关掉」的最大差 0.000e+00（应恰为 0）→ PASS
+GDN MEM TEST PASS

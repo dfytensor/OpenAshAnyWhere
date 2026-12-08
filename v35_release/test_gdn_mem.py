@@ -4,6 +4,7 @@
       S ← S + k_t ⊗ (v_t − S^T k_t)，o_t = q_t^T S · K^-0.5（与 open_ash_v3 解码路径锚定的是同一条 FLA 语义）
    2) 模型能建、参数 ≤ GDN、五层的 MEM 头共用一张码本（码本在 state_dict 里只出现一次）
    3) 一步训练：MEM 头与码本的梯度有限且非零；W_out 置零时 MEM 旁路对输出的贡献恰为零（它是一条真正的旁路）"""
+import os
 import sys
 
 import torch
@@ -48,16 +49,19 @@ print('1) MEM 头的 FLA 调用对朴素递推（FLA fp32 路径内部是 TF32�
     err, err_bad, o_ref.std().item(), 'PASS' if c1 else 'FAIL'))
 
 torch.manual_seed(2024)
-m = G.build_gdn_mem()
+V = os.environ.get('GDNM_VARIANT', 'gdnm')              # gdnm = gm（GM-1）；gdnm2 = GM-2（MEM 读出归一化）
+w = build(V)
+m = w.model
 n = sum(p.numel() for p in m.parameters())
 sd_keys = [k_ for k_ in m.state_dict() if 'codebook' in k_]
 mem_keys = [k_ for k_ in m.state_dict() if '.attn.mem.' in k_]
-c2 = n <= G.GDN_PARAMS and len(sd_keys) == 1 and len(mem_keys) == 5 * 4
+exp_mem = 5 * (4 if V == 'gdnm' else 5)                   # 每层的 MEM 张量数：gm 是 4，gm2 多一个门 → 5
+c2 = n <= G.GDN_PARAMS and len(sd_keys) == 1 and len(mem_keys) == exp_mem
 ok &= c2
-print('2) 参数 %s（GDN 的 %.1f%%）| 码本在 state_dict 里出现 %d 次 | MEM 头的张量 %d 个（5 层 × 4：c_proj / k_extra / W_out / out_proj）→ %s' % (
-    f'{n:,}', n / G.GDN_PARAMS * 100, len(sd_keys), len(mem_keys), 'PASS' if c2 else 'FAIL'))
+print('2) %s：参数 %s（GDN 的 %.1f%%）| 码本在 state_dict 里出现 %d 次 | MEM 头的张量 %d 个（5 层 × %d）→ %s' % (
+    V, f'{n:,}', n / G.GDN_PARAMS * 100, len(sd_keys), len(mem_keys), exp_mem // 5, 'PASS' if c2 else 'FAIL'))
 
-w = G.FlaMemWrapper(m).to(DEV)
+w = w.to(DEV)
 w.train()
 ids = torch.randint(1, G.VOC, (4, 129), device=DEV)
 with torch.autocast('cuda', dtype=torch.bfloat16):

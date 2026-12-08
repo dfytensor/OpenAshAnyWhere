@@ -25,6 +25,11 @@ def build(arch):
         #   动机与设计见 REPORT「📐 预注册：GM-1」。
         import baseline_gdn_mem
         return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem())
+    if arch == 'gdnm2':
+        # GM-2（2026-12-09）：与 gdnm 只差一处——MEM 读出按 OpenASH 的 _kv_out 口径归一化后再进残差（106,014,748，GDN 的 99.7%）。
+        #   见 REPORT「📐 预注册：GM-2」。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True))
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())
