@@ -20,6 +20,11 @@ VOC, HID, HEADS, LAYERS = 23004, 768, 8, 12
 
 
 def build(arch):
+    if arch == 'gdnm':
+        # GM-1（2026-12-08）：官方 FLA GDN 的主干 + OpenASH 的 MEM 头旁路（baseline_gdn_mem.py），等规模 106,014,268（GDN 的 99.7%）。
+        #   动机与设计见 REPORT「📐 预注册：GM-1」。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem())
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())
