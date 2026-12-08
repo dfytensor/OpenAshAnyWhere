@@ -23,8 +23,9 @@ assert O._TRITON_FUSE and O._CE_BF16_BWD and O._FLA_BF16_IN and O._CE_BF16_GEMM,
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
 DEV = 'cuda'
+ARCH = os.environ.get('HOT_ARCH', 'v53dmk')          # 默认 = 此前的行为；LEAN 之后用 HOT_ARCH=v53dy HOT_FUSED=1 看精简版
 torch.manual_seed(2024)
-m = build('v53dmk').to(DEV)
+m = build(ARCH).to(DEV)
 m.train()
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')
 if stream.device.type != 'cpu':
@@ -34,7 +35,8 @@ del stream
 X, Y = win[:, :-1].contiguous(), win[:, 1:].contiguous()
 del win
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
-opt = torch.optim.AdamW(m.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.01)
+opt = torch.optim.AdamW(m.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.01,
+                        fused=os.environ.get('HOT_FUSED', '0') == '1')
 
 
 def step():
@@ -147,7 +149,8 @@ for it in range(2):
         tot_phase[phase] += us / 1e3 / 2
 
 NROWS = int(os.environ.get('HOT_ROWS', '45'))
-print('torch %s | 一步 = 前向 + 反向 + 裁剪 + AdamW，bs32×384，四个加速开关全开；两步各自单独剖析后取平均' % torch.__version__)
+print('torch %s | %s | 一步 = 前向 + 反向 + 裁剪 + AdamW（%s），bs32×384，六个加速开关全开；两步各自单独剖析后取平均' % (
+    torch.__version__, ARCH, '融合' if os.environ.get('HOT_FUSED', '0') == '1' else '普通'))
 print('kernel 直接求和：%.1f ms/步，%.0f 次/步 | 经算子挂接的合计：fwd %.1f | bwd %.1f | opt %.1f | 共 %.1f ms/步' % (
     k_direct[0] / 1e3 / 2, k_direct[1] / 2, tot_phase['fwd'], tot_phase['bwd'], tot_phase['opt'], sum(tot_phase.values())))
 for phase in ('fwd', 'bwd', 'opt'):
