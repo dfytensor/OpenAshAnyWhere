@@ -1,0 +1,12 @@
+[fastdata] loaded flat cache in 37s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== 1. 前向与梯度对 base ===
+   base        loss 10.1918907166（逐位相同）| 梯度逐位相同 203/203 | 最大相对差 0.00e+00（head_score.weight）
+   +skip       loss 10.1918907166（逐位相同）| 梯度逐位相同 203/203 | 最大相对差 0.00e+00（head_score.weight）
+   +skip+tf4   loss 10.1918907166（逐位相同）| 梯度逐位相同 203/203 | 最大相对差 0.00e+00（head_score.weight）
+
+=== 2. 完整训练步耗时（bs32×384 = 12288 token；第 2–8 轮中位数）===
+   base         141.9 ms  每轮 141.4–142.6  | 峰值显存 9.40 GB
+   +skip        138.8 ms  每轮 138.2–139.1  | 峰值显存 9.40 GB
+   +skip+tf4    130.2 ms  每轮 129.7–130.3  | 峰值显存 9.21 GB
+   读出免转换：-3.1 ms（-2.2%）| TF4：-8.7 ms（-6.3%）| 两项合计：-11.8 ms（-8.3%）
+TF4 SPEED TEST DONE

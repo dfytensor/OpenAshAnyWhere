@@ -1,0 +1,8 @@
+[fastdata] loaded flat cache in 41s (sha256 21s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+arch v53dmk | flags: CEB=True TF=True FP=True FB=True CG=True TF2=True TF3=True TF4=False
+1) loss 10.1857166290 | grad-hash cf8cee77cf253ec4 (348 tensors)
+2) hidden2-hash e7bed9c3e03998f9 | mean 0.0070600254
+3) decode60-hash fca5eaf1bafaa4a9 | mean 0.0009258534 | argmax-hash 2ae67db81fa7c45c
+peak VRAM 9.55 GB
+HASH FUSED STEP DONE
+exit=0

@@ -1,0 +1,13 @@
+用例                             | 前向     | 梯度相对 L2 偏差（最大绝对差）                                                                                        | 结论
+MoE mix B2 S17 D768            | 3.4e-08 | ge1 0.0e+00 (线 1e-06) ; ge2 0.0e+00 (线 1e-06) ; gw1 1.3e-07 (线 1e-05) ; gw2 1.5e-07 (线 1e-05)            | PASS
+MoE mix B4 S128 D768           | 3.5e-08 | ge1 0.0e+00 (线 1e-06) ; ge2 0.0e+00 (线 1e-06) ; gw1 1.3e-07 (线 1e-05) ; gw2 1.3e-07 (线 1e-05)            | PASS
+MoE mix B2 S384 D768           | 3.5e-08 | ge1 0.0e+00 (线 1e-06) ; ge2 0.0e+00 (线 1e-06) ; gw1 1.3e-07 (线 1e-05) ; gw2 1.2e-07 (线 1e-05)            | PASS
+MoE mix B3 S65 D192            | 3.5e-08 | ge1 0.0e+00 (线 1e-06) ; ge2 0.0e+00 (线 1e-06) ; gw1 1.1e-07 (线 1e-05) ; gw2 1.1e-07 (线 1e-05)            | PASS
+conv block B2 S37 D64 K4       | 1.9e-08 | gxn 0.0e+00 (线 1e-04) ; gw 1.7e-03 (线 3e-03) ; gg 1.0e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 100.00%
+conv block B2 S384 D768 K4     | 2.2e-08 | gxn 7.3e-07 (线 1e-04) ; gw 1.7e-03 (线 3e-03) ; gg 1.7e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 100.00%
+conv block B3 S129 D96 K4      | 2.2e-08 | gxn 0.0e+00 (线 1e-04) ; gw 1.6e-03 (线 3e-03) ; gg 1.3e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 100.00%
+conv block B2 S64 D768 K3      | 2.1e-08 | gxn 0.0e+00 (线 1e-04) ; gw 1.7e-03 (线 3e-03) ; gg 1.1e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 100.00%
+conv block B1 S1024 D768 K4    | 2.2e-08 | gxn 0.0e+00 (线 1e-04) ; gw 1.7e-03 (线 3e-03) ; gg 1.3e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 99.97%
+conv block B2 S384 D768 K2     | 1.9e-08 | gxn 0.0e+00 (线 1e-04) ; gw 1.7e-03 (线 3e-03) ; gg 1.6e-07 (线 1e-04)                                      | PASS  | 权重梯度：融合值舍成 bf16 后与 eager 逐元素相同 99.93%
+
+FUSED GLUE OPS TEST PASS

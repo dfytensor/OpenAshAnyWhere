@@ -7,6 +7,7 @@
    用法：OPENASH_...=1 python hash_fused_step.py [起始偏移=1000]
 """
 import hashlib
+import os
 import sys
 
 import torch
@@ -20,8 +21,9 @@ from train_ab import build                                         # noqa: E402
 torch.backends.cuda.matmul.allow_tf32 = True                       # 与 train_ab.py 一致
 torch.backends.cudnn.allow_tf32 = True
 DEV = 'cuda'
+ARCH = os.environ.get('HASH_ARCH', 'v53dmk')          # 默认 = 此前的行为；精简版用 HASH_ARCH=v53dy（run_hash_dy.sh）
 torch.manual_seed(2024)
-m = build('v53dmk').to(DEV)
+m = build(ARCH).to(DEV)
 m.train()
 named = list(m.named_parameters())
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')
@@ -30,9 +32,10 @@ batch = torch.stack([stream[s:s + 900] for s in range(off, off + 32 * 1000, 1000
 del stream
 X = batch[:, :384]
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
-print('flags: CEB=%s TF=%s FP=%s FB=%s CG=%s' % (
-    O._CE_BF16_BWD, O._TRITON_FUSE, O._FUSE_FLAPACK,
-    getattr(O, '_FLA_BF16_IN', False), getattr(O, '_CE_BF16_GEMM', False)))
+print('arch %s | flags: CEB=%s TF=%s FP=%s FB=%s CG=%s TF2=%s TF3=%s TF4=%s' % (
+    ARCH, O._CE_BF16_BWD, O._TRITON_FUSE, O._FUSE_FLAPACK,
+    getattr(O, '_FLA_BF16_IN', False), getattr(O, '_CE_BF16_GEMM', False), getattr(O, '_TRITON_FUSE2', False),
+    getattr(O, '_FUSE3', False), getattr(O, '_TRITON_FUSE4', False)))
 
 
 def h(t):

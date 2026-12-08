@@ -255,7 +255,8 @@ if _HAS_TRITON:
         tgt = 0.0
         for start in range(0, V, BLOCK):
             offs = start + tl.arange(0, BLOCK)
-            x = tl.load(X + row * V + offs, mask=offs < V, other=float('-inf'))
+            # v5.6-TF4a：X 可以是 fp32，也可以是 bf16（bf16 → fp32 的读入是精确的，两种输入下结果逐位相同）
+            x = tl.load(X + row * V + offs, mask=offs < V, other=float('-inf')).to(tl.float32)
             mn = tl.maximum(m, tl.max(x, axis=0))
             s = s * tl.exp(m - mn) + tl.sum(tl.exp(x - mn), axis=0)
             m = mn
@@ -272,7 +273,7 @@ if _HAS_TRITON:
         s = 0.0
         for start in range(0, V, BLOCK):
             offs = start + tl.arange(0, BLOCK)
-            x = tl.load(X + row * V + offs, mask=offs < V, other=float('-inf'))
+            x = tl.load(X + row * V + offs, mask=offs < V, other=float('-inf')).to(tl.float32)
             mn = tl.maximum(m, tl.max(x, axis=0))
             s = s * tl.exp(m - mn) + tl.sum(tl.exp(x - mn), axis=0)
             m = mn
@@ -280,17 +281,18 @@ if _HAS_TRITON:
         for start in range(0, V, BLOCK):
             offs = start + tl.arange(0, BLOCK)
             mask = offs < V
-            x = tl.load(X + row * V + offs, mask=mask, other=float('-inf'))
+            x = tl.load(X + row * V + offs, mask=mask, other=float('-inf')).to(tl.float32)
             p = tl.exp(x - lse)
             p = tl.where(offs == t, p - 1.0, p)
             tl.store(P + row * V + offs, p.to(P.dtype.element_ty), mask=mask)
 
 
 def lse_gather(logits, targets):
-    """logits (M, V) fp32 连续；targets (M,)。返回 (logsumexp (M,), 目标 logit (M,))，都是 fp32。"""
+    """logits (M, V) fp32 或 bf16（v5.6-TF4a），连续；targets (M,)。返回 (logsumexp (M,), 目标 logit (M,))，都是 fp32。"""
     M, V = logits.shape
-    if not (TRITON_OK and logits.is_cuda and logits.dtype == torch.float32 and logits.is_contiguous()
+    if not (TRITON_OK and logits.is_cuda and logits.dtype in (torch.float32, torch.bfloat16) and logits.is_contiguous()
             and targets.is_contiguous() and targets.device == logits.device):
+        logits = logits.float()
         return torch.logsumexp(logits, dim=-1), logits.gather(1, targets[:, None]).squeeze(1).float()
     lse, tgt = torch.empty(M, dtype=torch.float32, device=logits.device), torch.empty(M, dtype=torch.float32, device=logits.device)
     _lse_gather_kernel[(M,)](logits, targets, lse, tgt, V, BLOCK=1024, num_warps=4)
@@ -298,10 +300,11 @@ def lse_gather(logits, targets):
 
 
 def softmax_minus_onehot(logits, targets, dtype=torch.bfloat16):
-    """softmax(logits) − onehot(targets)，按 dtype 舍入后返回 (M, V)。"""
+    """softmax(logits) − onehot(targets)，按 dtype 舍入后返回 (M, V)。logits 可以是 fp32 或 bf16（v5.6-TF4a）。"""
     M, V = logits.shape
-    if not (TRITON_OK and logits.is_cuda and logits.dtype == torch.float32 and logits.is_contiguous()
+    if not (TRITON_OK and logits.is_cuda and logits.dtype in (torch.float32, torch.bfloat16) and logits.is_contiguous()
             and targets.is_contiguous() and targets.device == logits.device and dtype in (torch.bfloat16, torch.float32)):
+        logits = logits.float()
         p = torch.softmax(logits, dim=-1)
         p.scatter_add_(1, targets[:, None], p.new_full((M, 1), -1.0))
         return p.to(dtype)

@@ -3656,6 +3656,45 @@ L=2048 逐位置探针：整体 7.504 对 7.448（+0.75%）；位置 0–383：8
 **归档**：`verdict_lean2.out`、`v35_release/results/longrange_results_lean_dy.json`、`v35_release/results/pos2048_lean_dy.json`、`probe_lean2_bench.out`、`probe_pos2048.out`、`diag_lean2_curves.out`、`profile_dy.out`；权重 `E:\OpenASH_loom\full_v53dy_80k\model.pt`（105,494,237）；续训存档约 1.2 GB 仍在 E: 盘。
 
 
+### 🚀 第五批压耗时：读出免转换、交叉熵直接读 bf16、短卷积块融合（v5.6-TF4 / TF5，2026-12-08 上午）——dy 追平 GDN 的每步耗时
+
+LEAN-2 之后对 dy 的一步做了剖析（`profile_dy.out`，torch.profiler，kernel 时间 138 ms）：主记忆 FLA 23.0、FFN 27.4、交叉熵与输出头 21.6、侧记忆 FLA 与融合打包 6.5、优化器与裁剪 4.8、小矩阵乘约 13、逐元素胶水约 42。dy 比 GDN 慢的 18.6 ms 不在 FLA（dy 的 FLA 比 GDN 少 20 ms），而在 FFN（+12）、胶水（+10）与侧记忆（+6.5）。这一批只动胶水里最大的几块。
+
+| 项 | 开关 | 内容 | 省多少（同进程） | 数值 |
+|---|---|---|---|---|
+| 读出免转换 | 无（逐位不变） | `pure_read` 路径上 FLA 的输出先 `o.float()` 再被 autocast 转回 bf16，是一次无损往返；跳过它 | −3.1 ms（−2.2%） | dy 的 loss、203 个梯度、续块、60 步解码指纹逐位相同 |
+| TF4a | `OPENASH_TRITON_FUSE4` | 交叉熵的逐行 kernel 直接读 bf16 的 logits，不再先拷成 fp32（前向、反向各省一次整块拷贝） | 与 TF4b 合计 −8.7 ms（−6.3%） | bf16 → fp32 的读入是精确的，前向逐位不变 |
+| TF4b | 同上 | 前向算出的 bf16 logits 直接留给反向，不再按 4096 分块重算 | | dy 上梯度也逐位相同（203/203）；峰值显存 9.40 → 9.21 GB |
+| TF5 | `OPENASH_TRITON_FUSE5` | 短卷积块（卷积 + silu + 门 + 残差）融成前向 1 个 + 反向 2 个 kernel（`fused_glue_ops.conv_block`） | −5.4 ms（−4.2%） | 见下 |
+| MoE 加权求和融合 | 不接入 | 两个专家的输出与「乘 + 加」链融成一个 kernel | **+0.2 ms（没有收益）** | 数值逐位相同；内核留作负结果存档 |
+
+**TF5 的数值（如实）**：前向在模型里逐位相同（dy 的 loss、续块、解码指纹不变）；单元测试对参考实现在 6 种形状上相对差 2e-8。梯度：203 个张量里 74 个有差别；|g| > 1e-2 的 32 个里中位数 5e-5；5 个短卷积权重差 1.6e-3 ~ 1.9e-3——**这恰好是 bf16 舍入的量级，而且不是融合内核更差，是更好**：eager 路径里卷积跑在 bf16 上，权重的梯度先被舍成 bf16 再转回 fp32 才交给优化器；融合内核给的是 fp32 的和。单元测试验证了解释本身：把融合值舍成 bf16，与 eager 的梯度逐元素相同（99.93%–100%）。这是现有路径里一处一直存在的精度缺陷（`test_fused_glue_ops.out`）。300 步配对训练与 TF4 路径无法区分（末 100 步均值 4.36328 对 4.36335；`test_tf5_speed.out`）。
+
+**耗时（同进程交替，完整训练步，bs32×384；`timing_dy_tf5.out`）**
+
+| 模型 | TF3 配置 | TF5 配置（八个开关全开） | 对 GDN |
+|---|---|---|---|
+| dy | 140.4 ms | **123.5 ms** | **1.01 倍** |
+| dx | 148.8 ms | 131.9 ms | 1.08 倍 |
+| dmn | 200.0 ms | 184.2 ms | 1.51 倍 |
+| GDN | 121.8 ms | 122.0 ms | 1 |
+
+- dy 比 dmn 快 33.0%；从默认路径算，419.7 → 123.5 ms（−71%）；对 GDN 从 3.25 倍到 **1.01 倍**。
+- TF4 与 TF5 的卷积块对 dmn、dx 同样生效（dmn 200 → 184，dx 149 → 132）。
+- 之后再开任何链，dmk 一侧的数值路径是八个开关：`OPENASH_CE_BF16_BWD=1 OPENASH_TRITON_FUSE=1 OPENASH_FLA_BF16_IN=1 OPENASH_CE_BF16_GEMM=1 OPENASH_TRITON_FUSE2=1 OPENASH_TRITON_FUSE3=1 OPENASH_TRITON_FUSE4=1 OPENASH_TRITON_FUSE5=1` + `OPENASH_CE_FWD_CHUNK=1024 OPENASH_CE_BWD_CHUNK=4096` + `--fused_adam`。TF4 在 dy 与 dmk 上都逐位不变（dmk：loss、348 个梯度、续块、60 步解码的指纹与 TF3 的存档逐字节相同，`hash_fused_step_lean5_tf4_dmk.out`），可以直接接到已有配置上；TF5 只差 fp32 末位（卷积权重的梯度更精确；dmk 在 TF5 配置下 loss、续块、解码指纹不变，梯度哈希 cf8cee77cf253ec4 → aa13e167bfd47e29），按第四节量出的离散度，同一对比的两条臂仍须用同一组开关。dmk 在 TF5 配置下的指纹首次存档（`hash_fused_step_lean5_tf5_dmk.out`），dy 在 TF3 / TF4 / TF5 三种配置下的指纹在 `hash_dy_step_lean5_*.out`。
+
+**dy 现在（TF5 配置）每步 122 ms 的去向（`profile_dy_v53dy_tf5.out`）**：主记忆 FLA 23.0 | FFN 27.8（约 140 TFLOPS，已贴近这块卡的 bf16 峰值）| 交叉熵与输出头 12.8（21.6 → 12.8）| 优化器与裁剪 5.0 | 侧记忆 FLA 与融合打包 6.5 | 小矩阵乘约 11 | 逐元素胶水约 36（42 → 36）。胶水里最大的一块是残差加法与 MoE 内部的梯度累加（约 16 ms：反向里 60 次 fp32↔bf16 转换、30 次加、30 次原地加），其余是读出路径的拷贝、`shared_cast` 反向的六路求和、侧记忆输入的归一化与门、打包反向的归约。再往下压要动反向的加法结构。
+
+**过程中的返工（如实）**
+1. TF4b 的第一版在 `torch.no_grad()` 块里用 `is_grad_enabled()` 判断「是不是训练」，那里永远是 False，于是 logits 根本没留下来。指纹逐位相同所以没暴露，是峰值显存纹丝不动才让我起疑。
+2. MoE 融合内核的第一版把两个独立的权重张量当成一块 (M, 2) 的内存来读（越界），前向偏了 65%–98%。单元测试在它接进模型之前拦下。
+3. 卷积块内核的三处掩码广播写错（(64,) 对 (1, 128)）、反向里块内部分和的归约维写错、参考实现把 `Conv1d` 的权重当成了四维——都是单元测试第一轮报出来的。
+4. 我从第一版剖析表里估 MoE 融合能省 2–3 ms，实测 +0.2 ms。剖析表里那几个 mul / add kernel 很便宜，估多了；已从模型里移除，不留无用路径。
+5. 报告初稿里把优化器与裁剪记成 2.7 ms：融合 AdamW 在两个被剖析的步里分别落进了「反向」与「优化」两栏，合计 4.8 ms 才是每步的值；相应地胶水是约 42 ms 而不是 44。提交前核对时改正。
+
+**归档**：`test_tf4_speed.out`、`test_tf5_speed.out`、`test_tf5_speed_with_moe.out`、`test_fused_glue_ops.out`、`timing_dy_tf5.out`、`profile_dy.out`（TF3）、`profile_dy_v53dy_tf5.out`、`hash_dy_step_*.out`、`hash_fused_step_lean5_*.out`；代码 `fused_glue_ops.py`、`fused_hot_ops.py`、`open_ash_v3.py`（`_pure_bf16`、`FusedCrossEntropy`、`DecoderLayer.forward`、`MoEFeedForward`）；脚本 `test_fused_glue_ops.py`、`test_tf4_speed.py`、`test_tf5_speed.py`、`run_lean5_checks.sh`、`run_hash_dy.sh`、`run_timing_dy.sh`、`run_profile_dy.sh`、`profile_hot_ops.py`（`HOT_ARCH` / `HOT_FUSED`）。
+
+
 ### 🏁 阶段收官摘要（2026-11-14，kv192 时代 / v53 系冲刺归档——已被上方 kv256 与等规模两代超越）
 
 ### 下一步（kv192 时代存档清单）

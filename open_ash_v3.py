@@ -50,6 +50,29 @@ _FUSE3 = os.environ.get('OPENASH_TRITON_FUSE3', '0') == '1'
 _TRITON_FUSE2 = os.environ.get('OPENASH_TRITON_FUSE2', '0') == '1'
 if _TRITON_FUSE2:
     import fused_hot_ops as _fused2
+# v5.6-TF4（2026-12-08）：第五批——交叉熵不再把 bf16 的 logits 拷成 fp32（逐行 kernel 直接读 bf16，v5.6-TF4a），并把前向算出的
+#   bf16 logits 留给反向（v5.6-TF4b，省掉反向里按 4096 分块的重算）。默认关闭 = 此前所有配置逐位不变；设计上在
+#   OPENASH_CE_BF16_BWD=1 + OPENASH_CE_BF16_GEMM=1 + OPENASH_TRITON_FUSE2=1 之上启用。前向逐位不变（bf16 → fp32 的读入是精确的）；
+#   反向用的 logits 从「反向重算」变成「前向算的」，只可能差 bf16 末位。多占 N × 词表 × 2 字节显存（12288 行约 0.57 GB）。
+_TRITON_FUSE4 = os.environ.get('OPENASH_TRITON_FUSE4', '0') == '1'
+# v5.6-TF5（2026-12-08）：第五批胶水融合（fused_glue_ops.py）：短卷积块（卷积 + silu + 门 + 残差，conv_block）。
+#   默认关闭 = 此前所有配置逐位不变；OPENASH_TRITON_FUSE5=1 时启用，设计上在 TF3 / TF4 之上。
+#   只差 fp32 末位（单元测试：前向相对差 2e-8）；卷积权重的梯度不再经过 bf16 舍入——eager 路径里卷积跑在 bf16 上，
+#   权重梯度先被舍成 bf16 再转回 fp32，融合内核给的是 fp32 的和（test_fused_glue_ops.py 验证了前者恰是后者的 bf16 舍入）。
+#   同批试过的 MoE 加权求和融合（moe2_mix）数值逐位相同但每步 +0.2 ms，没有接入模型。
+_FUSE5 = os.environ.get('OPENASH_TRITON_FUSE5', '0') == '1'
+if _FUSE5:
+    import fused_glue_ops as _fused5
+_FUSE5_CONV = True       # 运行时可切，只为同进程 A/B 计时（test_tf5_speed.py）
+# 读出免转换（见 _pure_bf16）逐位不变，不需要开关；留这个变量只为同进程 A/B 计时（test_tf4_speed.py 在运行时切换）。
+_PURE_SKIP = True
+
+
+def _pure_bf16(att):
+    """pure_read 路径上，FLA 输出的 o 在 autocast 下的唯一消费者是 einsum(o, W_out_state)——autocast 会把两边的输入都转成 bf16，
+    所以先 o.float() 再被转回 bf16 是一次无损的往返。满足这些条件时跳过它，数值逐位不变（hash_dy_step 验证）。"""
+    return (_PURE_SKIP and att.pure_read and not att.kv_ogate and not (att.kv_v_dim is not None and att.kv_v_dim > att.kv_dh)
+            and att.kv_dh > att.d_head and torch.is_autocast_enabled())
 
 
 def _use_fused(x):
@@ -781,7 +804,7 @@ class MaxStateSuper(torch.nn.Module):
                     _f2r = (_TRITON_FUSE2 and _FLA_BF16_IN and _fused2.TRITON_OK and o.dtype == torch.bfloat16
                             and self.state_split and not self.pure_read and not self.kv_ogate
                             and self.o_read.shape[-1] == self.kv_dh)
-                    if _FLA_BF16_IN and not _f2r:
+                    if _FLA_BF16_IN and not _f2r and not _pure_bf16(self):
                         o = o.float()                        # 下游（读出、混合、输出门）照旧在 fp32 里算
                 # o (B,S,H,kv_dh) → gen_model 布局 (B,d_head,S,H)
                 _f2k = False
@@ -1143,6 +1166,8 @@ class MoEFeedForward(torch.nn.Module):
         topv, topi = w.topk(self.topk, dim=-1)
         topv = topv / (topv.sum(-1, keepdim=True) + 1e-9)
         if self.topk >= len(self.experts) and _FUSE3 and getattr(self, 'fast_all_selected', True):
+            # （v5.6-TF5 里试过把下面这两遍「乘 + 加」融成一个 kernel：数值逐位相同，但同进程实测每步 +0.2 ms，没有收益，
+            #   内核留在 fused_glue_ops.moe2_mix 作负结果存档，不接入模型。见 REPORT「第五批」。）
             # v5.6（2026-12-07，OPENASH_TRITON_FUSE3）：全部专家都被选中（topk ≥ 专家数；dmk 是 2 选 2）时的等价写法。
             #   此时每个 msk 恒为 1，乘以它是精确的恒等运算；省掉 msk 与 (x * msk)（每层前向 4 个、反向 8 个
             #   在整块隐藏态上的逐元素 kernel）。wt 的算法与通用路径逐字相同——注意 topv 是按大小排序的，
@@ -1295,15 +1320,24 @@ class DecoderLayer(torch.nn.Module):
                         sub_state = (state[0], state[1])
                 xn_c = xn.transpose(1, 2)                          # (B, D, S)
                 kc = self.short_conv.kernel_size[0]
+                _cfused = False
                 if conv_buf is not None and xn.shape[1] == 1:
                     cat = torch.cat([conv_buf, xn_c], dim=2)       # (B, D, buf+1)
                     # 最后一个输出位 = 真实 token 的因果卷积（tap 对齐：最新 token 用 w3）
                     xc = self.short_conv(cat)[:, :, cat.shape[2] - 1][:, :, None]
                     new_buf = cat[:, :, -(kc - 1):]
+                elif (_FUSE5 and _FUSE5_CONV and _fused5.TRITON_OK and torch.is_autocast_enabled()
+                      and xn.dtype == torch.float32 and xn.is_contiguous()):
+                    # v5.6-TF5（OPENASH_TRITON_FUSE5）：短卷积块（卷积 + silu + 门 + 残差）融成一个前向 kernel + 两个反向 kernel
+                    #   （fused_glue_ops.conv_block）。状态里的卷积缓冲照旧取自输入（与 eager 路径是同一批值），只是不再为它物化整块转置。
+                    new_buf = xn_c[:, :, -(kc - 1):]
+                    xn = _fused5.conv_block(xn, self.short_conv.weight, self.conv_gate)
+                    _cfused = True
                 else:
                     xc = self.short_conv(xn_c)[:, :, :xn.shape[1]]
                     new_buf = xn_c[:, :, -(kc - 1):]
-                xn = xn + torch.nn.functional.silu(xc.transpose(1, 2)) * (1 + self.conv_gate)
+                if not _cfused:
+                    xn = xn + torch.nn.functional.silu(xc.transpose(1, 2)) * (1 + self.conv_gate)
             else:
                 new_buf = None
                 sub_state = state
@@ -1351,9 +1385,21 @@ class FusedCrossEntropy(torch.autograd.Function):
                 xb = x.to(torch.get_autocast_dtype('cuda'))
             else:
                 wb, xb = weight, x
+            # v5.6-TF4a：逐行 kernel 直接读 bf16 的 logits，省掉整块的 fp32 拷贝；v5.6-TF4b：把前向算出的这块 logits 留给反向，省掉反向的重算
+            #   （只在训练里留：评测的前向不需要，不多占显存）。
+            _t4a = (_TRITON_FUSE4 and _TRITON_FUSE2 and _fused2.TRITON_OK
+                    and xb.dtype == torch.bfloat16 and wb.dtype == torch.bfloat16)
+            _t4b = _t4a and _CE_BF16_BWD and _CE_BF16_GEMM and any(ctx.needs_input_grad)   # 这里在 no_grad 块内，不能用 is_grad_enabled() 判断
+            keep = torch.empty((N, weight.shape[0]), dtype=xb.dtype, device=x.device) if _t4b else None
             for s in range(0, N, chunk_size):
                 e = min(s + chunk_size, N)
-                logits = (xb[s:e] @ wb.t()).float()
+                if _t4b:
+                    logits = keep[s:e]
+                    torch.mm(xb[s:e], wb.t(), out=logits)
+                elif _t4a:
+                    logits = xb[s:e] @ wb.t()
+                else:
+                    logits = (xb[s:e] @ wb.t()).float()
                 if _TRITON_FUSE2 and _fused2.TRITON_OK:      # v5.6-TF2：logsumexp + 目标 logit 融成一个逐行 kernel
                     l_, t_ = _fused2.lse_gather(logits, targets[s:e])
                 else:
@@ -1361,13 +1407,15 @@ class FusedCrossEntropy(torch.autograd.Function):
                     t_ = logits.gather(1, targets[s:e, None]).squeeze(1).float()
                 lse[s:e] = l_
                 loss = loss + (l_ - t_).sum()
-        ctx.save_for_backward(x, weight, targets, lse)
+        ctx.save_for_backward(x, weight, targets, keep if keep is not None else lse)
         ctx.chunk_size = chunk_size
         return loss / N
 
     @staticmethod
     def backward(ctx, g):
         x, weight, targets, lse = ctx.saved_tensors
+        # v5.6-TF4b：第四个保存的张量是前向留下的 bf16 logits（二维）；否则是旧路径里的 lse（一维，反向里本就不用的占位）
+        keep = lse if (lse is not None and lse.dim() == 2) else None
         N, d = x.shape
         scale = float(g) / N   # forward 返回 mean，这里补 1/N
         if _CE_BF16_BWD:
@@ -1383,7 +1431,10 @@ class FusedCrossEntropy(torch.autograd.Function):
             for s in range(0, N, _CE_BWD_CHUNK):
                 e = min(s + _CE_BWD_CHUNK, N)
                 xc = x[s:e].to(gd)
-                logits = (xc @ wb.t()).float()
+                if keep is not None:                      # v5.6-TF4b：直接用前向留下的 bf16 logits
+                    logits = keep[s:e]
+                else:
+                    logits = (xc @ wb.t()).float()
                 if _TRITON_FUSE2 and _fused2.TRITON_OK:      # v5.6-TF2：softmax − onehot + 舍入融成一个逐行 kernel
                     pb = _fused2.softmax_minus_onehot(logits, targets[s:e], gd)
                 else:
