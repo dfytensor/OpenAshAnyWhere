@@ -90,6 +90,8 @@ def load_model(key):
                      ('full_v53dx_80k', 'v53dx'),
                      # LEAN-2（2026-12-08）：dx + 满秩词嵌入，80k
                      ('full_v53dy_80k', 'v53dy'),
+                     # FAIR-1（2026-12-08）：公平配方对局（bs32、同数据顺序、160k 步）——OpenASH 一侧的候选
+                     ('full_v53dy_160k', 'v53dy'), ('full_v53dx_160k', 'v53dx'), ('full_v53dmn_160k', 'v53dmn'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

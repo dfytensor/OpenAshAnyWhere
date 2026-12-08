@@ -22,7 +22,10 @@ torch.backends.cuda.matmul.allow_tf32 = True
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
 ROOT = '/mnt/e/OpenASH_loom'
 ARCH_OF = {'full_v53dmn_80k': 'v53dmn', 'full_v53dmk_80k_g3': 'v53dmk', 'full_v53dmk_80k': 'v53dmk', 'full_gdn_160k': 'gdn',
-           'full_v53dx_80k': 'v53dx', 'full_v53dy_80k': 'v53dy'}
+           'full_v53dx_80k': 'v53dx', 'full_v53dy_80k': 'v53dy',
+           # FAIR-1（2026-12-08）：公平配方对局
+           'full_v53dy_160k': 'v53dy', 'full_v53dx_160k': 'v53dx', 'full_v53dmn_160k': 'v53dmn', 'full_v53dmk_160k': 'v53dmk',
+           'full_gdn_bs32_160k': 'gdn', 'full_gdn_320k': 'gdn'}
 KEYS = [k.strip() for k in os.environ.get('BENCH_KEYS', '').split(',') if k.strip()]
 assert KEYS, 'BENCH_KEYS is required'
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')

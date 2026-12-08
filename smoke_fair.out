@@ -1,0 +1,23 @@
+== gdn: exit=0 | params: params: 106,293,052
+[gdn] step     1 | loss 10.169 | lr 3.75e-07 | 4277 ms/step
+[gdn] step   100 | loss 7.738 | lr 3.75e-05 | 163 ms/step
+[gdn] step   200 | loss 5.575 | lr 7.50e-05 | 143 ms/step
+[gdn]   >> val 4.3676 | ppl 78.85
+[gdn]   >> val @ 1024: 4.3421 | ppl 76.87
+[gdn]   >> val @ 2048: 4.3460 | ppl 77.17
+[gdn] step   300 | loss 4.728 | lr 1.12e-04 | 146 ms/step
+[gdn]   resume state saved (step 300)
+[gdn] stop_after=300 reached - exiting without final artifacts (test-only)
+   gdn SMOKE FAIL
+== v53dy: exit=0 | params: params: 105,494,237
+[v53dy] step     1 | loss 10.198 | lr 3.75e-07 | 5005 ms/step
+[v53dy] step   100 | loss 8.757 | lr 3.75e-05 | 174 ms/step
+[v53dy] step   200 | loss 6.006 | lr 7.50e-05 | 150 ms/step
+[v53dy]   >> val 4.7989 | ppl 121.38
+[v53dy]   >> val @ 1024: 4.7781 | ppl 118.88
+[v53dy]   >> val @ 2048: 4.7848 | ppl 119.68
+[v53dy] step   300 | loss 5.322 | lr 1.12e-04 | 158 ms/step
+[v53dy]   resume state saved (step 300)
+[v53dy] stop_after=300 reached - exiting without final artifacts (test-only)
+   v53dy SMOKE FAIL
+FAIR SMOKE FAIL

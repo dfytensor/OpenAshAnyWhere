@@ -827,6 +827,12 @@ def main():
                     help='召回锚定：kv_beta_w/o_mix 向初值的相对 L2 惩罚系数（0=关闭）')
     ap.add_argument('--seq_len', type=int, default=384,
                     help='训练窗长（v5.3 长窗协议：384→1024，同 token 预算下 bs 等比缩减）')
+    # v5.6-ML（2026-12-08）：多长度周期验证——NOPE-1 之后定下的口径「判读以多个检查点、多个长度的均值为准」。
+    #   每次验证在训练窗长之外再评几个长度（逗号分隔；每个长度 256 个验证窗，批大小按 32×384 个 token 等比缩放），
+    #   写进日志的 val_loss_L<长度> 字段。默认空 = 只评训练窗长，与此前全部 run 的行为逐位一致（验证在 no_grad 下进行，
+    #   不改变训练数值，也不消耗采样器与 RNG）。
+    ap.add_argument('--eval_lengths', type=str, default='',
+                    help='周期验证时额外评估的窗长，逗号分隔（如 1024,2048）；默认空 = 只评训练窗长')
     ap.add_argument('--accum', type=int, default=1,
                     help='梯度累积微批数（等效 batch = batch_size × accum；优化步数/调度/Token 量不变）')
     ap.add_argument('--save_every', type=int, default=0,
@@ -860,6 +866,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     L = args.seq_len
+    eval_lengths = [int(x) for x in args.eval_lengths.split(',') if x.strip()]      # v5.6-ML：多长度周期验证（默认空）
 
     torch.manual_seed(2024)
     # 完整性门 + 快速加载（v5.3 启动优化，2026-11-29）：实际被加载的文件每次启动做整文件 SHA-256
@@ -886,19 +893,21 @@ def main():
 
     n_win_eval = 256
     @torch.no_grad()
-    def evaluate(bs=None):
+    def evaluate(bs=None, length=None):
         # v5.3 长窗协议修复：评估批必须随窗长等比缩放（原硬编码 bs=32 在 T=1024 时是训练批的
         #   2.7 倍，每次评估把显存顶到天花板 → 分配器碎片化重试风暴，436ms→6129ms/step 渐进崩溃）
+        l_ = length or L                     # v5.6-ML：length=None 时就是训练窗长，走原来的路径
+        vw = val_win if l_ == L else val_stream.unfold(0, l_ + 1, 1)
         if bs is None:
-            bs = max(2, (32 * 384) // L)
+            bs = max(2, (32 * 384) // l_)
         model.eval()
-        n_win = min(256, val_win.shape[0])
-        stride = max(1, val_win.shape[0] // n_win)
+        n_win = min(256, vw.shape[0])
+        stride = max(1, vw.shape[0] // n_win)
         starts = (torch.arange(0, n_win, device=DEV) * stride)
         tot, cnt = 0.0, 0
         for s in range(0, n_win, bs):
             idx = starts[s:s + bs]
-            win = val_win[idx]
+            win = vw[idx]
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 loss, _ = model.forward_loss(win[:, :-1], win[:, 1:], fused_ce=True)
             tot += loss.item() * win[:, :-1].numel()
@@ -1016,6 +1025,10 @@ def main():
             vl = evaluate()
             log[-1]['val_loss'] = vl
             print(f'[{args.arch}]   >> val {vl:.4f} | ppl {math.exp(min(vl, 20)):.2f}')
+            for l_ in eval_lengths:                     # v5.6-ML：训练窗长之外的周期验证（默认不执行）
+                vl_l = evaluate(length=l_)
+                log[-1]['val_loss_L%d' % l_] = vl_l
+                print(f'[{args.arch}]   >> val @ {l_}: {vl_l:.4f} | ppl {math.exp(min(vl_l, 20)):.2f}')
         if args.save_every and step % args.save_every == 0 and step != args.steps:
             save_verified(model.state_dict(), os.path.join(args.out, f'model_step{step}.pt'))
             print(f'[{args.arch}]   checkpoint saved: model_step{step}.pt')
@@ -1035,6 +1048,7 @@ def main():
     json.dump({'arch': args.arch, 'params': n_params, 'log': log,
                'optim': args.optim,
                'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'val_at_init': val_at_init,
+               'eval_lengths': eval_lengths,
                'optim_hparams': ({'muon_lr': args.muon_lr, 'momentum': args.muon_momentum, 'muon_wd': args.muon_wd,
                                   'ns_backend': args.ns_backend, 'adamw_lr': args.lr, 'adamw_betas': [0.9, 0.95],
                                   'adamw_wd': 0.01, 'source': 'DMuon v0.2.0 (X-Square-Robot), single-GPU wrapper dmuon_single.py'}
