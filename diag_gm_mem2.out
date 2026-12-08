@@ -1,0 +1,20 @@
+[fastdata] loaded flat cache in 33s (sha256 16s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== v53dy@80k ===
+   正常            @384 8.160 | 召回 +1.57 +1.51 +1.09 +0.74 +0.37 | 均值 +1.056
+   MEM 头输出置零  @384 11.311 | 召回 +0.82 +0.63 +0.40 +0.21 -0.07 | 均值 +0.399
+   第 0 层：MEM 读出 RMS 0.0139 | WRITE 读出 RMS 0.1534 | 比值 0.091 | MEM 键里身份段占能量 3.2% | WRITE 键 1.0%
+   第 1 层：MEM 读出 RMS 0.0050 | WRITE 读出 RMS 0.0277 | 比值 0.182 | MEM 键里身份段占能量 1.9% | WRITE 键 0.5%
+   第 2 层：MEM 读出 RMS 0.0344 | WRITE 读出 RMS 0.1126 | 比值 0.305 | MEM 键里身份段占能量 1.9% | WRITE 键 0.6%
+   第 3 层：MEM 读出 RMS 0.0085 | WRITE 读出 RMS 0.0328 | 比值 0.260 | MEM 键里身份段占能量 3.2% | WRITE 键 0.4%
+   第 4 层：MEM 读出 RMS 0.0053 | WRITE 读出 RMS 0.0256 | 比值 0.208 | MEM 键里身份段占能量 2.0% | WRITE 键 0.5%
+=== v53dmn@80k ===
+   正常            @384 8.142 | 召回 +1.51 +1.48 +1.17 +0.72 +0.39 | 均值 +1.051
+   MEM 头输出置零  @384 10.245 | 召回 +0.77 +0.63 +0.47 +0.22 -0.03 | 均值 +0.412
+   第 0 层：MEM 读出 RMS 0.0244 | WRITE 读出 RMS 0.3474 | 比值 0.070 | MEM 键里身份段占能量 1.9% | WRITE 键 2.0%
+   第 1 层：MEM 读出 RMS 0.0097 | WRITE 读出 RMS 0.0455 | 比值 0.214 | MEM 键里身份段占能量 7.8% | WRITE 键 3.9%
+   第 2 层：MEM 读出 RMS 0.0214 | WRITE 读出 RMS 0.0673 | 比值 0.318 | MEM 键里身份段占能量 2.4% | WRITE 键 2.5%
+   第 3 层：MEM 读出 RMS 0.0036 | WRITE 读出 RMS 0.0118 | 比值 0.309 | MEM 键里身份段占能量 5.4% | WRITE 键 2.1%
+   第 4 层：MEM 读出 RMS 0.0070 | WRITE 读出 RMS 0.0256 | 比值 0.273 | MEM 键里身份段占能量 7.5% | WRITE 键 3.0%
+   第 5 层：MEM 读出 RMS 0.0181 | WRITE 读出 RMS 0.0900 | 比值 0.202 | MEM 键里身份段占能量 3.9% | WRITE 键 3.2%
+   第 6 层：MEM 读出 RMS 0.0212 | WRITE 读出 RMS 0.0954 | 比值 0.222 | MEM 键里身份段占能量 2.2% | WRITE 键 2.5%
+DIAG GM MEM2 DONE

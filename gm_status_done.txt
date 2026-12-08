@@ -1,0 +1,23 @@
+gm supervisor: chain not running and not finished -> relaunch 2026-12-08 18:49:12
+gm chain start 2026-12-08 18:49:12
+gm go marker present 2026-12-08 18:49:12
+gm supervisor: chain alive after relaunch 2026-12-08 18:49:16
+gm source integrity gate passed (tracked .py/.sh content == HEAD d4eacb4) 2026-12-08 18:49:46
+gm E: free 5150168 KB（两条臂各约 1.7 GB，顺序执行）2026-12-08 18:49:46
+gm SMOKE start 2026-12-08 18:49:46
+gm SMOKE exit=0 2026-12-08 18:54:13
+gm 40k gate line: 8.526 2026-12-08 18:54:13
+gm gm attempt 1 start 2026-12-08 18:54:35 resume=none
+gm gm passed the 40k gate: val ppl 8.15 (line 8.526) 2026-12-08 20:32:36
+gm gm attempt 1 exit=0 last_step=160000 2026-12-09 01:28:45
+gm gm done (attempt 1) 2026-12-09 01:28:45
+gm result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-09 01:28:45
+gm bench BENCH_KEYS=full_gdnm_160k,full_gdn_bs32_160k,full_v53dmk_160k,full_v53dy_80k
+gm BENCH start 2026-12-09 01:28:45
+gm BENCH exit=0 2026-12-09 01:32:03
+gm POS2048 start 2026-12-09 01:32:03
+gm POS2048 exit=0 2026-12-09 01:34:48
+gm pos2048 archived 2026-12-09 01:34:48
+gm VERDICT start 2026-12-09 01:34:48
+gm VERDICT exit=0 2026-12-09 01:34:48
+gm chain DONE 2026-12-09 01:34:48
