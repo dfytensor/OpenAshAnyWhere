@@ -1,0 +1,29 @@
+sm supervisor: chain not running and not finished -> relaunch 2026-12-09 10:10:06
+sm chain start 2026-12-09 10:10:06
+sm go marker present 2026-12-09 10:10:06
+sm supervisor: chain alive after relaunch 2026-12-09 10:10:10
+sm source integrity gate passed (tracked .py/.sh content == HEAD 865b377) 2026-12-09 10:10:40
+sm E: free 4321172 KB（一条臂约 1.7 GB）2026-12-09 10:10:40
+sm SMOKE start 2026-12-09 10:10:40
+sm SMOKE exit=0 2026-12-09 10:13:33
+sm 40k gate line: 9.807 2026-12-09 10:13:33
+sm dz attempt 1 start 2026-12-09 10:13:52 resume=none
+sm dz passed the 40k gate: val ppl 9.78 (line 9.807) 2026-12-09 12:08:53
+sm dz attempt 1 exit=0 last_step=80000 2026-12-09 14:01:47
+sm dz done (attempt 1) 2026-12-09 14:01:47
+sm dz result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-09 14:01:47
+sm stage 1: dz 对 dy@80k，最后四个验证点 ppl 比值的几何均值 = 6.265%（≤ −2.00 则按预注册跳过对照臂）2026-12-09 14:01:48
+sm zc attempt 1 start 2026-12-09 14:02:10 resume=none
+sm zc passed the 40k gate: val ppl 9.70 (line 9.807) 2026-12-09 15:32:11
+sm zc attempt 1 exit=0 last_step=80000 2026-12-09 17:00:07
+sm zc done (attempt 1) 2026-12-09 17:00:07
+sm zc result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-09 17:00:07
+sm bench BENCH_KEYS=full_v53dz_80k,full_v53zc_80k,full_v53dy_80k,full_gdn_bs32_160k,full_v53dmk_160k
+sm BENCH start 2026-12-09 17:00:08
+sm BENCH exit=0 2026-12-09 17:03:23
+sm POS2048 start 2026-12-09 17:03:23
+sm POS2048 exit=0 2026-12-09 17:06:13
+sm pos2048 archived 2026-12-09 17:06:13
+sm VERDICT start 2026-12-09 17:06:13
+sm VERDICT exit=0 2026-12-09 17:06:14
+sm chain DONE 2026-12-09 17:06:14
