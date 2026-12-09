@@ -1,4 +1,4 @@
-[fastdata] loaded flat cache in 42s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[fastdata] loaded flat cache in 38s (sha256 18s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 arch v53dy | flags: CEB=True TF=True FP=True FB=True CG=True TF2=True TF3=True TF4=False
 1) loss 10.2040109634 | grad-hash 7793e1fd62882b84 (203 tensors)
 2) hidden2-hash f9296005e45e36a9 | mean 0.0033194923

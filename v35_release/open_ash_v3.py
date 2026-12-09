@@ -200,7 +200,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -359,7 +359,7 @@ class MaxStateSuper(torch.nn.Module):
                     self.pos_scale = nn.Parameter(torch.tensor(1.0))
                 if dm_state:
                     self.dm_heads = dm_heads   # dm_heads 可配置（2026-11-30）；默认 4，与此前全部 checkpoint 逐位一致
-                    self.dm_dim = 96
+                    self.dm_dim = int(dm_dim)                # 默认 96 = 此前全部变体；v5.6-SM（2026-12-09）：侧记忆升级时可加大（256）
                     self.dm_k = nn.Linear(dim_size, self.dm_heads * self.dm_dim, bias=False)
                     self.dm_q = nn.Linear(dim_size, self.dm_heads * self.dm_dim, bias=False)
                     self.dm_v = nn.Linear(dim_size, self.dm_heads * self.dm_dim, bias=False)
@@ -1233,7 +1233,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1264,7 +1264,7 @@ class DecoderLayer(torch.nn.Module):
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
                                                     dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean)
+                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1480,7 +1480,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1538,7 +1538,7 @@ class OpenASH_V3(torch.nn.Module):
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
                           dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean)
+                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights

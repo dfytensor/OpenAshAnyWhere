@@ -92,6 +92,8 @@ def load_model(key):
                      ('full_v53dy_80k', 'v53dy'),
                      # FAIR-1（2026-12-08）：公平配方对局（bs32、同数据顺序、160k 步）——OpenASH 一侧的候选
                      ('full_v53dy_160k', 'v53dy'), ('full_v53dx_160k', 'v53dx'), ('full_v53dmn_160k', 'v53dmn'),
+                     # SM-1（2026-12-09）：侧记忆升级（v53dz）与其只缩 FFN 的对照臂（v53zc），80k
+                     ('full_v53dz_80k', 'v53dz'), ('full_v53zc_80k', 'v53zc'),
                      # GM-1 / GM-2（2026-12-08/09）：官方 GDN 主干 + MEM 头旁路，160k。必须排在下面的 full_gdn 前缀分支之前
                      ('full_gdnm_160k', 'gdnm'), ('full_gdnm2_160k', 'gdnm2'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),

@@ -436,6 +436,38 @@ def build(arch):
             m.em.weight[0].zero_()
         m.pos_em = None
         return m
+    if arch == 'v53dz':
+        # v5.6-SM（SM-1，2026-12-09）：dy + 侧记忆升级——4 头 × 96 → 6 头 × 256（每层状态 36.9K → 393K，是 GDN 的一半），
+        #   MoE 专家隐层 1856 → 1088 腾参数，等规模 105,495,067（GDN 的 99.2%）。dy 的其余配置逐项不变（lean、5 层、键宽 256、
+        #   MEM 3 + WRITE 5、v = k̂、MEM 头移位、满秩词嵌入、无位置嵌入）。动机：FAIR-1 之后「视差距决定侧记忆升级」——
+        #   三通道里真正的内容寻址记忆只有侧记忆。对照臂 v53zc（只缩 FFN）把 FFN 的代价分离出来。见 REPORT「SM-1」。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=2176, kv_out_gdn=True,
+                          kv_beta_tok=True, use_read=False,
+                          dm_state=True, dm_heads=6, dm_dim=256,
+                          dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        m.pos_em = None
+        return m
+    if arch == 'v53zc':
+        # v5.6-SM 对照臂：dy 只把 MoE 专家隐层缩到 1088（侧记忆不动），87,784,157（GDN 的 82.6%）。
+        #   与 v53dz 的差 = 侧记忆升级本身的效应；与 dy 的差 = FFN 缩小的代价。不计入等规模榜。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                          use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                          decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                          kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                          kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                          short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                          mem_heads=3, mem_force=True, ffn_hidden=2176, kv_out_gdn=True,
+                          kv_beta_tok=True, use_read=False,
+                          dm_state=True,
+                          dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        m.pos_em = None
+        return m
     if arch == 'v53dsb':
         # v5.3DSB: 合并移位写入——侧记忆（dsk）与主记忆 MEM 永久头（dmk）同时移位，两处都存"上下文 → 下一 token"的转移。
         #        RECALL-2 筛选里两处单独生效（dmk 在 5/5 gap 领先 GDN@160k，dsk 3/5），改的是不同部件；本变体测二者是否叠加。

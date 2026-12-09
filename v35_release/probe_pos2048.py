@@ -26,6 +26,8 @@ ARCH_OF = {'full_v53dmn_80k': 'v53dmn', 'full_v53dmk_80k_g3': 'v53dmk', 'full_v5
            # FAIR-1（2026-12-08）：公平配方对局
            'full_v53dy_160k': 'v53dy', 'full_v53dx_160k': 'v53dx', 'full_v53dmn_160k': 'v53dmn', 'full_v53dmk_160k': 'v53dmk',
            'full_gdn_bs32_160k': 'gdn', 'full_gdn_320k': 'gdn',
+           # SM-1（2026-12-09）：侧记忆升级与其对照臂，80k
+           'full_v53dz_80k': 'v53dz', 'full_v53zc_80k': 'v53zc',
            # GM-1 / GM-2（2026-12-08/09）：官方 GDN 主干 + MEM 头旁路
            'full_gdnm_160k': 'gdnm', 'full_gdnm2_160k': 'gdnm2'}
 KEYS = [k.strip() for k in os.environ.get('BENCH_KEYS', '').split(',') if k.strip()]
