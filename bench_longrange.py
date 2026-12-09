@@ -95,7 +95,8 @@ def load_model(key):
                      # SM-1（2026-12-09）：侧记忆升级（v53dz）与其只缩 FFN 的对照臂（v53zc），80k
                      ('full_v53dz_80k', 'v53dz'), ('full_v53zc_80k', 'v53zc'),
                      # GM-1 / GM-2（2026-12-08/09）：官方 GDN 主干 + MEM 头旁路，160k。必须排在下面的 full_gdn 前缀分支之前
-                     ('full_gdnm_160k', 'gdnm'), ('full_gdnm2_160k', 'gdnm2'),
+                     ('full_gdnm_160k', 'gdnm'), ('full_gdnm2_160k', 'gdnm2'), ('full_gdnm3_160k', 'gdnm3'),
+                     ('full_v53dw_80k', 'v53dw'), ('full_v53zd_80k', 'v53zd'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

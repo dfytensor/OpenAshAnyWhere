@@ -16,6 +16,8 @@ GDN 主干本身的代码路径一个字不动（FLA 的块、归一化、MLP、
 等规模：FFN 的 intermediate_size 调到总参数 ≤ GDN 的 106,293,052（见 build_gdn_mem）。
 状态携带的增量解码没有做（评测都是整段前向；FlaLMWrapper.forward 本来就不带状态）。
 """
+import math
+
 import torch
 import torch.nn as nn
 
@@ -29,7 +31,7 @@ GDN_PARAMS = 106_293_052
 class MemHeads(nn.Module):
     """MEM 头 × 3：键宽 256（96 维身份 + 160 维学习扩展），读出 3 × 96。forward(x, ids)：x 是送进注意力的归一化输入。"""
 
-    def __init__(self, hidden_size, codebook, heads=3, kv_dim=256, id_dim=96, rank=64, read_norm=False):
+    def __init__(self, hidden_size, codebook, heads=3, kv_dim=256, id_dim=96, rank=64, read_norm=False, identity_share=None):
         super().__init__()
         self.heads, self.kv_dim, self.id_dim = heads, kv_dim, id_dim
         self.__dict__['_codebook'] = codebook                 # 共用的码本：只是引用，不登记成子模块（参数归模型顶层所有）
@@ -42,13 +44,29 @@ class MemHeads(nn.Module):
         self.read_norm = bool(read_norm)
         if self.read_norm:
             self.gate = nn.Parameter(torch.ones(id_dim))
+        # GM-3：键里身份段（码本）的能量占比。None = 不约束（gm / gm2：两段拼接后一起归一化，训练结束时身份段只占
+        #   0.5%–1.5% 的能量，键几乎完全是对隐藏态的投影）；设成 0.5 = 两段各自归一化后按 sqrt(占比) 拼接，
+        #   身份段恰占一半——键一半是「这是哪个 token」，一半是「它在什么上下文里」。三通道里这个占比是 2%–10%。
+        self.identity_share = None if identity_share is None else float(identity_share)
+
+    def keys(self, x, ids):
+        B, S, _ = x.shape
+        H, K, D = self.heads, self.kv_dim, self.id_dim
+        c = self.c_proj(self._codebook(ids)).view(B, S, H, D)
+        kx = self.k_extra(x).view(B, S, H, K - D)
+        if self.identity_share is None:
+            k = torch.cat([c, kx], dim=-1)
+        else:
+            a = math.sqrt(self.identity_share)
+            c = c.float() / (c.float().norm(dim=-1, keepdim=True) + 1e-6) * a
+            kx = kx.float() / (kx.float().norm(dim=-1, keepdim=True) + 1e-6) * math.sqrt(1.0 - self.identity_share)
+            k = torch.cat([c, kx], dim=-1)
+        return k / (k.norm(dim=-1, keepdim=True) + 1e-6)
 
     def forward(self, x, ids):
         B, S, _ = x.shape
         H, K, D = self.heads, self.kv_dim, self.id_dim
-        c = self.c_proj(self._codebook(ids)).view(B, S, H, D)
-        k = torch.cat([c, self.k_extra(x).view(B, S, H, K - D)], dim=-1)
-        k = k / (k.norm(dim=-1, keepdim=True) + 1e-6)
+        k = self.keys(x, ids)
         if torch.is_autocast_enabled():
             k = k.to(torch.get_autocast_dtype('cuda'))
         k_shift = torch.cat([k[:, :1], k[:, :-1]], dim=1)     # 键前移一位：序列首位置写自己的键
@@ -94,12 +112,12 @@ class GDNWithMem(nn.Module):
 
 class GatedDeltaNetMemModel(GatedDeltaNetModel):
     def __init__(self, config: GatedDeltaNetConfig, mem_rank: int = 64, mem_heads: int = 3, mem_kv: int = 256, mem_id: int = 96,
-                 mem_read_norm: bool = False):
+                 mem_read_norm: bool = False, mem_identity_share=None):
         super().__init__(config)
         self.codebook = nn.Embedding(config.vocab_size, mem_rank)
         for layer in self.layers:
             layer.attn = GDNWithMem(layer.attn, MemHeads(config.hidden_size, self.codebook, mem_heads, mem_kv, mem_id, mem_rank,
-                                                          read_norm=mem_read_norm))
+                                                          read_norm=mem_read_norm, identity_share=mem_identity_share))
         self.post_init()
         nn.init.normal_(self.codebook.weight, mean=0.0, std=0.02)
         for layer in self.layers:
@@ -107,9 +125,9 @@ class GatedDeltaNetMemModel(GatedDeltaNetModel):
 
 
 class GatedDeltaNetMemForCausalLM(GatedDeltaNetForCausalLM):
-    def __init__(self, config, mem_read_norm: bool = False):
+    def __init__(self, config, mem_read_norm: bool = False, mem_identity_share=None):
         super().__init__(config)
-        self.model = GatedDeltaNetMemModel(config, mem_read_norm=mem_read_norm)
+        self.model = GatedDeltaNetMemModel(config, mem_read_norm=mem_read_norm, mem_identity_share=mem_identity_share)
         self.post_init()
 
 
@@ -130,12 +148,13 @@ class FlaMemWrapper(nn.Module):
         return self.model(input_ids=x, mem_ids=x).logits, None
 
 
-def build_gdn_mem(intermediate_size=None, layers=5, read_norm=False):
+def build_gdn_mem(intermediate_size=None, layers=5, read_norm=False, identity_share=None):
     """等规模：先按 GDN 的默认 FFN 建一次数参数，再把 intermediate_size 调到总参数 ≤ GDN（向下取 32 的倍数）。
-    read_norm=False 是 gm（GM-1，arch gdnm）；read_norm=True 是 GM-2（arch gdnm2），每层多 96 个门的参数。"""
+    read_norm=False 是 gm（GM-1，arch gdnm）；read_norm=True 是 GM-2（arch gdnm2）；
+    再加 identity_share=0.5 是 GM-3（arch gdnm3，键里身份段恰占一半能量；参数与 GM-2 相同）。"""
     def build(inter):
         cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=layers, intermediate_size=inter)
-        return GatedDeltaNetMemForCausalLM(cfg, mem_read_norm=read_norm)
+        return GatedDeltaNetMemForCausalLM(cfg, mem_read_norm=read_norm, mem_identity_share=identity_share)
     if intermediate_size is None:
         base = build(2048)
         per = sum(p.numel() for n, p in base.named_parameters() if '.mlp.' in n) // layers

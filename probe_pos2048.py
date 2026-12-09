@@ -28,8 +28,10 @@ ARCH_OF = {'full_v53dmn_80k': 'v53dmn', 'full_v53dmk_80k_g3': 'v53dmk', 'full_v5
            'full_gdn_bs32_160k': 'gdn', 'full_gdn_320k': 'gdn',
            # SM-1（2026-12-09）：侧记忆升级与其对照臂，80k
            'full_v53dz_80k': 'v53dz', 'full_v53zc_80k': 'v53zc',
+            # SM-2（2026-12-09）：更小的侧记忆升级与其对照臂，80k
+            'full_v53dw_80k': 'v53dw', 'full_v53zd_80k': 'v53zd',
            # GM-1 / GM-2（2026-12-08/09）：官方 GDN 主干 + MEM 头旁路
-           'full_gdnm_160k': 'gdnm', 'full_gdnm2_160k': 'gdnm2'}
+           'full_gdnm_160k': 'gdnm', 'full_gdnm2_160k': 'gdnm2', 'full_gdnm3_160k': 'gdnm3'}
 KEYS = [k.strip() for k in os.environ.get('BENCH_KEYS', '').split(',') if k.strip()]
 assert KEYS, 'BENCH_KEYS is required'
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')

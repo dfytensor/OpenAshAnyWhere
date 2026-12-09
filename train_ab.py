@@ -30,6 +30,11 @@ def build(arch):
         #   见 REPORT「📐 预注册：GM-2」。
         import baseline_gdn_mem
         return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True))
+    if arch == 'gdnm3':
+        # GM-3（2026-12-09，用户裁定重开）：与 gdnm2 只差一处——MEM 键里身份段（码本）与学习扩展段各自归一化后按 sqrt(占比)
+        #   拼接，身份段恰占一半能量（gm2 训练结束时只有 0.4%–0.7%，键几乎完全是对隐藏态的投影）。参数与 gdnm2 相同。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True, identity_share=0.5))
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())
@@ -466,6 +471,39 @@ def build(arch):
                           kv_beta_tok=True, use_read=False,
                           dm_state=True,
                           dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        m.pos_em = None
+        return m
+    if arch == 'v53dw':
+        # v5.6-SM2（SM-2，2026-12-09）：更小的侧记忆升级——dy + 侧记忆 4 头 × 256（状态 36.9K → 262K / 层，参数 +9.8M），
+        #   MoE 专家隐层 1856 → 1408 腾参数（FFN 42.8M → 32.4M），104,994,557（GDN 的 98.8%）。dy 的其余配置逐项不变
+        #   （lean、5 层、键宽 256、MEM 3 + WRITE 5、v = k̂、MEM 头移位、满秩词嵌入、无位置嵌入）。
+        #   SM-1 结局映射里「下一步试更小的升级」那一场：6 × 256 时内存效应 −3.56%、FFN 代价 +10.19%；按两个斜率外推，
+        #   这一档约为 +5% 的代价对 −2.5% 的收益（净亏）。用户 2026-12-09 裁定实测。对照臂 v53zd（只缩 FFN）。见 REPORT「SM-2」。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=2816, kv_out_gdn=True,
+                       kv_beta_tok=True, use_read=False,
+                       dm_state=True, dm_heads=4, dm_dim=256,
+                       dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
+        m.pos_em = None
+        return m
+    if arch == 'v53zd':
+        # v5.6-SM2 对照臂：dy 只把 MoE 专家隐层缩到 1408（侧记忆不动），95,163,357（GDN 的 89.5%）。
+        #   与 v53dw 的差 = 侧记忆升级本身的效应；与 dy 的差 = FFN 缩小的代价。不计入等规模榜。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=2816, kv_out_gdn=True,
+                       kv_beta_tok=True, use_read=False,
+                       dm_state=True,
+                       dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True)
         m.pos_em = None
         return m
     if arch == 'v53dsb':
