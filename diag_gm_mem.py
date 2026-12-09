@@ -11,6 +11,7 @@ GM-1：gm（GDN 主干 + MEM 头旁路）的 LM 与 GDN 持平，召回没有领
      - 推理时把 MEM 头的 FLA 输出置零，官方 @384 与召回变不变（模型不是这样训的，LM 会掉；看的是召回塌不塌）。
 召回探针与官方 bench 的 Test B 逐字相同（A_SPAN=24、PREFIX=64、BS=16、NBATCH=6、生成器种子 99）。"""
 import math
+import os
 import sys
 
 import torch
@@ -102,11 +103,13 @@ def rms(t):
 
 probe = torch.stack([val_stream[i:i + 385] for i in range(0, 200000 - 385, 25000)][:8]).cuda()
 pid = probe[:, :-1].contiguous()
+VA = os.environ.get('GM_VARIANT', 'gdnm')                  # gdnm = gm（GM-1）；gdnm2 = GM-2
+DO_B = os.environ.get('GM_SKIP_B', '0') != '1'
 
-print('=== A. gm（GDN 主干 + MEM 头）@160k ===')
+print('=== A. %s（GDN 主干 + MEM 头）@160k ===' % VA)
 torch.manual_seed(2024)
-gm = build('gdnm').cuda()
-gm.load_state_dict(torch.load(E + 'full_gdnm_160k/model.pt', map_location='cpu', weights_only=True), strict=True)
+gm = build(VA).cuda()
+gm.load_state_dict(torch.load(E + 'full_%s_160k/model.pt' % VA, map_location='cpu', weights_only=True), strict=True)
 gm.eval()
 g_on = (eval_len(gm, 384), recall(gm))
 show('旁路正常', *g_on)
@@ -150,6 +153,10 @@ with torch.no_grad(), AC:
 print('   旁路开关的差别：@384 %.3f 对 %.3f（%+.2f%%）| 召回均值 %+.3f 对 %+.3f' % (g_on[0], g_off[0], (g_off[0] / g_on[0] - 1) * 100, sum(g_on[1].values()) / 5, sum(g_off[1].values()) / 5))
 del gm
 torch.cuda.empty_cache()
+
+if not DO_B:
+    print('DIAG GM MEM DONE')
+    sys.exit(0)
 
 print()
 print('=== B. dmk@160k（三通道，MEM 头移位写入）作对照 ===')

@@ -1,0 +1,11 @@
+[fastdata] loaded flat cache in 32s (sha256 16s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+=== A. gdnm2（GDN 主干 + MEM 头）@160k ===
+   旁路正常                               @384 6.947 | 召回 gain +1.46 +1.47 +0.79 +0.38 +0.03 | 均值 +0.825
+   旁路关掉（mem_off）                      @384 12.518 | 召回 gain +1.19 +1.16 +0.55 +0.21 -0.04 | 均值 +0.614
+   第 0 层：MEM 读出 RMS 0.2426 | GDN 注意力输出 RMS 1.7592 | 比值 0.1379 | 键里身份段占能量 0.4% | W_out 是初值的 3.89 倍 | out_proj 偏离恒等 1.48 | c_proj 是初值的 1.61 倍
+   第 1 层：MEM 读出 RMS 0.4276 | GDN 注意力输出 RMS 1.3342 | 比值 0.3205 | 键里身份段占能量 0.7% | W_out 是初值的 4.68 倍 | out_proj 偏离恒等 1.69 | c_proj 是初值的 1.68 倍
+   第 2 层：MEM 读出 RMS 0.3964 | GDN 注意力输出 RMS 1.9191 | 比值 0.2066 | 键里身份段占能量 0.6% | W_out 是初值的 4.94 倍 | out_proj 偏离恒等 1.80 | c_proj 是初值的 1.83 倍
+   第 3 层：MEM 读出 RMS 0.8063 | GDN 注意力输出 RMS 4.4239 | 比值 0.1823 | 键里身份段占能量 0.5% | W_out 是初值的 6.96 倍 | out_proj 偏离恒等 2.39 | c_proj 是初值的 2.44 倍
+   第 4 层：MEM 读出 RMS 1.1029 | GDN 注意力输出 RMS 6.1061 | 比值 0.1806 | 键里身份段占能量 0.4% | W_out 是初值的 6.90 倍 | out_proj 偏离恒等 2.09 | c_proj 是初值的 2.29 倍
+   旁路开关的差别：@384 6.947 对 12.518（+80.19%）| 召回均值 +0.825 对 +0.614
+DIAG GM MEM DONE

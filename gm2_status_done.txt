@@ -1,0 +1,23 @@
+gm2 supervisor: chain not running and not finished -> relaunch 2026-12-09 02:34:26
+gm2 chain start 2026-12-09 02:34:26
+gm2 go marker present 2026-12-09 02:34:26
+gm2 supervisor: chain alive after relaunch 2026-12-09 02:34:30
+gm2 source integrity gate passed (tracked .py/.sh content == HEAD 1aa95b9) 2026-12-09 02:34:58
+gm2 E: free 4735668 KB（两条臂各约 1.7 GB，顺序执行）2026-12-09 02:34:58
+gm2 SMOKE start 2026-12-09 02:34:58
+gm2 SMOKE exit=0 2026-12-09 02:39:17
+gm2 40k gate line: 8.526 2026-12-09 02:39:17
+gm2 gm2 attempt 1 start 2026-12-09 02:39:38 resume=none
+gm2 gm2 passed the 40k gate: val ppl 7.93 (line 8.526) 2026-12-09 04:18:39
+gm2 gm2 attempt 1 exit=0 last_step=160000 2026-12-09 09:10:00
+gm2 gm2 done (attempt 1) 2026-12-09 09:10:00
+gm2 result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-09 09:10:00
+gm2 bench BENCH_KEYS=full_gdnm2_160k,full_gdn_bs32_160k,full_gdnm_160k,full_v53dmk_160k,full_v53dy_80k
+gm2 BENCH start 2026-12-09 09:10:00
+gm2 BENCH exit=0 2026-12-09 09:13:31
+gm2 POS2048 start 2026-12-09 09:13:31
+gm2 POS2048 exit=0 2026-12-09 09:16:15
+gm2 pos2048 archived 2026-12-09 09:16:15
+gm2 VERDICT start 2026-12-09 09:16:15
+gm2 VERDICT exit=0 2026-12-09 09:16:16
+gm2 chain DONE 2026-12-09 09:16:16

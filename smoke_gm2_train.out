@@ -1,6 +1,6 @@
-[fastdata] loaded flat cache in 34s (sha256 17s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[fastdata] loaded flat cache in 33s (sha256 16s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 [gdnm2] params: 106,014,748
-[gdnm2] step     1 | loss 10.191 | lr 3.75e-07 | 4256 ms/step
+[gdnm2] step     1 | loss 10.191 | lr 3.75e-07 | 4283 ms/step
 [gdnm2] step   100 | loss 8.049 | lr 3.75e-05 | 182 ms/step
 [gdnm2] step   200 | loss 5.930 | lr 7.50e-05 | 162 ms/step
 [gdnm2]   >> val 4.5867 | ppl 98.17
