@@ -4528,13 +4528,13 @@ dw 对 dy@80k 在七个长度上一致地差 6.2%–8.1%；对 GDN 公平配方�
 - FRSMASH 与 GDN / dmk 的规模和训练都不同（58.9M、seq 512、18.6k 步 对 105–106M、seq 384、80k–160k 步），绝对 ppl 不可直接比；能比的是随位置变化的形状。
 
 
-### 🔧 侧线：FLA 上游 PR #1706（decay_max_scan 算子）的审查回应——6 条必改全部修完并各有回归测试；本地提交 e39a757，未推送，发布待授权（2026-12-10 → 12-11；用户要求去看 PR 那边有什么动作、需要我们做什么）
+### 🔧 侧线：FLA 上游 PR #1706（decay_max_scan 算子）的审查回应——6 条必改全部修完并各有回归测试；e39a757 已推送、10 条审查已逐条回复、PR 描述已更新并转 Ready for review（2026-12-10 → 12-11；用户要求去看 PR 那边有什么动作、需要我们做什么）
 
 **结论先行**
-1. 审查机器人 2026-12-10 对 PR #1706 给了「Changes requested」：6 条必改、4 条建议（共 10 条行内意见）。逐条核实后都是真问题，已全部在本地修完：提交 `e39a757`（在 `bc187bf0` 之上，分支 `ops/decay-max-scan`，本地克隆 `F:\fla_pr`）。**没有推送**；审查回复、PR 描述、转正式 PR 三件事也都没做，等用户一句话授权。
+1. 审查机器人 2026-12-10 对 PR #1706 给了「Changes requested」：6 条必改、4 条建议（共 10 条行内意见）。逐条核实后都是真问题，已全部修完：提交 `e39a757`（在 `bc187bf0` 之上，分支 `ops/decay-max-scan`，本地克隆 `F:\fla_pr`）。用户 2026-12-11 授权「全部发布」后已推送（`bc187bf..e39a757`）、10 条线程逐条回复加 1 条总体回复、替换 PR 描述、转为 Ready for review（记录在 `fla_pr1706/published_record.md`）。
 2. 修复是否有效，用同一份测试文件在修复前后各跑一遍来回答：`bc187bf0` 上 **11 失败 / 7 通过**（溢出用例单独跑，它失败的方式是非法访存，会污染 CUDA 上下文）；修复后 **19 全过**，无跳过。
 3. 同机基准（RTX 4090 D，WSL2，torch 2.11.0+cu128 / triton 3.6.0；修复前 → 修复后）：**所有形状都快了、显存都低了**。H=64 默认形状：前向 11.15 → 1.69 ms，前向+反向 112.0 → 7.88 ms，峰值 9.47 → 2.32 GB；H=96：8.94 → 1.27 ms，101.1 → 5.95 ms；T=16384：2.70 → 0.39 ms，26.5 → 2.03 ms；varlen 8×2048：161 → 1.17 ms，895 → 2.77 ms。
-4. PR 的收尾因此卡在授权上，不在技术上。还差的四个外部动作：push、逐条回复、替换 PR 描述（草稿已写好，删掉了已撤回的「5/7 个长度胜过 GDN」）、点 Ready for review。
+4. 发布时踩到的两点：这个仓库直连 GitHub 会被重置（推送要走全局代理）；REST 的更新接口不改 draft 状态，要用 `gh pr ready`。发布后约 2 分钟 CI 还没有检查项——上游的加速器测试是按需选择的，不是每个 PR 自动触发。PR 描述里删掉了已撤回的「5/7 个长度胜过 GDN」；第三项（依赖测试）没有打勾，因为 `test_cyfa` / `test_gka` / `test_simple_gla` 没有在本地跑完。
 
 **审查说了什么、怎么修的、怎么证明修好了**
 
@@ -4580,9 +4580,9 @@ dw 对 dy@80k 在七个长度上一致地差 6.2%–8.1%；对 GDN 公平配方�
 - `pre-commit` 没有运行（WSL venv 里没有，Windows 侧没有钩子缓存且 GitHub 要走代理）；用钉死版本的 ruff 0.14.10 与 autopep8 2.3.2 单独核对，无问题。
 - 基准在桌面机的 WSL 里跑，GPU 与桌面会话共享，所以取最小值；varlen 的数字波动较大（同一个形状两轮分别是 0.77 与 1.17 ms）。
 - 没测：Hopper / Blackwell / AMD / Intel、2^31 个元素以上的反向、`torch.compile`。
-- 没有升级 WSL venv 里的 FLA（基线都用它跑）；PR 分支是单独的克隆，不经过全局代理。
+- 没有升级 WSL venv 里的 FLA（基线都用它跑）；PR 分支是单独的克隆，克隆时直连，推送时走全局代理。
 
-**证据位置**：`fla_pr1706/`——`bench_decay_max_scan.py`（基准脚本）、`bench_before_after.out`（官方驱动默认扫描 + 修复后 + 修复前）、`tests_before_after.out`（最终版测试文件在两棵树上的结果 + 大张量峰值显存）、`dependent_tests_cyfa_timeout.out`（超时的那次依赖测试运行）、`review_comments.json` / `reviews.json` / `pr_meta.json`（审查原文与 PR 现状的快照）、`pr_body_draft.md`（PR 描述草稿）、`review_replies_draft.md`（逐条回复草稿，含线程 ID）、`commit_msg_e39a757.txt`。PR 分支的本地克隆在 `F:\fla_pr`。
+**证据位置**：`fla_pr1706/`——`bench_decay_max_scan.py`（基准脚本）、`bench_before_after.out`（官方驱动默认扫描 + 修复后 + 修复前）、`tests_before_after.out`（最终版测试文件在两棵树上的结果 + 大张量峰值显存）、`dependent_tests_cyfa_timeout.out`（超时的那次依赖测试运行）、`review_comments.json` / `reviews.json` / `pr_meta.json`（审查原文与 PR 现状的快照）、`pr_body_draft.md`（已发布的 PR 描述，表格列对齐后的版本）、`review_replies_draft.md`（已发布的逐条回复，含线程 ID）、`published_record.md`（发布记录：推送范围、回复与评论的 ID、发布后 CI 状态）、`commit_msg_e39a757.txt`。PR 分支的本地克隆在 `F:\fla_pr`。
 
 
 
