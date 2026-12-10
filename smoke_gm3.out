@@ -8,13 +8,13 @@ GDN MEM TEST PASS
    unit PASS
 == 300 步训练（train_ab --arch gdnm3）
    exit=0 | params: 106,014,748
-[gdnm3] step     1 | loss 10.230 | lr 3.75e-07 | 4168 ms/step
-[gdnm3] step   100 | loss 7.612 | lr 3.75e-05 | 187 ms/step
-[gdnm3] step   200 | loss 5.862 | lr 7.50e-05 | 169 ms/step
+[gdnm3] step     1 | loss 10.230 | lr 3.75e-07 | 3157 ms/step
+[gdnm3] step   100 | loss 7.612 | lr 3.75e-05 | 175 ms/step
+[gdnm3] step   200 | loss 5.862 | lr 7.50e-05 | 160 ms/step
 [gdnm3]   >> val 4.5145 | ppl 91.33
 [gdnm3]   >> val @ 1024: 4.4706 | ppl 87.41
 [gdnm3]   >> val @ 2048: 4.4659 | ppl 87.00
-[gdnm3] step   300 | loss 4.947 | lr 1.12e-04 | 173 ms/step
+[gdnm3] step   300 | loss 4.947 | lr 1.12e-04 | 166 ms/step
 [gdnm3]   resume state saved (step 300)
 [gdnm3] stop_after=300 reached - exiting without final artifacts (test-only)
    train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）

@@ -940,6 +940,9 @@ def main():
                          '与 --resume_from 同时给出时以续训存档为准（那才是同一段训练的接续）。默认空 = 与此前全部 run 逐位一致')
     ap.add_argument('--span_seed', type=int, default=23,
                     help='数据采样器（窗口起点）的随机种子。默认 23 = 此前全部 run；要和另一个模型采到同一批窗口时设同一个值')
+    ap.add_argument('--init_seed', type=int, default=2024,
+                    help='模型初始化的随机种子（build 之前的 torch.manual_seed）。默认 2024 = 此前全部 run，默认路径逐位不变；'
+                         '换一个值得到一条独立的 run：初始化不同，数据顺序（--span_seed）不变。GM-3 的复现种子用（2026-12-10）')
     args = ap.parse_args()
     arch = args.arch
     os.makedirs(args.out, exist_ok=True)
@@ -966,7 +969,7 @@ def main():
             i = torch.randint(0, train_win.shape[0], (bs,), generator=gen)
             yield train_win[i].cuda()
 
-    torch.manual_seed(2024)
+    torch.manual_seed(args.init_seed)                 # 默认 2024 = 此前全部 run；全局随机数在 build 之后没有别的用处（采样器用自己的生成器）
     model = build(arch).to(DEV)
     n_params = sum(p.numel() for p in model.parameters())
     print(f'[{args.arch}] params: {n_params:,}')
@@ -1127,7 +1130,8 @@ def main():
     save_verified(model.state_dict(), os.path.join(args.out, 'model.pt'))
     json.dump({'arch': args.arch, 'params': n_params, 'log': log,
                'optim': args.optim,
-               'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'val_at_init': val_at_init,
+               'seq_len': L, 'init_from': args.init_from, 'span_seed': args.span_seed, 'init_seed': args.init_seed,
+               'val_at_init': val_at_init,
                'eval_lengths': eval_lengths,
                'optim_hparams': ({'muon_lr': args.muon_lr, 'momentum': args.muon_momentum, 'muon_wd': args.muon_wd,
                                   'ns_backend': args.ns_backend, 'adamw_lr': args.lr, 'adamw_betas': [0.9, 0.95],

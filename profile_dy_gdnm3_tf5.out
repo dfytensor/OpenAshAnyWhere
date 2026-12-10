@@ -1,0 +1,158 @@
+[fastdata] loaded flat cache in 27s (sha256 13s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+torch 2.11.0+cu128 | gdnm3 | 一步 = 前向 + 反向 + 裁剪 + AdamW（融合），bs32×384，六个加速开关全开；两步各自单独剖析后取平均
+kernel 直接求和：144.4 ms/步，1605 次/步 | 经算子挂接的合计：fwd 43.3 | bwd 97.7 | opt 0.0 | 共 141.1 ms/步
+
+=== fwd：kernel 合计 43.3 ms | 按类型：gemm 15.9 | reduce/norm 13.4 | other 11.7 | fla 2.3 ===
+     ms/步    次数    µs/次  算子                           形状                                       kernel                             
+    11.30     5    2260  ChunkGatedDeltaRuleFunction  32x384x6x256,32x384x6x256,32x384x6x512,3 l2norm_fwd_kernel                  
+     4.18    10     418  aten::mm                     12288x768,768x3072                       ampere_bf16_s16816gemm_bf16_128x64 
+     3.43     1    3433  aten::mm                     12288x768,768x23004                      void cutlass::Kernel2<cutlass_80_t 
+     2.41    21     115  aten::cat                    (),()                                    void at::native::(anonymous namesp 
+     2.32     5     464  ChunkGatedDeltaRuleFunction  32x384x3x256,32x384x3x256,32x384x3x256,3 chunk_local_cumsum_scalar_kernel   
+     2.20    10     220  aten::mm                     12288x768,768x1600                       ampere_bf16_s1688gemm_bf16_64x128_ 
+     2.10    10     210  aten::mm                     12288x768,768x1536                       ampere_bf16_s1688gemm_bf16_64x128_ 
+     2.06     5     412  aten::mm                     12288x3072,3072x768                      void cutlass::Kernel2<cutlass_80_t 
+     1.59    36      44  aten::copy_                  32x384x768,32x384x768,()                 void at::native::vectorized_elemen 
+     1.57     5     314  CausalConv1dFunction         32x384x6144,6144x4,(),(),(),(),(),(),()  causal_conv1d_fwd_kernel           
+     1.18     5     237  LayerNormGatedFunction       32x384x6x512,32x384x6x512,512,(),(),(),( layer_norm_gated_fwd_kernel        
+     1.07     5     214  aten::mm                     12288x1600,1600x768                      void cutlass::Kernel2<cutlass_80_t 
+     0.86    10      86  aten::copy_                  32x384x6x256,32x384x6x256,()             void at::native::elementwise_kerne 
+     0.85     5     170  aten::copy_                  32x384x6x512,32x384x6x512,()             void at::native::elementwise_kerne 
+     0.80     5     160  SwiGLULinearFunction         32x384x1600,32x384x1600,768x1600,()      swiglu_fwd_kernel                  
+     0.64     1     639  FusedCrossEntropyFunction    12288x23004,12288,(),(),(),(),(),(),()   cross_entropy_fwd_kernel           
+     0.58     5     115  aten::add                    32x384x768,32x384x768,()                 void at::native::unrolled_elementw 
+     0.47     5      94  LayerNormFunction            32x384x768,768,(),32x384x768,(),(),(),() layer_norm_fwd_kernel_row          
+     0.36     5      73  aten::mm                     12288x768,768x480                        void cutlass::Kernel2<cutlass_80_t 
+     0.29     5      57  aten::add                    32x384x768,32x384x768,()                 void at::native::vectorized_elemen 
+     0.28    10      28  aten::copy_                  32x384x3x160,32x384x3x160,()             void at::native::unrolled_elementw 
+     0.25     5      49  aten::mm                     12288x288,288x768                        ampere_bf16_s16816gemm_bf16_128x64 
+     0.22     6      37  LayerNormFunction            32x384x768,768,(),(),(),(),(),()         layer_norm_fwd_kernel_row          
+     0.21     5      41  aten::mul                    32x384x3x160,()                          void at::native::vectorized_elemen 
+     0.19    15      13  aten::copy_                  32x384x3x96,32x384x3x96,()               void at::native::unrolled_elementw 
+     0.15    10      15  aten::copy_                  3072x768,3072x768,()                     void at::native::vectorized_elemen 
+     0.14     5      28  aten::bmm                    3x12288x256,3x256x96                     ampere_bf16_s16816gemm_bf16_128x12 
+     0.12     5      25  aten::div                    32x384x3x256,32x384x3x1                  void at::native::elementwise_kerne 
+     0.12     1     117  aten::copy_                  23004x768,23004x768,()                   void at::native::vectorized_elemen 
+     0.10     5      20  aten::div                    32x384x3x160,32x384x3x1                  void at::native::elementwise_kerne 
+     0.10    10      10  aten::copy_                  1600x768,1600x768,()                     void at::native::vectorized_elemen 
+     0.09    10       9  aten::copy_                  1536x768,1536x768,()                     void at::native::vectorized_elemen 
+     0.09     5      18  aten::copy_                  32x384x3x256,32x384x3x256,()             void at::native::vectorized_elemen 
+     0.09     5      18  aten::copy_                  768x3072,768x3072,()                     void at::native::vectorized_elemen 
+     0.08    10       8  aten::mm                     12288x768,768x6                          void cutlass::Kernel2<cutlass_80_w 
+     0.06     5      12  aten::linalg_vector_norm     32x384x3x256,(),(),(),()                 void at::native::reduce_kernel<512 
+     0.06     5      11  aten::mean                   32x384x3x96,(),(),()                     void at::native::reduce_kernel<128 
+     0.06     5      11  aten::linalg_vector_norm     32x384x3x160,(),(),(),()                 void at::native::reduce_kernel<512 
+     0.05     5      11  aten::mm                     12288x64,64x288                          void cutlass::Kernel2<cutlass_80_t 
+     0.05     5      10  aten::linalg_vector_norm     32x384x3x96,(),(),(),()                  void at::native::reduce_kernel<512 
+     0.05     5      10  aten::mul                    32x384x3x96,32x384x1x96                  void at::native::elementwise_kerne 
+     0.05     5       9  aten::copy_                  768x1600,768x1600,()                     void at::native::vectorized_elemen 
+     0.05     5       9  aten::div                    32x384x3x96,32x384x3x1                   void at::native::elementwise_kerne 
+     0.04     5       9  aten::mul                    32x384x3x96,()                           void at::native::vectorized_elemen 
+     0.04     5       8  aten::pow                    32x384x3x96,()                           void at::native::vectorized_elemen 
+     0.04     5       8  aten::copy_                  32x384x3x96,32x384x3x96,()               void at::native::elementwise_kerne 
+     0.04     5       8  aten::mul                    32x384x3x96,1x1x1x96                     void at::native::elementwise_kerne 
+     0.04     5       8  aten::gather                 23004x64,(),12288x64,(),12288x64         void at::native::vectorized_gather 
+     0.03     5       6  aten::fill_                  32x384x6x64,()                           void at::native::vectorized_elemen 
+     0.03     5       5  aten::copy_                  32x384x3x96,32x384x3x96,()               void at::native::vectorized_elemen 
+     0.02     1      23  aten::gather                 23004x768,(),12288x768,(),12288x768      void at::native::vectorized_gather 
+     0.02     5       4  aten::add                    32x384x1x96,(),()                        void at::native::vectorized_elemen 
+     0.02     5       3  aten::rsqrt                  32x384x1x96                              void at::native::vectorized_elemen 
+     0.02    15       1  aten::add                    32x384x3x1,(),()                         void at::native::vectorized_elemen 
+     0.01     5       3  aten::copy_                  480x768,480x768,()                       void at::native::vectorized_elemen 
+     0.01    10       1  aten::copy_                  6x768,6x768,()                           void at::native::vectorized_elemen 
+     0.01     5       3  aten::fill_                  32x384x3x64,()                           void at::native::vectorized_elemen 
+     0.01     5       2  aten::copy_                  768x288,768x288,()                       void at::native::vectorized_elemen 
+     0.01     5       2  BetaSigmoidFunction          32x384x6,()                              fused_beta_sigmoid_fwd_kernel      
+     0.01     5       2  aten::copy_                  32x384x64,32x384x64,()                   void at::native::vectorized_elemen 
+     0.01    10       1  aten::fill_                  32x384x3,()                              void at::native::vectorized_elemen 
+     0.01     5       2  aten::copy_                  3x256x96,3x256x96,()                     void at::native::vectorized_elemen 
+     0.01     2       4  aten::sum                    12288,()                                 void at::native::reduce_kernel<512 
+     0.01     5       1  aten::copy_                  288x64,288x64,()                         void at::native::vectorized_elemen 
+     0.01     5       1  aten::copy_                  96,96,()                                 void at::native::vectorized_elemen 
+     0.00     1       2  aten::copy_                  12288,12288,()                           void at::native::unrolled_elementw 
+     0.00     1       2  aten::div                    (),()                                    void at::native::unrolled_elementw 
+     0.00     1       1  aten::ne                     12288,()                                 void at::native::vectorized_elemen 
+     0.00     1       1  aten::fill_                  32x1,()                                  void at::native::vectorized_elemen 
+     0.00     1       1  aten::fill_                  (),()                                    void at::native::vectorized_elemen 
+  …… 其余 0 种合计 0.0 ms
+
+=== bwd：kernel 合计 97.7 ms | 按类型：fla 31.4 | other 28.0 | memset/memcpy 17.0 | gemm 16.8 | reduce/norm 4.5 ===
+     ms/步    次数    µs/次  算子                           形状                                       kernel                             
+    24.97     5    4995  ChunkGatedDeltaRuleFunctionB 32x384x6x512,()                          recompute_w_u_fwd_kernel           
+     6.45     5    1291  ChunkGatedDeltaRuleFunctionB 32x384x3x256,()                          recompute_w_u_fwd_kernel           
+     6.13     5    1227  CausalConv1dFunctionBackward 32x384x6144,()                           causal_conv1d_fwd_kernel           
+     4.85    10     485  aten::mm                     3072x12288,12288x768                     Memset (Device)                    
+     4.34    10     434  aten::mm                     12288x3072,3072x768                      void cutlass::Kernel2<cutlass_80_t 
+     3.31     1    3315  aten::_fused_adamw_          (),(),(),(),(),(),(),(),(),(),(),(),(),( void at::native::(anonymous namesp 
+     3.23     1    3234  aten::mm                     12288x23004,23004x768                    Memset (Device)                    
+     2.98     1    2980  aten::mm                     23004x12288,12288x768                    void cutlass::Kernel2<cutlass_80_t 
+     2.35    30      78  aten::add_                   32x384x768,32x384x768,()                 void at::native::vectorized_elemen 
+     2.23    10     223  aten::mm                     1536x12288,12288x768                     Memset (Device)                    
+     2.15    10     215  aten::mm                     1600x12288,12288x768                     Memset (Device)                    
+     2.11     5     423  LayerNormGatedFunctionBackwa 32x384x6x512                             layer_norm_gated_bwd_kernel        
+     2.11    10     211  aten::mm                     12288x1600,1600x768                      void cutlass::Kernel2<cutlass_80_t 
+     2.05     5     411  aten::mm                     768x12288,12288x3072                     Memset (Device)                    
+     2.04    10     204  aten::mm                     12288x1536,1536x768                      void cutlass::Kernel2<cutlass_80_t 
+     2.00     5     401  aten::mm                     12288x768,768x3072                       ampere_bf16_s16816gemm_bf16_128x64 
+     1.74     7     249  aten::cat                    (),()                                    void at::native::(anonymous namesp 
+     1.40     1    1398  FusedCrossEntropyFunctionBac 12288,()                                 cross_entropy_bwd_kernel           
+     1.31    20      66  aten::div                    32x384x3x256,32x384x3x1                  void at::native::elementwise_kerne 
+     1.20     5     240  SwiGLULinearFunctionBackward 32x384x768                               swiglu_fwdbwd_kernel               
+     1.10     5     220  aten::bmm                    1x768x12288,1x12288x1600                 Memset (Device)                    
+     1.10     5     219  aten::mm                     12288x768,768x1600                       void cutlass::Kernel2<cutlass_80_t 
+     0.99    36      28  aten::copy_                  32x384x768,32x384x768,()                 void at::native::unrolled_elementw 
+     0.97    25      39  aten::add_                   32x384x3x256,32x384x3x256,()             void at::native::vectorized_elemen 
+     0.91     1     906  aten::_foreach_mul_          (),()                                    void at::native::(anonymous namesp 
+     0.86     5     172  LayerNormFunctionBackward    32x384x768,32x384x768                    layer_norm_bwd_kernel_row          
+     0.83    20      41  aten::div                    32x384x3x160,32x384x3x1                  void at::native::elementwise_kerne 
+     0.77     6     128  LayerNormFunctionBackward    32x384x768                               layer_norm_bwd_kernel_row          
+     0.64    10      64  aten::add                    32x384x768,32x384x768,()                 void at::native::vectorized_elemen 
+     0.60     5     121  aten::bmm                    3x256x12288,3x12288x96                   void cutlass::Kernel2<cutlass_80_w 
+     0.53     5     106  aten::add_                   32x384x6x256,32x384x6x256,()             void at::native::vectorized_elemen 
+     0.49     5      98  aten::mul                    32x384x3x256,32x384x3x256                void at::native::vectorized_elemen 
+     0.48     1     477  aten::_foreach_norm          (),(),()                                 void at::native::(anonymous namesp 
+     0.42    10      42  aten::mm                     6x12288,12288x768                        void cutlass::Kernel2<cutlass_80_w 
+     0.41     5      83  aten::neg                    32x384x3x256                             void at::native::vectorized_elemen 
+     0.39     5      78  aten::embedding_dense_backwa 32x384x64,32x384,(),(),()                Memset (Device)                    
+     0.37     5      75  aten::mm                     480x12288,12288x768                      Memset (Device)                    
+     0.35    20      18  aten::div                    32x384x3x96,32x384x3x1                   void at::native::elementwise_kerne 
+     0.35     5      69  aten::mm                     12288x480,480x768                        void cutlass::Kernel2<cutlass_80_t 
+     0.32    10      32  aten::mm                     12288x6,6x768                            void cutlass::Kernel2<cutlass_75_t 
+     0.29     5      57  aten::sum                    32x384x3x256,(),(),()                    void at::native::reduce_kernel<512 
+     0.27     5      53  aten::neg                    32x384x3x160                             void at::native::vectorized_elemen 
+     0.26     5      52  aten::mm                     768x12288,12288x288                      Memset (Device)                    
+     0.24     5      48  aten::mm                     12288x768,768x288                        void cutlass::Kernel2<cutlass_80_t 
+     0.23    10      23  aten::copy_                  32x384x3x160,32x384x3x160,()             void at::native::vectorized_elemen 
+     0.21     5      42  aten::mul                    32x384x3x160,32x384x3x160                void at::native::vectorized_elemen 
+     0.19    10      19  aten::mul                    32x384x3x96,32x384x3x96                  void at::native::elementwise_kerne 
+     0.18     5      36  aten::copy_                  32x384x3x256,32x384x3x256,()             void at::native::elementwise_kerne 
+     0.18     5      36  aten::copy_                  32x383x3x256,32x383x3x256,()             void at::native::elementwise_kerne 
+     0.18    10      18  aten::copy_                  3072x768,3072x768,()                     void at::native::unrolled_elementw 
+     0.17     1     172  aten::embedding_dense_backwa 32x384x768,32x384,(),(),()               Memset (Device)                    
+     0.16    10      16  aten::add_                   32x384x3x96,32x384x3x96,()               void at::native::vectorized_elemen 
+     0.16     5      33  aten::mul                    32x384x3x1,32x384x3x256                  void at::native::elementwise_kerne 
+     0.13     5      26  aten::bmm                    3x12288x96,3x96x256                      ampere_bf16_s16816gemm_bf16_256x12 
+     0.13    15       9  aten::copy_                  32x384x3x96,32x384x3x96,()               void at::native::vectorized_elemen 
+     0.13     5      26  aten::sum                    192x6144x4,(),(),()                      void at::native::reduce_kernel<128 
+     0.12     5      25  aten::copy_                  32x384x768,32x384x768,()                 void at::native::vectorized_elemen 
+     0.12     5      24  aten::copy_                  32x384x3x256,32x384x3x256,()             void at::native::unrolled_elementw 
+     0.12     5      24  aten::sum                    32x384x3x160,(),(),()                    void at::native::reduce_kernel<512 
+     0.11     5      22  aten::mul                    32x384x3x96,()                           void at::native::elementwise_kerne 
+     0.11     5      21  aten::masked_fill_           32x384x3x256,32x384x3x1,()               void at::native::elementwise_kerne 
+     0.10    10      10  aten::copy_                  1536x768,1536x768,()                     void at::native::unrolled_elementw 
+     0.10     1     104  aten::copy_                  23004x768,23004x768,()                   void at::native::unrolled_elementw 
+     0.10     5      20  aten::mul                    32x384x3x160,()                          void at::native::elementwise_kerne 
+     0.09     5      18  aten::mm                     288x12288,12288x64                       void cutlass::Kernel2<cutlass_80_t 
+     0.09    10       9  aten::fill_                  32x384x3x256,()                          void at::native::vectorized_elemen 
+     0.08     5      16  aten::copy_                  32x384x3x96,32x384x3x96,()               Memcpy DtoD (Device -> Device)     
+     0.08     5      16  aten::sum                    32x384x3x96,(),(),()                     Memset (Device)                    
+     0.08     5      15  aten::mul                    32x384x3x96,32x384x3x96                  void at::native::elementwise_kerne 
+     0.08     5      15  aten::mul                    32x384x3x96,32x384x1x96                  void at::native::elementwise_kerne 
+  …… 其余 54 种合计 1.4 ms
+
+=== opt：kernel 合计 0.0 ms | 按类型： ===
+     ms/步    次数    µs/次  算子                           形状                                       kernel                             
+  …… 其余 0 种合计 0.0 ms
+PROFILE HOT OPS DONE
