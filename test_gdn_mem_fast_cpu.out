@@ -1,0 +1,9 @@
+N=5 D=96 E=160 share=0.5 fp32   forward rel.err 8.10e-08 | backward rel.err 1.18e-07 → PASS
+N=3 D=96 E=160 share=0.3 fp32   forward rel.err 5.87e-08 | backward rel.err 8.37e-08 → PASS
+N=4 D=8 E=12 share=0.5 fp32   forward rel.err 4.90e-08 | backward rel.err 1.34e-07 → PASS
+N=7 D=96 E=160 share=0.5 bf16   同一组值的 fp32 版：前向 rel.err 4.93e-08 | 反向（同一个 bf16 梯度）rel.err 8.03e-08 | bf16 输出在 eager 的 1 末位内 100.00% | bf16 梯度 100.00% → PASS
+N=64 D=96 E=160 share=0.5 bf16   同一组值的 fp32 版：前向 rel.err 6.09e-08 | 反向（同一个 bf16 梯度）rel.err 8.63e-08 | bf16 输出在 eager 的 1 末位内 100.00% | bf16 梯度 100.00% → PASS
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/triton/runtime/interpreter.py:490: RuntimeWarning: invalid value encountered in divide
+  output = op(lhs.data, rhs.data)
+全零行：全部有限 True | 该行 dc 对 eager 的相对误差 5.01e-08 → PASS
+GDN MEM FAST CPU PASS
