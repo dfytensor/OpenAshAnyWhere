@@ -1,0 +1,10 @@
+[Fix] Rework decay_max_scan after the static review
+
+- one Triton code path for dense and packed batches, with int64 addressing and the lanes (d, h) flattened
+- initial-state gradients for T != D, a guarded no-decay backward, and no -inf or -1e30 cold-start sentinel
+- outputs in x.dtype and float32 final states on every route; decay_v and decay_b validated as a pair;
+  packed batches validated (batch size 1, offsets from 0 to T) with one [D, H] state per sequence
+- forward carries composed once per sequence, so the work is linear in T, and a chunk-parallel backward
+  that recomputes its coefficients in-kernel instead of materializing them
+- torch fallback batched over the sequences of a dense batch, without the decay-product clamp
+- tests: 19 cases against the naive reference, including token offsets beyond int32

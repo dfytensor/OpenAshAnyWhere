@@ -1,0 +1,103 @@
+
+tests/ops/test_cyfa.py::test_prune_table_grad_configs[fp32-nargs] PASSED [  0%]
+tests/ops/test_cyfa.py::test_prune_table_grad_configs[fp32-kwargs] PASSED [  0%]
+tests/ops/test_cyfa.py::test_prune_table_grad_configs[fp16] PASSED       [  1%]
+tests/ops/test_cyfa.py::test_prune_table_grad_configs[bf16] PASSED       [  1%]
+tests/ops/test_cyfa.py::test_prune_table_grad_configs[missing-right-a] PASSED [  2%]
+tests/ops/test_cyfa.py::test_chunk[fp32-0] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000973 ratio: 0.004428
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000730 ratio: 0.000750
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000442 ratio: 0.000761
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000757 ratio: 0.005461
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001388 ratio: 0.000815
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001279 ratio: 0.000879
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.011406 ratio: 0.001240
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.015822 ratio: 0.000750
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.012914 ratio: 0.000891
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.012046 ratio: 0.002886
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.001458 ratio: 0.006248
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.004735 ratio: 0.000696
+PASSED                                                                   [  2%]
+tests/ops/test_cyfa.py::test_chunk[fp32-1] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000973 ratio: 0.004428
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000730 ratio: 0.000750
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000442 ratio: 0.000761
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000757 ratio: 0.005461
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001388 ratio: 0.000815
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001279 ratio: 0.000879
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.011407 ratio: 0.001240
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.015822 ratio: 0.000750
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.012914 ratio: 0.000891
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.012046 ratio: 0.002886
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.001458 ratio: 0.006248
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.004735 ratio: 0.000696
+PASSED                                                                   [  3%]
+tests/ops/test_cyfa.py::test_chunk[fp32-slots64-0] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001373 ratio: 0.003548
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000769 ratio: 0.000765
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000770 ratio: 0.000791
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001296 ratio: 0.005483
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.002277 ratio: 0.000943
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001325 ratio: 0.000984
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.022577 ratio: 0.001258
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.024578 ratio: 0.000884
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.023212 ratio: 0.001156
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.015214 ratio: 0.002763
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.004283 ratio: 0.005503
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.006776 ratio: 0.001084
+PASSED                                                                   [  3%]
+tests/ops/test_cyfa.py::test_chunk[fp32-slots64-1] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.001373 ratio: 0.003548
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000769 ratio: 0.000765
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000770 ratio: 0.000791
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.001296 ratio: 0.005483
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.002277 ratio: 0.000943
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001325 ratio: 0.000984
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.022578 ratio: 0.001258
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.024578 ratio: 0.000884
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.023212 ratio: 0.001156
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.015214 ratio: 0.002763
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.004283 ratio: 0.005503
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.006776 ratio: 0.001084
+PASSED                                                                   [  3%]
+tests/ops/test_cyfa.py::test_chunk[fp32-slots128-v64-0] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000692 ratio: 0.004053
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000520 ratio: 0.000771
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000511 ratio: 0.000787
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000633 ratio: 0.005484
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001583 ratio: 0.000838
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001744 ratio: 0.000837
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.017321 ratio: 0.000804
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.025841 ratio: 0.000370
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.016474 ratio: 0.000972
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.006810 ratio: 0.002527
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.002860 ratio: 0.005413
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.004049 ratio: 0.000807
+PASSED                                                                   [  4%]
+tests/ops/test_cyfa.py::test_chunk[fp32-slots128-v64-1] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000692 ratio: 0.004053
+INFO     fla.utils.testing:testing.py:32              hkt diff: 0.000520 ratio: 0.000771
+INFO     fla.utils.testing:testing.py:32              hvt diff: 0.000511 ratio: 0.000787
+INFO     fla.utils.testing:testing.py:32           lambda diff: 0.000004 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dq diff: 0.000633 ratio: 0.005484
+INFO     fla.utils.testing:testing.py:32               dk diff: 0.001583 ratio: 0.000838
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.001744 ratio: 0.000837
+INFO     fla.utils.testing:testing.py:32               dg diff: 0.017321 ratio: 0.000804
+INFO     fla.utils.testing:testing.py:32           ddelta diff: 0.025841 ratio: 0.000370
+INFO     fla.utils.testing:testing.py:32            dbeta diff: 0.016474 ratio: 0.000972
+INFO     fla.utils.testing:testing.py:32         dreadout diff: 0.006810 ratio: 0.002527
+INFO     fla.utils.testing:testing.py:32   dq_norm_weight diff: 0.002860 ratio: 0.005413
+INFO     fla.utils.testing:testing.py:32   dk_norm_weight diff: 0.004049 ratio: 0.000807
+PASSED                                                                   [  4%]
+tests/ops/test_cyfa.py::test_chunk[fp32-state-0] 

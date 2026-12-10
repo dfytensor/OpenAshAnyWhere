@@ -1,0 +1,40 @@
+=== final test file on the pre-fix tree (HEAD bc187bf), large test deselected ===
+PASSED                                                                   [  5%]
+PASSED                                                                   [ 11%]
+PASSED                                                                   [ 16%]
+PASSED                                                                   [ 22%]
+PASSED                                                                   [ 66%]
+PASSED                                                                   [ 72%]
+FAILED                                                                   [ 77%]
+PASSED                                                                   [ 88%]
+FAILED                                                                   [ 94%]
+FAILED                                                                   [100%]
+E       AttributeError("'NoneType' object has no attribute 'type'")
+E           RuntimeError: The size of tensor a (1000) must match the size of tensor b (64) at non-singleton dimension 1
+E       AttributeError("'NoneType' object has no attribute 'type'")
+E       AssertionError: assert torch.Size([1, 32, 2]) == (2, 32, 2)
+E       AssertionError: assert torch.Size([1, 64, 4]) == (4, 64, 4)
+E               RuntimeError: The expanded size of the tensor (1) must match the existing size (2) at non-singleton dimension 0.  Target sizes: [1, 48, 8].  Tensor sizes: [2, 48, 8]
+E       AttributeError: 'NoneType' object has no attribute 'reshape'
+E           AssertionError:                o diff: 15.000000 ratio: 140.715830
+E           RuntimeError: The size of tensor a (500) must match the size of tensor b (8) at non-singleton dimension 1
+E       AssertionError: dx: NaN detected in tri
+E       AssertionError: dx: NaN detected in tri
+FAILED test_chunk[B2-T200-D64-H4-torch.float32-decayFalse-stateFalse]
+FAILED test_chunk[B2-T1000-D64-H4-torch.float32-decayTrue-stateTrue]
+FAILED test_chunk[B1-T129-D48-H8-torch.bfloat16-decayFalse-stateTrue]
+FAILED test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse]
+FAILED test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse]
+FAILED test_chunk_varlen[cu[0, 600, 1000]-D48-H8-stateTrue]
+FAILED test_chunk_invalid_inputs - Attribut...
+FAILED test_chunk_boundaries[torch-T128-huge-cold-start]
+FAILED test_chunk_boundaries[chunk-T500-saturated-gate]
+FAILED test_fused_recurrent[2-32-2] - Asser...
+FAILED test_fused_recurrent[2-48-8] - Asser...
+=========== 11 failed, 7 passed, 1 deselected, 14 warnings in 24.88s ===========
+=== final test file on the working tree ===
+======================= 19 passed, 14 warnings in 21.23s =======================
+=== peak memory of the >2^31-element forward ===
+elements 2214592512 int32 max 2147483647
+peak allocated above the input: 12.57 GiB, total peak 16.69 GiB
+done

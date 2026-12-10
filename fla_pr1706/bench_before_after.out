@@ -1,0 +1,84 @@
+=== official driver: default sweep, bf16, no baseline (after) ===
+Ops: ['chunk_decay_max_scan']
+Machine: NVIDIA GeForce RTX 4090 D | CUDA 12.8 | PyTorch 2.11.0+cu128
+  [chunk_decay_max_scan] Warming up 6 shape(s)...
+  Warmup chunk_decay_max_scan @ B1_T8192_H96_D128: 10.82s (ok)
+  Warmup chunk_decay_max_scan @ B2_T16384_H16_D128: 0.06s (ok)
+  Warmup chunk_decay_max_scan @ B4_T2048_H16_D128: 0.01s (ok)
+  Warmup chunk_decay_max_scan @ B4_T4096_H64_D128: 0.12s (ok)
+  Warmup chunk_decay_max_scan @ B8_T2048_H32_D256: 0.06s (ok)
+  Warmup chunk_decay_max_scan @ B8_T1024_H8_D64: 0.06s (ok)
+  [chunk_decay_max_scan] Warmup done.
+  Measure chunk_decay_max_scan fwd @ B1_T8192_H96_D128: 0.12s (median=1.263ms)
+  Measure chunk_decay_max_scan fwdbwd @ B1_T8192_H96_D128: 0.15s (median=5.844ms)
+  Measure chunk_decay_max_scan fwd @ B2_T16384_H16_D128: 0.12s (median=0.854ms)
+  Measure chunk_decay_max_scan fwdbwd @ B2_T16384_H16_D128: 0.14s (median=4.090ms)
+  Measure chunk_decay_max_scan fwd @ B4_T2048_H16_D128: 0.12s (median=0.212ms)
+  Measure chunk_decay_max_scan fwdbwd @ B4_T2048_H16_D128: 0.12s (median=0.933ms)
+  Measure chunk_decay_max_scan fwd @ B4_T4096_H64_D128: 0.13s (median=1.660ms)
+  Measure chunk_decay_max_scan fwdbwd @ B4_T4096_H64_D128: 0.16s (median=7.777ms)
+  Measure chunk_decay_max_scan fwd @ B8_T2048_H32_D256: 0.13s (median=1.650ms)
+  Measure chunk_decay_max_scan fwdbwd @ B8_T2048_H32_D256: 0.16s (median=7.993ms)
+  Measure chunk_decay_max_scan fwd @ B8_T1024_H8_D64: 0.13s (median=0.088ms)
+  Measure chunk_decay_max_scan fwdbwd @ B8_T1024_H8_D64: 0.13s (median=1.066ms)
+  Machine: NVIDIA GeForce RTX 4090 D | CUDA 12.8 | PyTorch 2.11.0+cu128
+  fwd        B      T    H    D  op                            ops/deca...[bc187bf](ms)
+             1   8192   96  128  chunk_decay_max_scan                             1.263
+             2  16384   16  128  chunk_decay_max_scan                             0.854
+             4   2048   16  128  chunk_decay_max_scan                             0.212
+             4   4096   64  128  chunk_decay_max_scan                             1.660
+             8   1024    8   64  chunk_decay_max_scan                             0.088
+             8   2048   32  256  chunk_decay_max_scan                             1.650
+  fwdbwd     B      T    H    D  op                            ops/deca...[bc187bf](ms)
+             1   8192   96  128  chunk_decay_max_scan                             5.844
+             2  16384   16  128  chunk_decay_max_scan                             4.090
+             4   2048   16  128  chunk_decay_max_scan                             0.933
+             4   4096   64  128  chunk_decay_max_scan                             7.777
+             8   1024    8   64  chunk_decay_max_scan                             1.066
+             8   2048   32  256  chunk_decay_max_scan                             7.993
+Ops: ['chunk_decay_max_scan']
+=== standalone benchmark (after) ===
+label=after fla=/mnt/f/fla_pr/fla/__init__.py gpu=NVIDIA GeForce RTX 4090 D torch=2.11.0+cu128 triton=3.6.0 free_gb=22.5 timing=min over 5 reps of the per-call mean (20 calls per rep)
+| Workload (B, T, H, D; dtype; mode)  | Triton ms | torch ms | peak MB Triton | peak MB torch |
+| ----------------------------------- | --------- | -------- | -------------- | ------------- |
+| `<4, 2048, 16, 128; bfloat16; dense>` fwd |     0.239 |    18.71 |             98 |           360 |
+| `<4, 2048, 16, 128; bfloat16; dense>` fwdbwd |     1.166 |    88.68 |            290 |          1403 |
+| `<8, 1024, 8, 64; bfloat16; dense>` fwd |     0.250 |    9.505 |             24 |            92 |
+| `<8, 1024, 8, 64; bfloat16; dense>` fwdbwd |     1.358 |    48.94 |             73 |           338 |
+| `<8, 2048, 8, 96; float32; dense>` fwd |     0.262 |    18.07 |             49 |           198 |
+| `<8, 2048, 8, 96; float32; dense>` fwdbwd |     1.527 |    91.42 |            194 |           956 |
+| `<4, 4096, 64, 128; bfloat16; dense>` fwd |     1.685 |    41.29 |            780 |          2848 |
+| `<4, 4096, 64, 128; bfloat16; dense>` fwdbwd |     7.878 |   334.25 |           2320 |         11705 |
+| `<1, 8192, 96, 128; bfloat16; dense>` fwd |     1.272 |    69.85 |            585 |          2124 |
+| `<1, 8192, 96, 128; bfloat16; dense>` fwdbwd |     5.951 |   490.02 |           1740 |          9128 |
+| `<2, 8192, 16, 128; bfloat16; dense>` fwd |     0.394 |    72.41 |            195 |           708 |
+| `<2, 8192, 16, 128; bfloat16; dense>` fwdbwd |     2.008 |   355.18 |            580 |          2979 |
+| `<1, 16384, 16, 128; bfloat16; dense>` fwd |     0.394 |   139.22 |            195 |           706 |
+| `<1, 16384, 16, 128; bfloat16; dense>` fwdbwd |     2.026 |   697.39 |            580 |          3010 |
+| `<1, 2048, 8, 96; bfloat16; varlen 4x512>` fwd |     0.421 |    17.90 |              9 |            34 |
+| `<1, 2048, 8, 96; bfloat16; varlen 4x512>` fwdbwd |     1.352 |    83.54 |             27 |           129 |
+| `<1, 16384, 16, 128; bfloat16; varlen 8x2048>` fwd |     1.167 |   142.68 |            195 |           706 |
+| `<1, 16384, 16, 128; bfloat16; varlen 8x2048>` fwdbwd |     2.771 |   696.05 |            580 |          2993 |
+=== standalone benchmark (before: git HEAD bc187bf) ===
+label=before fla=/tmp/fla_head_bench/fla/__init__.py gpu=NVIDIA GeForce RTX 4090 D torch=2.11.0+cu128 triton=3.6.0 free_gb=22.5 timing=min over 5 reps of the per-call mean (20 calls per rep)
+| Workload (B, T, H, D; dtype; mode)  | Triton ms | torch ms | peak MB Triton | peak MB torch |
+| ----------------------------------- | --------- | -------- | -------------- | ------------- |
+| `<4, 2048, 16, 128; bfloat16; dense>` fwd |     1.117 |    17.30 |            162 |           285 |
+| `<4, 2048, 16, 128; bfloat16; dense>` fwdbwd |     8.431 |   116.14 |           1184 |          2408 |
+| `<8, 1024, 8, 64; bfloat16; dense>` fwd |     0.346 |    9.064 |             41 |            80 |
+| `<8, 1024, 8, 64; bfloat16; dense>` fwdbwd |     2.241 |    54.49 |            304 |           591 |
+| `<8, 2048, 8, 96; float32; dense>` fwd |     0.711 |    17.46 |             98 |           166 |
+| `<8, 2048, 8, 96; float32; dense>` fwdbwd |     5.773 |   107.63 |            806 |          1746 |
+| `<4, 4096, 64, 128; bfloat16; dense>` fwd |     11.15 |    35.27 |           1296 |          2160 |
+| `<4, 4096, 64, 128; bfloat16; dense>` fwdbwd |    111.98 |   455.04 |           9472 |         19550 |
+| `<1, 8192, 96, 128; bfloat16; dense>` fwd |     8.940 |    66.53 |            972 |          1578 |
+| `<1, 8192, 96, 128; bfloat16; dense>` fwdbwd |    101.06 |   592.78 |           7104 |         14853 |
+| `<2, 8192, 16, 128; bfloat16; dense>` fwd |     2.364 |    68.48 |            324 |           526 |
+| `<2, 8192, 16, 128; bfloat16; dense>` fwdbwd |     21.93 |   440.70 |           2368 |          4996 |
+| `<1, 16384, 16, 128; bfloat16; dense>` fwd |     2.702 |   130.10 |            324 |           519 |
+| `<1, 16384, 16, 128; bfloat16; dense>` fwdbwd |     26.52 |   897.94 |           2368 |          4963 |
+| `<1, 2048, 8, 96; bfloat16; varlen 4x512>` fwd |     17.33 |    17.25 |             27 |            27 |
+| `<1, 2048, 8, 96; bfloat16; varlen 4x512>` fwdbwd |    108.24 |   113.04 |            221 |           221 |
+| `<1, 16384, 16, 128; bfloat16; varlen 8x2048>` fwd |    161.12 |   137.68 |            519 |           519 |
+| `<1, 16384, 16, 128; bfloat16; varlen 8x2048>` fwdbwd |    894.79 |   896.70 |           4949 |          4949 |
+done
