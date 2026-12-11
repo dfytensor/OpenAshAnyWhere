@@ -84,9 +84,15 @@ run_stage() {  # $1 名称  $2 标准输出日志  $3 被监视日志  $4 运行
 }
 
 # ---- 阶段 0：空闲 GPU 上的冒烟（两条臂各 300 步，含多长度验证与续训存档）----
-rm -f smoke_gm4.out
-run_stage SMOKE smoke_gm4.run smoke_gm4.out 1800 bash smoke_gm4.sh || fail 0-smoke
-grep -q "GM4 SMOKE PASS" smoke_gm4.out || fail 0-smoke-nopass
+#   2026-12-11 23:55 补充（见报告的运行事故记录）：被中断后从续训存档重拉时跳过冒烟——冒烟已在本源码状态下通过（首发一次、重拉三次），
+#   重拉只是把被关掉的训练接上；机器反复重启时省下的 3–8 分钟很可观。首次发射（没有续训存档）照跑。只改流程，不动任何数值。
+if [ -f "$ROOT/full_gdnm4_160k/resume_latest.pt" ]; then
+  echo "gm4 SMOKE skipped: resuming an interrupted run (resume archive present) $(date '+%F %T')" >> "$ST"
+else
+  rm -f smoke_gm4.out
+  run_stage SMOKE smoke_gm4.run smoke_gm4.out 1800 bash smoke_gm4.sh || fail 0-smoke
+  grep -q "GM4 SMOKE PASS" smoke_gm4.out || fail 0-smoke-nopass
+fi
 
 # 40k 守门：日志出现第 40000 步的验证值后，ppl 高于给定的线即终止（只杀不捧）
 gate40() {   # $1 名称  $2 训练进程 pid  $3 日志  $4 输出目录  $5 线（ppl）
