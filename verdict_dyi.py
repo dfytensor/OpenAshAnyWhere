@@ -91,8 +91,10 @@ else:
     lead_w, imp_w = sum(1 for v in lead if v > 0), sum(1 for v in imp if v > 0)
     # the yardstick for "beyond seed noise": how far apart the two seeds of dy are, gap by gap
     noise = sum(abs(gain[N1][g] - gain[N2][g]) for g in GAPS) / 5 if have_seed2 else float('nan')
-    dy_mean = (sum(gain[N1].values()) + sum(gain[N2].values())) / 10 if have_seed2 else sum(gain[N1].values()) / 5
-    print('对 GDN 公平配方的五个 gap 均值：dyi %+.3f（领先 %d/5）| dy %+.3f | dyR %s | dy 两种子平均 %s' % (
+    # 2026-12-11 更正（只影响显示，不进判据）：这一格原先算的是 gain 的平均，而同一行其它数都是「对 GDN 公平配方的差」
+    dy_mean = ((sum(gain[N1][g] - gain[K][g] for g in GAPS) + sum(gain[N2][g] - gain[K][g] for g in GAPS)) / 10 if have_seed2
+               else sum(gain[N1][g] - gain[K][g] for g in GAPS) / 5)
+    print('对 GDN 公平配方的五个 gap 均值：dyi %+.3f（领先 %d/5）| dy %+.3f | dyR %s | dy 两种子平均（对 GDN）%s' % (
         lead_m, lead_w, sum(gain[N1][g] - gain[K][g] for g in GAPS) / 5,
         ('%+.3f' % (sum(gain[N2][g] - gain[K][g] for g in GAPS) / 5)) if have_seed2 else '-', '%+.3f' % dy_mean))
     print('dyi 对 dy（同初始权重、同数据顺序，只差一个开关）：五个 gap 均值 %+.3f（领先 %d/5，最差 %+.3f）' % (imp_m, imp_w, min(imp)))

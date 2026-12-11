@@ -94,10 +94,11 @@ ok &= c4
 print('4) MEM 旁路：原样时对 logits 的最大改变 %.3e；W_out 与 out_proj 置零后对「旁路整个关掉」的最大差 %.3e（应恰为 0）→ %s' % (
     d1, d2, 'PASS' if c4 else 'FAIL'))
 
-if V == 'gdnm3':
+if V in ('gdnm3', 'gdnm4'):
     # GM-3：键里身份段（前 96 维）的能量占比应恰为 0.5（每一层、每一个头）。直接调 mem.keys，不经 W_out / out_proj（第 4 项已把它们置零）。
     #   反面对照：把约束去掉（identity_share = None，即 gdnm2 的键构成）后占比应当离 0.5 很远——证明这个测试分得清约束有没有生效。
     B_ = ids.shape[0]
+    target = layers_[0].attn.mem.identity_share        # gdnm3 是 0.5；gdnm4 是它自己的占比
     x_ = torch.randn(B_, 64, 768, device=DEV)
 
     def share_of(layer):
@@ -110,13 +111,13 @@ if V == 'gdnm3':
             layer.attn.mem.identity_share = None
         shares_ctrl = [share_of(layer) for layer in layers_]
         for layer in layers_:
-            layer.attn.mem.identity_share = 0.5
+            layer.attn.mem.identity_share = target
         shares_back = [share_of(layer) for layer in layers_]
-    worst = max(abs(s - 0.5) for s in shares)
-    c5 = worst < 1e-3 and min(abs(s - 0.5) for s in shares_ctrl) > 0.05 and max(abs(a_ - b_) for a_, b_ in zip(shares, shares_back)) == 0.0
+    worst = max(abs(s - target) for s in shares)
+    c5 = worst < 1e-3 and min(abs(s - target) for s in shares_ctrl) > 0.05 and max(abs(a_ - b_) for a_, b_ in zip(shares, shares_back)) == 0.0
     ok &= c5
-    print('5) 键里身份段的能量占比（各层）：%s | 离 0.5 最远 %.2e | 反面对照（去掉约束）%s | 恢复后逐位相同 %s → %s' % (
-        ' '.join('%.5f' % s for s in shares), worst, ' '.join('%.3f' % s for s in shares_ctrl),
+    print('5) 键里身份段的能量占比（各层；目标 %.2f）：%s | 离目标最远 %.2e | 反面对照（去掉约束）%s | 恢复后逐位相同 %s → %s' % (
+        target, ' '.join('%.5f' % s for s in shares), worst, ' '.join('%.3f' % s for s in shares_ctrl),
         max(abs(a_ - b_) for a_, b_ in zip(shares, shares_back)) == 0.0, 'PASS' if c5 else 'FAIL'))
 print('GDN MEM TEST %s' % ('PASS' if ok else 'FAIL'))
 sys.exit(0 if ok else 1)

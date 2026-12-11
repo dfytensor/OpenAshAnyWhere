@@ -1,0 +1,5 @@
+save rc=0
+baseline saved: 74 archs -> _init_baseline_new.json
+old 73 entries, new 74 entries | removed: [] | added: ['gdnm4'] | changed: []
+gdnm4 与 gdnm3 的初始化哈希相同（= 同初始权重）: True (params 106014748 / 106014748)
+BASELINE OK (gdnm4 added)

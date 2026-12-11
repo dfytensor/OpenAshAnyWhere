@@ -103,6 +103,8 @@ def load_model(key):
                      ('full_v53dw_80k', 'v53dw'), ('full_v53zd_80k', 'v53zd'),
                      # GM-3R（2026-12-10）：GM-3 的复现种子（arch gdnm3，初始化种子 2025），160k
                      ('full_gdnm3_s2_160k', 'gdnm3'),
+                     # GM-4（2026-12-11）：gdnm3 + MEM 键里身份段的能量占比 0.35（arch gdnm4），160k。同样必须排在下面的 full_gdn 前缀分支之前（没登记的键会被当成纯 GDN 加载）
+                     ('full_gdnm4_160k', 'gdnm4'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

@@ -35,6 +35,10 @@ def build(arch):
         #   拼接，身份段恰占一半能量（gm2 训练结束时只有 0.4%–0.7%，键几乎完全是对隐藏态的投影）。参数与 gdnm2 相同。
         import baseline_gdn_mem
         return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True, identity_share=0.5))
+    if arch == 'gdnm4':
+        # GM-4（2026-12-1x）：与 gdnm3 只差一处——MEM 键里身份段的能量占比从 0.5 改成 0.35。参数与 gdnm3 相同。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True, identity_share=0.35))
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())

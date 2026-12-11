@@ -1,0 +1,28 @@
+初始权重逐位相同：True | 参数 106,014,748 / 106,014,748（GDN 106,293,052）| gdnm4 各层的 identity_share [0.35, 0.35, 0.35, 0.35, 0.35]
+第 1 步：loss gdnm3 10.219687 | gdnm4 10.214798 | 逐位相同 False
+第 1 步：同一个模型重复一步逐位相同 → gdnm3 True / gdnm4 True → PASS
+第 1 步的梯度：119 / 119 个张量不同
+   model.model.layers.4.attn.attn.dt_bias                           相对差 1.878e+00
+   model.model.layers.4.attn.attn.A_log                             相对差 1.865e+00
+   model.model.layers.0.attn.attn.dt_bias                           相对差 1.720e+00
+   model.model.layers.0.attn.attn.A_log                             相对差 1.715e+00
+   model.model.layers.2.attn.attn.A_log                             相对差 1.408e+00
+   model.model.layers.2.attn.attn.dt_bias                           相对差 1.404e+00
+   model.model.layers.0.attn_norm.weight                            相对差 1.267e+00
+   model.model.layers.1.attn_norm.weight                            相对差 1.261e+00
+   model.model.embeddings.weight                                    相对差 1.246e+00
+   model.model.layers.0.attn.attn.b_proj.weight                     相对差 1.231e+00
+   model.model.layers.1.attn.mem.k_extra.weight                     相对差 1.222e+00
+   model.model.layers.0.attn.mem.k_extra.weight                     相对差 1.215e+00
+   ……其余 107 个略
+第 1 步：开关在训练图里起作用（至少一个梯度张量不同）→ PASS
+第   1 步：loss gdnm3 10.219687 | gdnm4 10.214798 | 差 -0.004889（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   2 步：loss gdnm3 10.220185 | gdnm4 10.205961 | 差 -0.014224（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   3 步：loss gdnm3 10.210409 | gdnm4 10.208056 | 差 -0.002353（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   5 步：loss gdnm3 10.214443 | gdnm4 10.213920 | 差 -0.000524（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  10 步：loss gdnm3 10.191774 | gdnm4 10.190098 | 差 -0.001677（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  20 步：loss gdnm3 10.110877 | gdnm4 10.118531 | 差 +0.007654（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  50 步：loss gdnm3 9.543418 | gdnm4 9.623598 | 差 +0.080180（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第 100 步：loss gdnm3 8.651032 | gdnm4 8.809992 | 差 +0.158959（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第 100 步：loss 不再逐位相同 → PASS
+GM4 A/B PASS

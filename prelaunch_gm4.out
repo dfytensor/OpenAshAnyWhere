@@ -1,0 +1,112 @@
+=== prelaunch_gm4 start 2026-12-11 19:52:44 args:  ===
+######## 1. init hash (CPU; runs in the background) ########
+######## 2. verdict dry runs ########
+verdict_fair.py (no result): rc=0 | OpenASH 一侧：gdnm4@160k（gdnm4）| GDN 一侧：GDN 公平配方 VERDICT: 未通过（无结果） 
+dryrun_verdict_fair.py: rc=0 | OpenASH 一侧：gdnm4@160k（gdnm4）| GDN 一侧：GDN 公平配方 VERDICT: 超越成立：召回领先，LM 与长长度不劣 
+verdict_gm4_extra.py (no result): rc=1 | VERDICT(GM-4): 未通过（无结果）
+dryrun_verdict_gm4_extra.py: rc=0 | better     rc=0 | VERDICT(GM-4): 成立：0.35 优于 0.5（GM 线的候选换成 gm4）;par        rc=0 | VERDICT(GM-4): 成立但未改良：0.5 与 0.35 持平;worse      rc=0 | VERDICT(GM-4): 未通过：召回领先丢失;fewwins    rc=0 | VERDICT(GM-4): 未通过：召回领先丢失;noresult   rc=1 | VERDICT(GM-4): 未通过（无结果）;killed     rc=1 | VERDICT(GM-4): 未通过（被 40k 守门终止）;DRYRUN VERDICT GM4 EXTRA OK;
+######## 3. leftover GM-3 names (non-comment lines) and init_seed ########
+chain_gm4.sh: 1 lines mention GM-3 (allowed only in chain_gm4.sh's BENCH_KEYS)
+smoke_gm4.sh: 0 lines mention GM-3 (allowed only in chain_gm4.sh's BENCH_KEYS)
+run_gm4_bench.sh: 0 lines mention GM-3 (allowed only in chain_gm4.sh's BENCH_KEYS)
+gm4_supervise.sh: 0 lines mention GM-3 (allowed only in chain_gm4.sh's BENCH_KEYS)
+gm4_driver.ps1: 0 lines mention GM-3 (allowed only in chain_gm4.sh's BENCH_KEYS)
+6:#   → 官方四探针 bench（GDN 公平配方、dmk@160k、GM-3 与 GM-3R 同场参照）→ L=2048 逐位置探针 → 判读（verdict_fair.py 以 FAIR_CONTESTANT=gdnm4
+7:#   运行；再跑 verdict_gm4_extra.py：召回为主的判读 + 相对 GM-3 两种子的改良读法）。
+8:#   预注册见 REPORT_v35.md「📐 预注册：GM-4」。发射条件：放行标记 E:\OpenASH_loom\GM4_GO（预注册提交后才放）。阶段 0 在空闲 GPU 上
+17:GO="$ROOT/GM4_GO"
+88:run_stage SMOKE smoke_gm4.run smoke_gm4.out 1800 bash smoke_gm4.sh || fail 0-smoke
+171:train_arm gm4 gdnm4 full_gdnm4_160k "$LINE" 0; rc_a=$?
+179:  export BENCH_KEYS="full_gdnm4_160k,full_gdn_bs32_160k,full_v53dmk_160k,full_gdnm3_160k,full_gdnm3_s2_160k"
+180:  echo "gm4 bench BENCH_KEYS=$BENCH_KEYS" >> "$ST"
+185:run_stage VERDICT verdict_gm4.out verdict_gm4.out 600 env FAIR_CONTESTANT=gdnm4 FAIR_RESULTS=v35_release/results/longrange_results_gm4.json FAIR_POS2048=v35_release/results/pos2048_gm4.json wsl_venv/bin/python -u verdict_fair.
+187:wsl_venv/bin/python -u verdict_gm4_extra.py > verdict_gm4_extra.out 2>&1
+######## 4. every bench key resolves to the right architecture (the loader's real rule) ########
+keys: full_gdnm4_160k,full_gdn_bs32_160k,full_v53dmk_160k,full_gdnm3_160k,full_gdnm3_s2_160k
+   full_gdnm4_160k        -> bench: gdnm4                | pos2048: gdnm4    | expected gdnm4    | OK
+   full_gdn_bs32_160k     -> bench: gdn(prefix branch)   | pos2048: gdn      | expected gdn      | OK
+   full_v53dmk_160k       -> bench: v53dmk               | pos2048: v53dmk   | expected v53dmk   | OK
+   full_gdnm3_160k        -> bench: gdnm3                | pos2048: gdnm3    | expected gdnm3    | OK
+   full_gdnm3_s2_160k     -> bench: gdnm3                | pos2048: gdnm3    | expected gdnm3    | OK
+ARCH_MAP entries: 70 | the full_gdnm4_160k entry is registered and sits before the full_gdn prefix branch: True
+######## 5. 40k gate line ########
+gate line (same arithmetic as the chain): 8.526 (pre-registered: 8.526)
+######## 6. default path bitwise: the original smoke_gm3.sh (gdnm3, default seed 2024) ########
+   unit PASS
+[gdnm3] step     1 | loss 10.230 | lr 3.75e-07 | 13232 ms/step
+[gdnm3] step   100 | loss 7.612 | lr 3.75e-05 | 279 ms/step
+[gdnm3] step   200 | loss 5.862 | lr 7.50e-05 | 214 ms/step
+[gdnm3]   >> val 4.5145 | ppl 91.33
+[gdnm3]   >> val @ 1024: 4.4706 | ppl 87.41
+[gdnm3]   >> val @ 2048: 4.4659 | ppl 87.00
+[gdnm3] step   300 | loss 4.947 | lr 1.12e-04 | 206 ms/step
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+GM3 SMOKE PASS
+   same as GM-3 launch: step     1 | loss 10.230
+   same as GM-3 launch: step   100 | loss 7.612
+   same as GM-3 launch: step   200 | loss 5.862
+   same as GM-3 launch: step   300 | loss 4.947
+   same as GM-3 launch: val 4.5145 | ppl 91.33
+   same as GM-3 launch: @ 1024: 4.4706
+   same as GM-3 launch: @ 2048: 4.4659
+   same as GM-3 launch: GM3 SMOKE PASS
+######## 7. full-precision A/B on the training graph (gdnm3 vs gdnm4, 100 steps) ########
+初始权重逐位相同：True | 参数 106,014,748 / 106,014,748（GDN 106,293,052）| gdnm4 各层的 identity_share [0.35, 0.35, 0.35, 0.35, 0.35]
+第 1 步：loss gdnm3 10.219687 | gdnm4 10.214798 | 逐位相同 False
+第 1 步：同一个模型重复一步逐位相同 → gdnm3 True / gdnm4 True → PASS
+第 1 步的梯度：119 / 119 个张量不同
+   model.model.layers.4.attn.attn.dt_bias                           相对差 1.878e+00
+   model.model.layers.4.attn.attn.A_log                             相对差 1.865e+00
+   model.model.layers.0.attn.attn.dt_bias                           相对差 1.720e+00
+   model.model.layers.0.attn.attn.A_log                             相对差 1.715e+00
+   model.model.layers.2.attn.attn.A_log                             相对差 1.408e+00
+   model.model.layers.2.attn.attn.dt_bias                           相对差 1.404e+00
+   model.model.layers.0.attn_norm.weight                            相对差 1.267e+00
+   model.model.layers.1.attn_norm.weight                            相对差 1.261e+00
+   model.model.embeddings.weight                                    相对差 1.246e+00
+   model.model.layers.0.attn.attn.b_proj.weight                     相对差 1.231e+00
+   model.model.layers.1.attn.mem.k_extra.weight                     相对差 1.222e+00
+   model.model.layers.0.attn.mem.k_extra.weight                     相对差 1.215e+00
+   ……其余 107 个略
+第 1 步：开关在训练图里起作用（至少一个梯度张量不同）→ PASS
+第   1 步：loss gdnm3 10.219687 | gdnm4 10.214798 | 差 -0.004889（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   2 步：loss gdnm3 10.220185 | gdnm4 10.205961 | 差 -0.014224（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   3 步：loss gdnm3 10.210409 | gdnm4 10.208056 | 差 -0.002353（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第   5 步：loss gdnm3 10.214443 | gdnm4 10.213920 | 差 -0.000524（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  10 步：loss gdnm3 10.191774 | gdnm4 10.190098 | 差 -0.001677（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  20 步：loss gdnm3 10.110877 | gdnm4 10.118531 | 差 +0.007654（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第  50 步：loss gdnm3 9.543418 | gdnm4 9.623598 | 差 +0.080180（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第 100 步：loss gdnm3 8.651032 | gdnm4 8.809992 | 差 +0.158959（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第 100 步：loss 不再逐位相同 → PASS
+GM4 A/B PASS
+GM4 A/B exit=0
+######## 8. smoke_gm4.sh (unit tests + 300 steps, default seed 2024) ########
+######## results of 6-8 (must be newer than the sources and PASS) ########
+   unit PASS
+[gdnm4] step     1 | loss 10.224 | lr 3.75e-07 | 13383 ms/step
+[gdnm4] step   100 | loss 7.703 | lr 3.75e-05 | 281 ms/step
+[gdnm4] step   200 | loss 5.875 | lr 7.50e-05 | 215 ms/step
+[gdnm4]   >> val 4.5299 | ppl 92.75
+[gdnm4]   >> val @ 1024: 4.4852 | ppl 88.70
+[gdnm4]   >> val @ 2048: 4.4799 | ppl 88.23
+[gdnm4] step   300 | loss 4.956 | lr 1.12e-04 | 207 ms/step
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+GM4 SMOKE PASS
+初始权重逐位相同：True | 参数 106,014,748 / 106,014,748（GDN 106,293,052）| gdnm4 各层的 identity_share [0.35, 0.35, 0.35, 0.35, 0.35]
+第 1 步：loss gdnm3 10.219687 | gdnm4 10.214798 | 逐位相同 False
+第 1 步：同一个模型重复一步逐位相同 → gdnm3 True / gdnm4 True → PASS
+第 1 步的梯度：119 / 119 个张量不同
+第 1 步：开关在训练图里起作用（至少一个梯度张量不同）→ PASS
+第 100 步：loss gdnm3 8.651032 | gdnm4 8.809992 | 差 +0.158959（gdnm4 − gdnm3）| 梯度不同的张量 119 / 119
+第 100 步：loss 不再逐位相同 → PASS
+GM4 A/B PASS
+   unit PASS
+######## 1 (cont.). init hash result ########
+save rc=0
+baseline saved: 74 archs -> _init_baseline_new.json
+old 73 entries, new 74 entries | removed: [] | added: ['gdnm4'] | changed: []
+gdnm4 与 gdnm3 的初始化哈希相同（= 同初始权重）: True (params 106014748 / 106014748)
+BASELINE OK (gdnm4 added)
+baseline: 74 archs | gdnm4 registered: True | gdnm4 hash == gdnm3 hash: True
+=== prelaunch_gm4 done 2026-12-11 20:24:43 rc=0 ===
+=== prelaunch_gm4 wrapper: rc=0 2026-12-11 20:24:43 (args: ) ===
