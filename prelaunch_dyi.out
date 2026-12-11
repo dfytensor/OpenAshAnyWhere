@@ -1,0 +1,57 @@
+=== prelaunch_dyi start 2026-12-11 15:02:20 ===
+######## 1. init hash ########
+init regression: 73 archs compared, 0 differ
+######## 2. verdict dry run ########
+VERDICT: 未通过（无结果）
+######## 3. leftover dyR names (non-comment lines) ########
+chain_dyi.sh: 0 leftover lines
+run_dyi_bench.sh: 0 leftover lines
+dyi_supervise.sh: 0 leftover lines
+dyi_driver.ps1: 0 leftover lines
+smoke_dyi.sh: 0 leftover lines (init_seed is its own argument and is expected)
+6:#   → 官方四探针 bench（dy@80k、dyR@80k、GDN 公平配方 full_gdn_bs32_160k 作参照）→ L=2048 逐位置探针 → 判读（verdict_dyi.py）。
+7:#   预注册见 REPORT_v35.md「📐 预注册：dyi」。发射条件：放行标记 E:\OpenASH_loom\DYI_GO（预注册提交后才放）。
+16:GO="$ROOT/DYI_GO"
+17:BENCH_KEYS="full_v53dyi_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k"
+87:run_stage SMOKE smoke_dyi.out smoke_dyi.out 1800 bash smoke_dyi.sh || fail 0-smoke
+137:    wsl_venv/bin/python -u train_ab.py --arch "$arch" --steps 80000 --warmup 800 --eval_every 8000 \
+170:train_arm dyi v53dyi full_v53dyi_80k "$LINE"; rc_a=$?
+177:  echo "dyi bench BENCH_KEYS=$BENCH_KEYS" >> "$ST"
+182:run_stage VERDICT verdict_dyi.out verdict_dyi.out 600 wsl_venv/bin/python -u verdict_dyi.py || fail C-verdict
+######## 4. every bench key is in both mapping tables ########
+keys: full_v53dyi_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k
+   full_v53dyi_80k: bench_longrange.py 1 (prefix branch 0) | probe_pos2048.py 1
+   full_v53dy_80k: bench_longrange.py 1 (prefix branch 0) | probe_pos2048.py 1
+   full_v53dy_s2_80k: bench_longrange.py 1 (prefix branch 0) | probe_pos2048.py 1
+   full_gdn_bs32_160k: bench_longrange.py 0 (prefix branch 1) | probe_pos2048.py 1
+######## 5. regression and functional checks are newer than the sources and all PASS ########
+regress_idshare_default.out:3
+regress_idshare_tf3.out:3
+regress_idshare_default.out:IDSHARE REGRESSION: PASS
+regress_idshare_tf3.out:IDSHARE REGRESSION: PASS
+IDSHARE TEST PASS
+######## 6. smoke_dyi.sh (unit tests + 300 steps, default seed 2024) ########
+LEAN SMOKE PASS
+   unit PASS
+[v53dyi] step     1 | loss 10.198 | lr 3.75e-07 | 9364 ms/step
+[v53dyi] step   100 | loss 8.757 | lr 3.75e-05 | 244 ms/step
+[v53dyi] step   200 | loss 6.006 | lr 7.50e-05 | 197 ms/step
+[v53dyi]   >> val 4.7978 | ppl 121.25
+[v53dyi]   >> val @ 1024: 4.7772 | ppl 118.77
+[v53dyi]   >> val @ 2048: 4.7839 | ppl 119.57
+[v53dyi] step   300 | loss 5.322 | lr 1.12e-04 | 195 ms/step
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+DYI SMOKE PASS
+######## 7. full-precision A/B on the training graph (v53dy vs v53dyi, 300 steps) ########
+初始权重逐位相同：True | 参数 105,494,237 / 105,494,237 | 语料 6404021 个 token
+数值路径：TRITON_FUSE True | 融合打包 True | FUSE2 True | FUSE3 True | FLA bf16 入 True | CE bf16 反向 True | CE bf16 GEMM True
+第 1 步：loss dy 10.199941 | dyi 10.199897 | 逐位相同 False
+第 1 步：同一个模型重复一步逐位相同 → dy True / dyi True → PASS
+第 1 步的梯度：203 / 203 个张量不同
+第 1 步：开关在训练图里起作用（至少一个梯度张量不同）→ PASS
+第 300 步：loss dy 5.559228 | dyi 5.565776 | 差 +0.006548（dyi − dy）| 梯度不同的张量 203 / 203
+loss 第一次不逐位相同是在第 1 步（差 +4.386902e-05）
+第 300 步：loss 不再逐位相同 → PASS
+IDSHARE A/B PASS
+=== prelaunch_dyi done 2026-12-11 15:08:57 rc=0 ===
+=== prelaunch_dyi wrapper: rc=0 2026-12-11 15:08:57 (args: --cpu-only) ===

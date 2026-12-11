@@ -24,6 +24,7 @@ DEV = 'cuda'
 AC = torch.autocast('cuda', dtype=torch.bfloat16)
 ok = True
 m = build('v53dyi').cuda()
+torch.manual_seed(2024)                                              # 同一个种子下再建 v53dy：初始权重才可比
 m0 = build('v53dy').cuda()
 n = sum(p.numel() for p in m.parameters())
 a0 = m.decoder_layers[0].self_attention_linear

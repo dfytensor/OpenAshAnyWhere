@@ -112,7 +112,7 @@ def same_token_cos(m, ids):
     def hook(mod, args, kwargs, output):
         keys_all.append(mod.keys(args[0], args[1]).float())
 
-    for layer in m.model.layers:
+    for layer in m.model.model.layers:            # build() 给的是包装类：wrapper.model 是 ForCausalLM，再往下才是模型与各层
         hooks.append(layer.attn.mem.register_forward_hook(hook, with_kwargs=True))
     with AC:
         m(ids)

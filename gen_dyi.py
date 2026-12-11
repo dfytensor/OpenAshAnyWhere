@@ -32,13 +32,16 @@ header = ('#!/bin/bash\n'
           '#   （arch v53dyi：5 层、键宽 256、MEM 3 + WRITE 5、侧记忆 4×96、满秩词嵌入、无位置嵌入；六个加速开关 + 融合 AdamW；bs32 × 80k 步），\n'
           '#   只多一个构造开关 mem_identity_share=0.5：MEM 头的键由「96 维身份 + 160 维学习扩展联合归一化」改成两段各自归一化后按 sqrt(0.5) 拼接。\n'
           '#   默认初始化种子 2024 = 与 dy@80k 相同的初始权重；数据顺序（span 种子 23）不变——与 dy@80k 是「同初始权重、同数据、只差一个开关」的配对。\n'
-          '#   → 官方四探针 bench（dy@80k、GDN 公平配方 full_gdn_bs32_160k、dmn@80k 作参照）→ L=2048 逐位置探针 → 判读（verdict_dyi.py）。\n'
+          '#   → 官方四探针 bench（dy@80k、dyR@80k、GDN 公平配方 full_gdn_bs32_160k 作参照）→ L=2048 逐位置探针 → 判读（verdict_dyi.py）。\n'
           '#   预注册见 REPORT_v35.md「📐 预注册：dyi」。发射条件：放行标记 E:\\OpenASH_loom\\DYI_GO（预注册提交后才放）。\n'
           '#   阶段 0 在空闲 GPU 上跑冒烟（smoke_dyi.sh 自己写 smoke_dyi.out），失败则不发射。40k 守门线与 dy 相同（dmn@80k 第 40000 步 × 1.10）。\n'
           '#   由 gen_dyi.py 从 chain_dys.sh 生成。\n')
 t = rep(body, 'dys', 'dyi', 43, 'chain')
 t = rep(t, 'DYS_GO', 'DYI_GO', 1, 'chain-go')
 t = rep(t, 'full_v53dy_s2_80k', 'full_v53dyi_80k', 2, 'chain-dir')
+# the reference rows fixed in the pre-registration: dy@80k, dyR@80k and the fair-recipe GDN (dmn@80k is dropped)
+t = rep(t, 'BENCH_KEYS="full_v53dyi_80k,full_v53dy_80k,full_gdn_bs32_160k,full_v53dmn_80k"',
+        'BENCH_KEYS="full_v53dyi_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k"', 1, 'chain-keys')
 t = rep(t, ' --init_seed 2025', '', 1, 'chain-seed')
 t = rep(t, 'train_arm dyi v53dy ', 'train_arm dyi v53dyi ', 1, 'chain-arch')
 t = rep(t, 'DYS SMOKE PASS', 'DYI SMOKE PASS', 1, 'chain-smoke')

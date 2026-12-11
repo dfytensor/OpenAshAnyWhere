@@ -43,7 +43,7 @@ HELPER_NEW = (
     '        cf = c_tok[..., :mh].float()\n'
     '        xf = kx[:, :, :mh].float()\n'
     '        c_tok = torch.cat([(cf * (math.sqrt(s) / (cf.norm(dim=1, keepdim=True) + 1e-6))).to(c_tok.dtype), c_tok[..., mh:]], dim=-1)\n'
-    '        kx = torch.cat([(xf * (math.sqrt(1.0 - s) / (xf.norm(dim=-1, keepdim=True) + 1e-6))).to(kx.dtype), kx[:, :, mh:]], dim=1)\n'
+    '        kx = torch.cat([(xf * (math.sqrt(1.0 - s) / (xf.norm(dim=-1, keepdim=True) + 1e-6))).to(kx.dtype), kx[:, :, mh:]], dim=2)\n'
     '        return c_tok, kx\n'
     '\n' + HELPER_OLD)
 

@@ -441,6 +441,26 @@ def build(arch):
             m.em.weight[0].zero_()
         m.pos_em = None
         return m
+    if arch == 'v53dyi':
+        # v5.3DYI（2026-12-11）：dy + MEM 键里身份段占一半能量——GM-3 的发现搬进 dm 系（dy 里这个占比自然只有 2%–10%）。
+        #   与 dy 只差一个构造开关 mem_identity_share=0.5：MEM 头（3 个永久头）的键由「96 维身份 + 160 维学习扩展联合归一化」
+        #   改成两段各自归一化后按 sqrt(0.5) 拼接；WRITE 头、侧记忆、其余全部不变。零新增参数（105,494,237）；
+        #   同种子下初始权重与 v53dy 逐位相同（构造开关不消耗随机数）。
+        m = OpenASH_V3(VOC, HID, 8, 5, max_seq_len=2048, model_flag='train',
+                       use_fused=True, use_decay=True, pre_norm=True, ffn_act='silu',
+                       decay_init=(0.0001, 0.35), decay_v_std=0.04,
+                       kv_channel=True, kv_decay=0.98, kv_norm_keys=True, kv_beta=True,
+                       kv_dim=256, kv_backend='delta_fla', kv_beta_init=4.0,
+                       short_conv=True, moe_ffn=True, moe_experts=2, state_split=True,
+                       mem_heads=3, mem_force=True, ffn_hidden=3712, kv_out_gdn=True,
+                       kv_beta_tok=True, use_read=False,
+                       dm_state=True,
+                       dm_gate=True, kv_shift=True, no_pos=True, pure_read=True, lean=True, mem_identity_share=0.5)
+        with torch.no_grad():
+            m.em.weight.normal_(0.0, 0.5773502691896258)
+            m.em.weight[0].zero_()
+        m.pos_em = None
+        return m
     if arch == 'v53dz':
         # v5.6-SM（SM-1，2026-12-09）：dy + 侧记忆升级——4 头 × 96 → 6 头 × 256（每层状态 36.9K → 393K，是 GDN 的一半），
         #   MoE 专家隐层 1856 → 1088 腾参数，等规模 105,495,067（GDN 的 99.2%）。dy 的其余配置逐项不变（lean、5 层、键宽 256、

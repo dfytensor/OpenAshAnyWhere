@@ -200,7 +200,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -220,6 +220,14 @@ class MaxStateSuper(torch.nn.Module):
         self.mem_heads = mem_heads
         # v4.8: MEM 头组永久存储强制（g=0 + β=1，头组分化核心）
         self.mem_force = mem_force
+        # v5.3DYI（2026-12-11）：MEM 头的键里身份段（码本）与学习扩展段各自归一化后按 sqrt(占比) 拼接，身份段恰占
+        #   mem_identity_share 的能量（GM-3 的做法搬进 dm 系；dy 里这个占比自然只有 2%–10%）。None = 不约束 = 联合归一化，
+        #   此前全部变体逐位不变。只在 MEM 头（头 0..mem_heads-1）上生效，WRITE 头不变。
+        assert mem_identity_share is None or (kv_channel and state_split and mem_heads > 0
+                                             and kv_dim is not None and kv_dim > int(dim_size // heads)
+                                             and 0.0 < mem_identity_share < 1.0), \
+            'v5.3DYI: mem_identity_share requires the MEM heads of a wide-key main memory (kv_channel + state_split + kv_dim > d_head)'
+        self.mem_identity_share = None if mem_identity_share is None else float(mem_identity_share)
         # v4.6: GDN 核心——键宽突破 c 流上限（96 c 流 + 32 学习扩展 = 128），MEM 头组永久化，
         #       per-token β，RMS 直连输出（无 kv_gate 阻断）
         self.gdn_core = gdn_core
@@ -476,6 +484,18 @@ class MaxStateSuper(torch.nn.Module):
             self.iw_w2 = nn.Parameter(torch.randn(dim_size) * 0.02)  # w2≠0：通路有信号；安全性由 gate=0 保证
             self.iw_gate = nn.Parameter(torch.tensor(0.0))
 
+    def _id_share(self, c_tok, kx):
+        """v5.3DYI：MEM 头（头 0..mem_heads-1）的键两段各自归一化后按 sqrt(占比) 缩放；其余头原样。关闭时两个输入原样返回。
+        c_tok: (B, d_head, S, H) 的身份段来源；kx: (B, S, H, kv_dh − d_head) 的学习扩展段。"""
+        s, mh = self.mem_identity_share, self.mem_heads
+        if s is None:
+            return c_tok, kx
+        cf = c_tok[..., :mh].float()
+        xf = kx[:, :, :mh].float()
+        c_tok = torch.cat([(cf * (math.sqrt(s) / (cf.norm(dim=1, keepdim=True) + 1e-6))).to(c_tok.dtype), c_tok[..., mh:]], dim=-1)
+        kx = torch.cat([(xf * (math.sqrt(1.0 - s) / (xf.norm(dim=-1, keepdim=True) + 1e-6))).to(kx.dtype), kx[:, :, mh:]], dim=2)
+        return c_tok, kx
+
     def _kv_out(self, o_p):
         """KV 通道输出进入残差：默认 scalar kv_gate（零初始化渐进启用）；
         v4.3 GDN 式：RMS 归一化 + per-channel 门（通道恒开）。
@@ -704,8 +724,12 @@ class MaxStateSuper(torch.nn.Module):
                     # v5.3W: 宽键 = c 流身份(96) + 学习扩展(96)——标准分支 fp32 实现
                     #        （v47 的 concat 在独立 bf16 分支且 IMA；v50 已证标准分支宽键可训）。
                     #        身份半区保留精确自命中（承重墙），学习半区扩内容容量
-                    k_x = self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head) \
-                        .permute(0, 2, 1, 3).float()                     # (B,H,S,extra)
+                    _kx_raw = self.k_extra_proj(x).view(bx, sx, self.heads, self.kv_dh - self.d_head)
+                    if self.mem_identity_share is not None:
+                        # v5.3DYI：MEM 头的两段各自缩放好再拼接（与下面融合打包路径是同一套数学）
+                        _ct, _kx_raw = self._id_share(c_tok, _kx_raw)
+                        cc_perm = _ct.permute(0, 3, 2, 1)
+                    k_x = _kx_raw.permute(0, 2, 1, 3).float()
                     cc_perm = torch.cat([cc_perm[..., :self.d_head], k_x], dim=-1)
                 elif self.kv_dh < self.d_head:
                     cc_perm = cc_perm[..., :self.kv_dh]     # 瘦身：KV 通道用 c 流前 kv_dh 个 lane
@@ -724,8 +748,13 @@ class MaxStateSuper(torch.nn.Module):
                     _kp0 = k_prev[0] if (_sh and k_prev is not None and k_prev[0] is not None) else None
                     kx_b = (self.k_extra_proj(_xs[_ik]).view(bx, sx, self.heads, self.kv_dh - self.d_head).permute(0, 2, 1, 3)
                             if self.kv_dh > self.d_head else None)
+                    _ct = c_tok
+                    if self.mem_identity_share is not None and kx_b is not None:
+                        # v5.3DYI：MEM 头的两段在进打包核之前各自缩放好（核内随后的联合归一化对此近似恒等）
+                        _ct, kx_b = self._id_share(c_tok, kx_b.permute(0, 2, 1, 3))
+                        kx_b = kx_b.permute(0, 2, 1, 3)
                     qq_f, kk_f, vv_f, g_f, beta_f, _klast = _fpack.fla_pack(
-                        qq, c_tok, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh,
+                        qq, _ct, kx_b, log_a, self.kv_beta, self.kv_beta_w, self.kv_beta_b, _kp0, _mh, _sh,
                         qkv_dtype=torch.bfloat16 if _FLA_BF16_IN else torch.float32)
                     if _sh:
                         k_prev_new = (_klast, k_prev_new[1])
@@ -1233,7 +1262,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1264,7 +1293,8 @@ class DecoderLayer(torch.nn.Module):
                                                     dm_gate=dm_gate,
                                                     dm_dynroute=dm_dynroute,
                                                     dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim)
+                                                    state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
+                                                    mem_identity_share=mem_identity_share)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1480,7 +1510,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1538,7 +1568,8 @@ class OpenASH_V3(torch.nn.Module):
                           dm_gate=dm_gate,
                           dm_dynroute=dm_dynroute,
                           dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
-                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim)
+                          state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
+                          mem_identity_share=mem_identity_share)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights
