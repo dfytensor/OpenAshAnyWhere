@@ -1,0 +1,8 @@
+[v53dy] step     1 | loss 10.198 | lr 3.75e-07 | 10192 ms/step
+[v53dy] step   100 | loss 8.757 | lr 3.75e-05 | 230 ms/step
+[v53dy] step   200 | loss 6.006 | lr 7.50e-05 | 180 ms/step
+[v53dy]   >> val 4.7989 | ppl 121.38
+[v53dy]   >> val @ 1024: 4.7781 | ppl 118.88
+[v53dy]   >> val @ 2048: 4.7848 | ppl 119.68
+[v53dy] step   300 | loss 5.322 | lr 1.12e-04 | 176 ms/step
+[v53dy] stop_after=300 reached - exiting without final artifacts (test-only)

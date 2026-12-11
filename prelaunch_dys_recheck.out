@@ -1,0 +1,27 @@
+﻿######## 1. init hash ########
+init regression: 72 archs compared, 0 differ
+######## 2. verdict dry run ########
+VERDICT: 未通过（无结果）
+######## 3. leftover LEAN names (non-comment lines) ########
+chain_dys.sh: 0 leftover lines
+run_dys_bench.sh: 0 leftover lines
+dys_supervise.sh: 0 leftover lines
+dys_driver.ps1: 0 leftover lines
+######## 4a. dyR's own numeric path (six switches), seed 2024, against the step losses of the dy@80k run ########
+   same as the dy@80k run (seed 2024): step     1 | loss 10.198
+   same as the dy@80k run (seed 2024): step   100 | loss 8.757
+   same as the dy@80k run (seed 2024): step   200 | loss 6.006
+   same as the dy@80k run (seed 2024): step   300 | loss 5.322
+   same as the dy@80k run (seed 2024): DYS SMOKE PASS
+######## 4b. the numeric path of the FAIR smoke (eight switches), seed 2024, against its seven recorded numbers ########
+   same as the FAIR smoke of dy (seed 2024, eight switches): step     1 | loss 10.198
+   same as the FAIR smoke of dy (seed 2024, eight switches): step   100 | loss 8.757
+   same as the FAIR smoke of dy (seed 2024, eight switches): step   200 | loss 6.006
+   same as the FAIR smoke of dy (seed 2024, eight switches): step   300 | loss 5.322
+   same as the FAIR smoke of dy (seed 2024, eight switches): val 4.7989 | ppl 121.38
+   same as the FAIR smoke of dy (seed 2024, eight switches): @ 1024: 4.7781
+   same as the FAIR smoke of dy (seed 2024, eight switches): @ 2048: 4.7848
+   same as the FAIR smoke of dy (seed 2024, eight switches): stop_after=300 reached
+######## 5. smoke_dys.sh with seed 2025 ########
+   first-step loss differs from seed 2024: step     1 | loss 10.210
+=== prelaunch_dys_recheck done 2026-12-11 08:17:52 rc=0 ===

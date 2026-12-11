@@ -1,0 +1,5 @@
+候选：dyR@80k（种子 2025） | 复现对象：dy@80k（种子 2024） | 召回与 LM 的参照：GDN 公平配方@160k
+结果文件: v35_release/results/longrange_results_dys.json | v35_release/results/pos2048_dys.json
+dyR@80k（种子 2025）：未通过（无结果）
+
+VERDICT: 未通过（无结果）
