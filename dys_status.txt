@@ -1,0 +1,27 @@
+dys supervisor: chain not running and not finished -> relaunch 2026-12-11 08:22:09
+dys chain start 2026-12-11 08:22:09
+dys go marker present 2026-12-11 08:22:09
+dys supervisor: chain alive after relaunch 2026-12-11 08:22:14
+dys source integrity gate passed (tracked .py/.sh content == HEAD 2e86812) 2026-12-11 08:23:51
+dys E: free 173015904 KB（一条臂约 1.7 GB）2026-12-11 08:23:51
+dys SMOKE start 2026-12-11 08:23:51
+dys SMOKE exit=0 2026-12-11 08:34:28
+dys 40k gate line for dys: 9.944 2026-12-11 08:34:28
+dys dys attempt 1 start 2026-12-11 08:35:24 resume=none
+dys dys passed the 40k gate: val ppl 9.54 (line 9.944) 2026-12-11 10:33:27
+dys dys attempt 1 exit=0 last_step=80000 2026-12-11 12:28:08
+dys dys done (attempt 1) 2026-12-11 12:28:08
+dys result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-11 12:28:08
+dys bench BENCH_KEYS=full_v53dy_s2_80k,full_v53dy_80k,full_gdn_bs32_160k,full_v53dmn_80k
+dys BENCH start 2026-12-11 12:28:08
+dys BENCH exit=0 2026-12-11 12:37:07
+dys POS2048 start 2026-12-11 12:37:07
+dys POS2048 exit=1 2026-12-11 12:43:40
+dys chain FAILED at B-pos2048 2026-12-11 12:43:41
+dys manual continuation start (after fixing the ARCH_OF mapping in probe_pos2048.py) 2026-12-11 12:46:47
+dys POS2048 (manual) start 2026-12-11 12:46:47
+dys POS2048 (manual) exit=0 2026-12-11 12:52:48
+dys pos2048 archived 2026-12-11 12:52:48
+dys VERDICT start 2026-12-11 12:52:48
+dys VERDICT exit=0 2026-12-11 12:52:50
+dys chain DONE (training, bench and verdict complete; POS2048 and VERDICT run by finish_dys.sh) 2026-12-11 12:52:50

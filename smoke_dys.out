@@ -4,18 +4,18 @@
 3) 续块一致性（随机初始化，bf16）：1024 分 4 块 对 一次性：|Δ| 均值 7.57e-04（std 的 0.13%）最大 1.56e-02 | argmax 一致 99.66% | 解码前 8 步的逐步不一致率 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 → PASS
 4) 融合路径对 eager（随机初始化，bf16）：|Δ| 均值 5.66e-04（std 的 0.10%）最大 1.56e-02 | argmax 一致 99.63% | 解码前 8 步的逐步不一致率 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 → PASS
 5) 一步训练（融合 AdamW）：loss 10.2062 | 梯度平方和 4.653156e+00 | 没有梯度的参数 25 个（alpha bias kv_beta_fla kv_gate weight）| 非有限梯度 0 个 → PASS
-   （批 4×384 的 10 步计时 94.5 ms/步，含裁剪与优化器；只作冒烟参考）
+   （批 4×384 的 10 步计时 105.0 ms/步，含裁剪与优化器；只作冒烟参考）
 LEAN SMOKE PASS
    unit PASS
 == 300 步训练（train_ab --arch v53dy --init_seed 2025；dy@80k 的数值路径）
    exit=0 | params: 105,494,237 | 
-[v53dy] step     1 | loss 10.210 | lr 3.75e-07 | 8001 ms/step
-[v53dy] step   100 | loss 8.742 | lr 3.75e-05 | 222 ms/step
-[v53dy] step   200 | loss 5.998 | lr 7.50e-05 | 182 ms/step
+[v53dy] step     1 | loss 10.210 | lr 3.75e-07 | 8336 ms/step
+[v53dy] step   100 | loss 8.742 | lr 3.75e-05 | 230 ms/step
+[v53dy] step   200 | loss 5.998 | lr 7.50e-05 | 188 ms/step
 [v53dy]   >> val 4.7964 | ppl 121.08
 [v53dy]   >> val @ 1024: 4.7752 | ppl 118.53
 [v53dy]   >> val @ 2048: 4.7826 | ppl 119.41
-[v53dy] step   300 | loss 5.310 | lr 1.12e-04 | 181 ms/step
+[v53dy] step   300 | loss 5.310 | lr 1.12e-04 | 188 ms/step
 [v53dy]   resume state saved (step 300)
 [v53dy] stop_after=300 reached - exiting without final artifacts (test-only)
    train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
