@@ -100,7 +100,7 @@ for t in range(1, 101):
         ok &= c3
     if t in SHOW:
         print('第 %3d 步：loss dy %.6f | %s %.6f | 差 %+.6f（变体 − dy）| 梯度不同的张量 %d / %d' % (
-            t, l_d.item(), l_v.item(), (l_v - l_d).item(), n_diff, n_tot))
+            t, l_d.item(), ARCH, l_v.item(), (l_v - l_d).item(), n_diff, n_tot))
     opt_d.step()
     opt_v.step()
 c4 = not torch.equal(l_d, l_v)

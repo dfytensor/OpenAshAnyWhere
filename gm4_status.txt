@@ -1,0 +1,63 @@
+gm4 supervisor: chain not running and not finished -> relaunch 2026-12-11 20:26:31
+gm4 chain start 2026-12-11 20:26:32
+gm4 go marker present 2026-12-11 20:26:32
+gm4 supervisor: chain alive after relaunch 2026-12-11 20:26:36
+gm4 source integrity gate passed (tracked .py/.sh content == HEAD 67da290) 2026-12-11 20:28:14
+gm4 E: free 172191204 KB（两条臂各约 1.7 GB，顺序执行）2026-12-11 20:28:15
+gm4 SMOKE start 2026-12-11 20:28:15
+gm4 SMOKE exit=0 2026-12-11 20:39:09
+gm4 40k gate line: 8.526 2026-12-11 20:39:09
+gm4 gm4 attempt 1 start 2026-12-11 20:39:39 resume=none
+gm4 supervisor: chain not running and not finished -> relaunch 2026-12-11 22:30:12
+gm4 chain start 2026-12-11 22:30:12
+gm4 go marker present 2026-12-11 22:30:12
+gm4 supervisor: chain alive after relaunch 2026-12-11 22:30:16
+gm4 source integrity gate passed (tracked .py/.sh content == HEAD a90e98b) 2026-12-11 22:32:13
+gm4 E: free 170949180 KB（两条臂各约 1.7 GB，顺序执行）2026-12-11 22:32:13
+gm4 SMOKE start 2026-12-11 22:32:13
+gm4 SMOKE exit=0 2026-12-11 22:35:03
+gm4 40k gate line: 8.526 2026-12-11 22:35:03
+gm4 gm4 attempt 1 start 2026-12-11 22:35:12 resume=--resume_from /mnt/e/OpenASH_loom/full_gdnm4_160k/resume_latest.pt
+gm4 supervisor: chain not running and not finished -> relaunch 2026-12-11 22:49:52
+gm4 chain start 2026-12-11 22:49:52
+gm4 go marker present 2026-12-11 22:49:52
+gm4 source integrity gate passed (tracked .py/.sh content == HEAD a90e98b) 2026-12-11 22:49:53
+gm4 E: free 170949180 KB（两条臂各约 1.7 GB，顺序执行）2026-12-11 22:49:53
+gm4 SMOKE start 2026-12-11 22:49:53
+gm4 supervisor: chain alive after relaunch 2026-12-11 22:49:56
+gm4 SMOKE exit=0 2026-12-11 22:57:44
+gm4 40k gate line: 8.526 2026-12-11 22:57:44
+gm4 gm4 attempt 1 start 2026-12-11 22:58:06 resume=--resume_from /mnt/e/OpenASH_loom/full_gdnm4_160k/resume_latest.pt
+gm4 supervisor: chain not running and not finished -> relaunch 2026-12-11 23:20:04
+gm4 chain start 2026-12-11 23:20:04
+gm4 go marker present 2026-12-11 23:20:04
+gm4 source integrity gate passed (tracked .py/.sh content == HEAD a90e98b) 2026-12-11 23:20:05
+gm4 E: free 170949180 KB（两条臂各约 1.7 GB，顺序执行）2026-12-11 23:20:05
+gm4 SMOKE start 2026-12-11 23:20:05
+gm4 supervisor: chain alive after relaunch 2026-12-11 23:20:08
+gm4 SMOKE exit=0 2026-12-11 23:23:22
+gm4 40k gate line: 8.526 2026-12-11 23:23:22
+gm4 gm4 attempt 1 start 2026-12-11 23:23:33 resume=--resume_from /mnt/e/OpenASH_loom/full_gdnm4_160k/resume_latest.pt
+gm4 supervisor: chain not running and not finished -> relaunch 2026-12-11 23:55:14
+gm4 chain start 2026-12-11 23:55:14
+gm4 go marker present 2026-12-11 23:55:14
+gm4 supervisor: chain alive after relaunch 2026-12-11 23:55:18
+gm4 source integrity gate passed (tracked .py/.sh content == HEAD 19a8902) 2026-12-11 23:55:31
+gm4 E: free 170949168 KB（两条臂各约 1.7 GB，顺序执行）2026-12-11 23:55:31
+gm4 SMOKE skipped: resuming an interrupted run (resume archive present) 2026-12-11 23:55:31
+gm4 40k gate line: 8.526 2026-12-11 23:55:31
+gm4 gm4 attempt 1 start 2026-12-11 23:55:43 resume=--resume_from /mnt/e/OpenASH_loom/full_gdnm4_160k/resume_latest.pt
+gm4 gm4 passed the 40k gate: val ppl 8.00 (line 8.526) 2026-12-12 00:56:44
+gm4 gm4 attempt 1 exit=0 last_step=160000 2026-12-12 05:47:03
+gm4 gm4 done (attempt 1) 2026-12-12 05:47:03
+gm4 result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-12 05:47:03
+gm4 bench BENCH_KEYS=full_gdnm4_160k,full_gdn_bs32_160k,full_v53dmk_160k,full_gdnm3_160k,full_gdnm3_s2_160k
+gm4 BENCH start 2026-12-12 05:47:03
+gm4 BENCH exit=0 2026-12-12 05:49:31
+gm4 POS2048 start 2026-12-12 05:49:31
+gm4 POS2048 exit=0 2026-12-12 05:51:15
+gm4 pos2048 archived 2026-12-12 05:51:15
+gm4 VERDICT start 2026-12-12 05:51:15
+gm4 VERDICT exit=0 2026-12-12 05:51:16
+gm4 VERDICT_EXTRA exit=0 2026-12-12 05:51:16
+gm4 chain DONE 2026-12-12 05:51:16

@@ -1,0 +1,50 @@
+=== prelaunch_dyvar (dy4 = v53dy4) start 2026-12-12 06:22:04 ===
+######## 1. init hash ########
+baseline: 75 archs | v53dy4 registered: True | hash == v53dy hash: True (params 105494237 / 105494237)
+######## 2. verdict dry run ########
+verdict_dyvar.py (no result): rc=0 | VERDICT: 未通过（无结果）
+######## 3. leftover dyi names (non-comment lines) and init_seed 2025 ########
+chain_dy4.sh: 0 leftover lines
+run_dy4_bench.sh: 0 leftover lines
+dy4_supervise.sh: 0 leftover lines
+dy4_driver.ps1: 0 leftover lines
+smoke_dy4.sh: 0 leftover lines
+4:#   → 官方四探针 bench（dy@80k、dyR@80k、GDN 公平配方 full_gdn_bs32_160k 作参照）→ L=2048 逐位置探针 → 判读（verdict_dyvar.py，判据模板同 dyi 的预注册）。
+5:#   预注册见 REPORT_v35.md。发射条件：放行标记 E:\OpenASH_loom\DY4_GO（预注册提交后才放）。阶段 0 在空闲 GPU 上跑冒烟（smoke_dy4.sh 自己写
+13:GO="$ROOT/DY4_GO"
+14:BENCH_KEYS="full_v53dy4_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k"
+84:run_stage SMOKE smoke_dy4.out smoke_dy4.out 1800 bash smoke_dy4.sh || fail 0-smoke
+167:train_arm dy4 v53dy4 full_v53dy4_80k "$LINE"; rc_a=$?
+174:  echo "dy4 bench BENCH_KEYS=$BENCH_KEYS" >> "$ST"
+179:run_stage VERDICT verdict_dy4.out verdict_dy4.out 600 env DYV_KEY=full_v53dy4_80k DYV_RESULTS=v35_release/results/longrange_results_dy4.json DYV_POS2048=v35_release/results/pos2048_dy4.json wsl_venv/bin/python -u verdict_dyvar
+######## 4. every bench key resolves to the right architecture ########
+keys: full_v53dy4_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k
+   full_v53dy4_80k        -> bench: v53dy4               | pos2048: v53dy4   | expected v53dy4   | OK
+   full_v53dy_80k         -> bench: v53dy                | pos2048: v53dy    | expected v53dy    | OK
+   full_v53dy_s2_80k      -> bench: v53dy                | pos2048: v53dy    | expected v53dy    | OK
+   full_gdn_bs32_160k     -> bench: gdn(prefix branch)   | pos2048: gdn      | expected gdn      | OK
+######## 5. 40k gate line ########
+gate line (same arithmetic as the chain): 9.944 (pre-registered: 9.944)
+######## results of 6-8 (must be newer than the sources and PASS) ########
+regress_idshare_default.out:IDSHARE REGRESSION: PASS
+regress_idshare_tf3.out:IDSHARE REGRESSION: PASS
+变体 v53dy4 对 v53dy | 初始权重逐位相同：True | 参数 105,494,237 / 105,494,237
+第 1 步：loss dy 10.199941 | v53dy4 10.199932 | 逐位相同 False
+第 1 步：同一个模型重复一步逐位相同 → dy True / v53dy4 True → PASS
+第 1 步的梯度：203 / 203 个张量不同
+第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同）→ PASS
+第 100 步：loss dy 8.880610 | v53dy4 8.879587 | 差 -0.001023（变体 − dy）| 梯度不同的张量 203 / 203
+第 100 步：loss 不再逐位相同 → PASS
+DYVAR A/B PASS
+LEAN SMOKE PASS
+   unit PASS
+[v53dy4] step     1 | loss 10.198 | lr 3.75e-07 | 3073 ms/step
+[v53dy4] step   100 | loss 8.757 | lr 3.75e-05 | 164 ms/step
+[v53dy4] step   200 | loss 6.008 | lr 7.50e-05 | 150 ms/step
+[v53dy4]   >> val 4.7976 | ppl 121.21
+[v53dy4]   >> val @ 1024: 4.7778 | ppl 118.84
+[v53dy4]   >> val @ 2048: 4.7845 | ppl 119.64
+[v53dy4] step   300 | loss 5.315 | lr 1.12e-04 | 155 ms/step
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+DY4 SMOKE PASS
+=== prelaunch_dyvar (dy4) done 2026-12-12 06:22:05 rc=0 ===

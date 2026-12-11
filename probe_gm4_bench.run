@@ -1,0 +1,7 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_gm4.json
+config-drift lines: 0
+[load full_gdnm4_160k] arch=gdnm4 params=106,014,748 missing=0 unexpected=0
+[load full_v53dmk_160k] arch=v53dmk params=105,197,148 missing=0 unexpected=0
+[load full_gdnm3_160k] arch=gdnm3 params=106,014,748 missing=0 unexpected=0
+[load full_gdnm3_s2_160k] arch=gdnm3 params=106,014,748 missing=0 unexpected=0

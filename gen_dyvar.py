@@ -19,6 +19,8 @@ def arg(name, default=None):
 
 NAME, ARCH, DESC = arg('--name'), arg('--arch'), arg('--desc', '')
 PARAMS = arg('--params', '105494237')
+MEM = arg('--mem', '')
+assert MEM == '' or MEM.isdigit(), '--mem must be a positive integer (the expected number of MEM heads in the smoke unit test)'
 UP = (NAME or '').upper()
 KEY = 'full_%s_80k' % ARCH
 assert NAME and ARCH and re.fullmatch(r'[a-z0-9_]+', NAME) and re.fullmatch(r'[A-Za-z0-9_]+', ARCH) and PARAMS.isdigit(), \
@@ -43,7 +45,7 @@ def stray(t):
 
 # 期望的出现次数（dyi 的脚本里量得；脚本被改动后这里会对不上并中止）
 EXPECT = {'chain-head': 1, 'chain-arch': 3, 'chain-name': 42, 'chain-upper': 2, 'chain-verdict': 1, 'chain-keys': 1,
-          'smoke-title': 1, 'smoke-arch': 5, 'smoke-name': 15, 'smoke-upper': 3,
+          'smoke-title': 1, 'smoke-arch': 5, 'smoke-name': 15, 'smoke-upper': 3, 'smoke-mem': 1,
           'bench-name': 9, 'sup-name': 11, 'drv-name': 7, 'drv-desc': 1}
 
 # ---- chain ----
@@ -76,6 +78,8 @@ s = open(R + 'smoke_dyi.sh', encoding='utf-8').read()
 t = rep(s, 'dyi（dy + MEM 键里身份段占一半能量）', '%s（%s）' % (NAME, DESC), EXPECT['smoke-title'], 'smoke-title')
 t = rep(t, 'v53dyi', ARCH, EXPECT['smoke-arch'], 'smoke-arch')
 t = rep(t, 'LEAN_EXPECTED_PARAMS=105494237', 'LEAN_EXPECTED_PARAMS=%s' % PARAMS, 1, 'smoke-params')
+t = rep(t, 'LEAN_EXPECTED_PARAMS=%s LEAN_EXPECTED_EM=full' % PARAMS,
+        'LEAN_EXPECTED_PARAMS=%s LEAN_EXPECTED_EM=full' % PARAMS + (' LEAN_EXPECTED_MEM=%s' % MEM if MEM else ''), 1, 'smoke-mem')
 t = rep(t, 'dyi', NAME, EXPECT['smoke-name'], 'smoke-name')
 t = rep(t, 'DYI', UP, EXPECT['smoke-upper'], 'smoke-upper')
 if not fail:

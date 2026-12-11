@@ -133,24 +133,26 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
             y = rep[:, y_idx]
             lp = torch.log_softmax(lg[:, t_idx], -1)
             ce = -lp.gather(-1, y[..., None]).squeeze(-1)
+            assert float(ce.min()) >= 0, 'negative CE'
             acc.addk('ce_r', ce)
             acc.addk('t1', (lg[:, t_idx].argmax(-1) == y).float())
-            acc.addk('pt', ce.exp())
+            acc.add('pt', ce.exp())                                                  # 标量累加（2026-12-12：此前逐 k 累加后打印出荒唐数，原因未查明，不引用那个数）
             acc.addk('t5', (lg[:, t_idx].topk(5, -1).indices == y[..., None]).any(-1).float())
             for l_, (q, k, v, o) in enumerate(caps):
                 qm, km, vm, om = q[..., :MH, :], k[..., :MH, :], v[..., :MH, :], o[..., :MH, :]
                 q_t, k_st, v_st, o_t = qm[:, t_idx], km[:, e_idx], vm[:, e_idx], om[:, t_idx]
                 cq = cos(q_t, k_st)
-                acc.add(('cos_qk', l_), cq)
-                acc.add(('cos_qk_id', l_), cos(q_t[..., :DH], k_st[..., :DH]))
-                acc.add(('cos_qk_le', l_), cos(q_t[..., DH:], k_st[..., DH:]))
-                acc.add(('onorm', l_), o_t.norm(dim=-1) * q.shape[-1] ** 0.5)        # × √K：精确命中时为 1（查询带 1/√K 的缩放）
+                acc.add(('cos_qk', l_), cq.mean(-1))                                   # 对头取平均（2026-12-12 更正：此前是三个头的和）
+                acc.add(('cos_qk_id', l_), cos(q_t[..., :DH], k_st[..., :DH]).mean(-1))
+                acc.add(('cos_qk_le', l_), cos(q_t[..., DH:], k_st[..., DH:]).mean(-1))
+                acc.add(('onorm', l_), (o_t.norm(dim=-1) * q.shape[-1] ** 0.5).mean(-1))   # × √K：精确命中时为 1（查询带 1/√K 的缩放）
                 cov = cos(o_t, v_st)                                                   # (B, 23, H)
-                acc.add(('cos_ov', l_), cov)
+                acc.add(('cos_ov', l_), cov.mean(-1))
                 acc.add(('exact', l_), (cov >= 0.9).any(-1).float())                   # 精确读：任一头 cos(o, 理想值) ≥ 0.9
                 ok = (name(o_t[..., :DH], Cns[l_]) == y[..., None])                 # (B, 23, H)
                 for h in range(MH):
                     acc.add(('named', l_, h), ok[..., h].float())
+                acc.add(('any', l_), ok.any(-1).float())
                 acc.addk(('any', l_), ok.any(-1).float())
                 acc.add(('maj', l_), (ok.float().sum(-1) >= 2).float())
                 rd = mem_reads(km, vm, qm, t_idx, e_idx)
@@ -158,9 +160,9 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
                 for a in 'cd':
                     oka = (name(rd[a][..., :DH], Cns[l_]) == y[..., None])
                     acc.add(('cf' + a, l_), oka.any(-1).float())
-                acc.add(('cos_b', l_), cos(rd['b'], v_st))
+                acc.add(('cos_b', l_), cos(rd['b'], v_st).mean(-1))
                 acc.add(('exact_b', l_), (cos(rd['b'], v_st) >= 0.9).any(-1).float())
-                acc.add(('bnorm', l_), rd['b'].norm(dim=-1) * q.shape[-1] ** 0.5)
+                acc.add(('bnorm', l_), (rd['b'].norm(dim=-1) * q.shape[-1] ** 0.5).mean(-1))
                 okb = (name(rd['b'][..., :DH], Cns[l_]) == y[..., None])
                 acc.add(('cfb', l_), okb.any(-1).float())
             # 对照：新片段（同位置、目标是新片段里的 token）
@@ -176,7 +178,7 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
         P()
         P('=== %s | gap %d | 重复段 k = 1..23（%d 条序列）===' % (tag, gap, nb))
         P('   模型：top-1 %.1f%% | top-5 %.1f%% | P(目标) %.1f%% | CE 重复 %.3f / 新片段 %.3f → gain %+.3f' % (
-            acc.k['t1'].sum() / n * 100, acc.k['t5'].sum() / n * 100, acc.k['pt'].sum() / n * 100,
+            acc.k['t1'].sum() / n * 100, acc.k['t5'].sum() / n * 100, acc.s.get('pt', 0.0) / n * 100,
             acc.k['ce_r'].sum() / n, acc.k['ce_f'].sum() / n, (acc.k['ce_f'] - acc.k['ce_r']).sum() / n))
         P('   逐 k 的 top-1 %%     ：' + ' '.join('%4.1f' % (x / nb * 100) for x in acc.k['t1']))
         P('   逐 k 的 CE（重复）  ：' + ' '.join('%4.2f' % (x / nb) for x in acc.k['ce_r']))

@@ -25,6 +25,7 @@ ARCH = os.environ.get('LEAN_ARCH', 'v53dx')
 EXPECTED_PARAMS = int(os.environ.get('LEAN_EXPECTED_PARAMS', '105673949'))   # params_lean.py / timing_lean2.out（2026-12-08 00:20）
 EXPECTED_LAYERS, EXPECTED_KV = 5, 256
 EM_KIND = os.environ.get('LEAN_EXPECTED_EM', 'factorized')                  # factorized（秩 192）| full（768 维）
+EXPECTED_MEM = int(os.environ.get('LEAN_EXPECTED_MEM', '3'))                  # MEM 永久头数（dy / dyi 是 3；dy4 传 4）
 GDN_PARAMS = 106_293_052
 DEV = 'cuda'
 torch.manual_seed(2024)
@@ -37,12 +38,12 @@ em_full = type(m.em).__name__ == 'Embedding'
 em_ok = em_full == (EM_KIND == 'full')
 lean_ok = (getattr(a0, 'lean', False) and a0.combined is None and a0.decay_v is None and a0.decay_b is None
            and a0.head_linear is None and a0.o_read is None and a0.o_mix is None and not a0.use_decay and a0.pure_read
-           and a0.state_em is not None and a0.kv_shift and a0.dm_state and a0.mem_heads == 3 and a0.heads == 8)
+           and a0.state_em is not None and a0.kv_shift and a0.dm_state and a0.mem_heads == EXPECTED_MEM and a0.heads == 8)
 c1 = (n == EXPECTED_PARAMS and n <= GDN_PARAMS and lean_ok and em_ok and len(m.decoder_layers) == EXPECTED_LAYERS
       and a0.kv_dh == EXPECTED_KV and m.pos_em is None)
 ok &= c1
-print('1) %s：参数 %s（登记值 %s；GDN 106,293,052）| %d 层 | 键宽 %d | 精简开关 %s | 词嵌入 %s → %s' % (
-    ARCH, f'{n:,}', f'{EXPECTED_PARAMS:,}', len(m.decoder_layers), a0.kv_dh, lean_ok,
+print('1) %s：参数 %s（登记值 %s；GDN 106,293,052）| %d 层 | 键宽 %d | 精简开关 %s | MEM 头 %d（登记值 %d）| 词嵌入 %s → %s' % (
+    ARCH, f'{n:,}', f'{EXPECTED_PARAMS:,}', len(m.decoder_layers), a0.kv_dh, lean_ok, a0.mem_heads, EXPECTED_MEM,
     '满秩 %d 维' % m.em.embedding_dim if em_full else '因子化秩 %d' % m.em.E.embedding_dim, 'PASS' if c1 else 'FAIL'))
 
 raw = torch.load('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_30000_384.pt', map_location='cpu', weights_only=True)
