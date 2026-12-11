@@ -145,7 +145,9 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
                 acc.add(('cos_qk_id', l_), cos(q_t[..., :DH], k_st[..., :DH]))
                 acc.add(('cos_qk_le', l_), cos(q_t[..., DH:], k_st[..., DH:]))
                 acc.add(('onorm', l_), o_t.norm(dim=-1) * q.shape[-1] ** 0.5)        # × √K：精确命中时为 1（查询带 1/√K 的缩放）
-                acc.add(('cos_ov', l_), cos(o_t, v_st))
+                cov = cos(o_t, v_st)                                                   # (B, 23, H)
+                acc.add(('cos_ov', l_), cov)
+                acc.add(('exact', l_), (cov >= 0.9).any(-1).float())                   # 精确读：任一头 cos(o, 理想值) ≥ 0.9
                 ok = (name(o_t[..., :DH], Cns[l_]) == y[..., None])                 # (B, 23, H)
                 for h in range(MH):
                     acc.add(('named', l_, h), ok[..., h].float())
@@ -157,6 +159,7 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
                     oka = (name(rd[a][..., :DH], Cns[l_]) == y[..., None])
                     acc.add(('cf' + a, l_), oka.any(-1).float())
                 acc.add(('cos_b', l_), cos(rd['b'], v_st))
+                acc.add(('exact_b', l_), (cos(rd['b'], v_st) >= 0.9).any(-1).float())
                 acc.add(('bnorm', l_), rd['b'].norm(dim=-1) * q.shape[-1] ** 0.5)
                 okb = (name(rd['b'][..., :DH], Cns[l_]) == y[..., None])
                 acc.add(('cfb', l_), okb.any(-1).float())
@@ -179,14 +182,15 @@ def analyse(m, Cns, tag, stream, gaps, A_SPAN=24, PREFIX=64):
         P('   逐 k 的 CE（重复）  ：' + ' '.join('%4.2f' % (x / nb) for x in acc.k['ce_r']))
         best = max(range(NL), key=lambda l_: acc.s.get(('any', l_), 0))
         P('   逐 k 的「任一 MEM 头点名正确」%%（第 %d 层）：' % best + ' '.join('%4.1f' % (x / nb * 100) for x in acc.k[('any', best)]))
-        P('   层 | 寻址 cos(q, 存键) 整键/身份/学习段 | ‖o‖ | cos(o, 理想值) | 点名正确 % 头0/头1/头2 | 任一头 | 多数头 || 反事实：存键原样读 任一头/cos | 只按身份 | 只按学习段 | 新片段上任一头')
+        P('   层 | 寻址 cos(q, 存键) 整键/身份/学习段 | cos(o, 理想值) | 精确读%（任一头）| 点名正确 % 头0/头1/头2 | 任一头 | 多数头 || 存键原样读：cos / 精确读% / 任一头点名% | 只按身份点名% | 只按学习段点名% | 新片段任一头点名%')
         for l_ in range(NL):
             g = lambda key: acc.s.get(key, 0.0) / n          # noqa: E731
-            P('   %d  | %.3f / %.3f / %.3f | %.3f | %.3f | %.1f / %.1f / %.1f | %.1f | %.1f || %.1f / %.3f | %.1f | %.1f | %.1f' % (
-                l_, g(('cos_qk', l_)), g(('cos_qk_id', l_)), g(('cos_qk_le', l_)), g(('onorm', l_)), g(('cos_ov', l_)),
+            P('   %d  | %.3f / %.3f / %.3f | %.3f | %.1f | %.1f / %.1f / %.1f | %.1f | %.1f || %.3f / %.1f / %.1f | %.1f | %.1f | %.1f' % (
+                l_, g(('cos_qk', l_)), g(('cos_qk_id', l_)), g(('cos_qk_le', l_)), g(('cos_ov', l_)), g(('exact', l_)) * 100,
                 g(('named', l_, 0)) * 100, g(('named', l_, 1)) * 100, g(('named', l_, 2)) * 100,
                 g(('any', l_)) * 100, g(('maj', l_)) * 100,
-                g(('cfb', l_)) * 100, g(('cos_b', l_)), g(('cfc', l_)) * 100, g(('cfd', l_)) * 100, g(('fresh_any', l_)) * 100))
+                g(('cos_b', l_)), g(('exact_b', l_)) * 100, g(('cfb', l_)) * 100, g(('cfc', l_)) * 100, g(('cfd', l_)) * 100,
+                g(('fresh_any', l_)) * 100))
         P('   递推对 FLA 核的 o 的最大绝对差（逐层）：' + ' '.join('%.1e' % acc.mx.get(('chk', l_), float('nan')) for l_ in range(NL)))
 
 
