@@ -8,7 +8,7 @@
 
 </div>
 
-> **版本迭代谱系与逐版本学术引用入口**：本仓库已从下方最初的 **OpenASH-85M (v1)** 演进至 **v3.5–v5.3 → DMDA 双记忆（`v53dmk`）→ 精简底座 `v53dy` → 精确槽位转移表 EST（`v53dye` / `v53dye2`，召回领先公平配方 GDN `+0.935`）→ GM 线（`GM-1`–`GM-6`，其中 `GM-5` 首次在 LM/长度/召回三项全面过关，`GM-6` 为输出端 `EST-PTR` 直通指针）**，以及上游 FLA 算子 **`decay_max_scan`（PR #1706）**。
+> **版本迭代谱系与逐版本学术引用入口**：本仓库已从下方最初的 **OpenASH-85M (v1)** 演进至 **v3.5–v5.3 → DMDA 双记忆（`v53dmk`）→ 精简底座 `v53dy` → 精确槽位转移表 EST（`v53dye` / `v53dye2`，召回领先公平配方 GDN `+0.935`）→ GM 线（`GM-1`–`GM-6`，其中 `GM-6` 以少于纯 GDN 的 `105.95M` 参数与 `135 ms/步` 实现 LM `−2.45%`、长长度 `−1.64%`、召回 `+0.961` 5/5 全线领先）**，以及上游 FLA 算子 **`decay_max_scan`（PR #1706，H100 CI 22/22 通过）**。
 > - **完整版本谱系、外部学术依赖 `[R1]`–`[R12]`、精确 Commit SHA 与逐版本 BibTeX**：[`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)
 > - **标准机器可读引用元数据（GitHub 一键引用）**：[`CITATION.cff`](CITATION.cff)
 > - **全部预注册、判读与实验记录**：[`REPORT_v35.md`](REPORT_v35.md)

@@ -1,0 +1,12 @@
+[fastdata] loaded flat cache in 24s (sha256 11s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+cut c=  1 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=  2 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=  3 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=  4 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c= 64 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=128 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=320 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=325 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=340 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+cut c=450 | 篡改[c:] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 仅篡改[c] 前[:c]逐位相等 True (|Δ|max 0.0e+00) | 位置c自身改变 True → PASS
+GM6 CAUSALITY AUDIT: PASS (ZERO FUTURE LEAKAGE)

@@ -8,7 +8,7 @@
 
 </div>
 
-> **Version Lineage & Per-Version Citations**: This repository evolved from the original **OpenASH-85M (v1)** documented below through **v3.5–v5.3 → DMDA (`v53dmk`) → Lean `v53dy` → EST (`v53dye` / `v53dye2`, recall `+0.935` over fair-recipe GDN) → GM line (`GM-1`–`GM-6`, with `GM-5` passing LM/length/recall jointly and `GM-6` adding output-stage `EST-PTR`)**, plus the upstream FLA operator **`decay_max_scan` (PR #1706)**.
+> **Version Lineage & Per-Version Citations**: This repository evolved from the original **OpenASH-85M (v1)** documented below through **v3.5–v5.3 → DMDA (`v53dmk`) → Lean `v53dy` → EST (`v53dye` / `v53dye2`, recall `+0.935` over fair-recipe GDN) → GM line (`GM-1`–`GM-6`, with `GM-6` achieving LM `−2.45%`, length `−1.64%`, recall `+0.961` across 5/5 gaps at `105.95M` params & `135 ms/step`)**, plus the upstream FLA operator **`decay_max_scan` (PR #1706, H100 CI 22/22 passed)**.
 > - **Full Version Lineage, Academic Dependencies (`[R1]`–`[R12]`), Commit SHAs & Per-Version BibTeX**: [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)
 > - **Machine-Readable Citation Metadata**: [`CITATION.cff`](CITATION.cff)
 > - **Full Pre-Registrations & Experimental Verdicts**: [`REPORT_v35.md`](REPORT_v35.md)
