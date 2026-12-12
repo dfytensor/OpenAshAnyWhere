@@ -1,0 +1,5 @@
+save rc=0
+baseline saved: 78 archs -> _init_baseline_new.json
+old 77 entries, new 78 entries | removed: [] | added: ['gdnm5'] | changed: []
+gdnm5 的初始化哈希与 v53dy 相同（= 同初始权重、同参数量）: False (params 106293052 / 105494237)
+BASELINE OK (gdnm5 added)

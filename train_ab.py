@@ -39,6 +39,12 @@ def build(arch):
         # GM-4（2026-12-1x）：与 gdnm3 只差一处——MEM 键里身份段的能量占比从 0.5 改成 0.35。参数与 gdnm3 相同。
         import baseline_gdn_mem
         return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_mem(read_norm=True, identity_share=0.35))
+    if arch == 'gdnm5':
+        # GM-5（2026-12-12）：官方 FLA GDN 主干 + 带精确标签校验的双头 EST（2-gram + 3-gram，各 16384 槽位；无线性 MEM 旁路）。
+        #   动机：dye2 在 dy 上以 +0.935 碾压 GDN 召回，机制读数显示双头 EST 取代了线性 MEM 头；去掉吃 7.9M 参数与 +22 ms 的线性 MEM，
+        #   保留 GDN 约 95% 的 FFN，只用 ~1.1M 参数 + 384 KB 状态，冲击「LM 持平 GDN + 召回大幅领先 GDN」。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_est())
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())

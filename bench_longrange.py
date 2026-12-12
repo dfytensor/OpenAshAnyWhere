@@ -108,6 +108,8 @@ def load_model(key):
                      ('full_gdnm3_s2_160k', 'gdnm3'),
                      # GM-4（2026-12-11）：gdnm3 + MEM 键里身份段的能量占比 0.35（arch gdnm4），160k。同样必须排在下面的 full_gdn 前缀分支之前（没登记的键会被当成纯 GDN 加载）
                      ('full_gdnm4_160k', 'gdnm4'),
+                     # GM-5（2026-12-12）：GDN 主干 + 带精确标签校验的双头 EST（arch gdnm5），160k。同样必须排在 full_gdn 前缀分支之前
+                     ('full_gdnm5_160k', 'gdnm5'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),
                     ('full_v53dmh_40k', 'v53dmh'), ('full_v53dmh_80k', 'v53dmh'),

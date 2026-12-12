@@ -1,0 +1,23 @@
+== 单元测试（test_gdn_est.py）
+1) gdnm5：参数 106,293,052（GDN 106,293,052 的 100.00%）| inter 1952 | GDN 主干·mixer 47,357,500 | FFN 22,487,040 | 词嵌入 17,667,072 | 输出头 17,667,072 | EST 旁路 1,105,920 | 其他 8,448
+   10 个 est_Ws 全零 True | 5 个 est_in 正常初始化 True → PASS
+2) 第 0 步与 est_off=True 逐位相同 True（|Δ|max 0.000e+00）→ PASS
+3) est_Ws 非零后 logits 改变 True（|Δ|均值 2.539e-01）→ PASS
+4) 因果性（est_Ws 非零）：改第 300 位之后，前 300 位 logits 逐位不变 True → PASS
+5) 两步训练：loss 10.1950 → 6.5102 | 第 1 步 est_Ws 梯度非零 10/10 | 第 2 步 est_in 梯度非零 5/5 | 非有限 0 → PASS
+6) 完整训练步计时（bs32 × 384，10 步均值）：135.9 ms/步（对照纯 GDN 约 122–128 ms，GM-3 约 146–155 ms）
+GDN EST TEST PASS
+   unit PASS
+== 300 步训练（train_ab --arch gdnm5）
+   exit=0 | params: 106,293,052
+[gdnm5] step     1 | loss 10.201 | lr 3.75e-07 | 3015 ms/step
+[gdnm5] step   100 | loss 7.790 | lr 3.75e-05 | 166 ms/step
+[gdnm5] step   200 | loss 5.696 | lr 7.50e-05 | 152 ms/step
+[gdnm5]   >> val 4.3009 | ppl 73.76
+[gdnm5]   >> val @ 1024: 4.2376 | ppl 69.24
+[gdnm5]   >> val @ 2048: 4.2200 | ppl 68.03
+[gdnm5] step   300 | loss 4.769 | lr 1.12e-04 | 158 ms/step
+[gdnm5]   resume state saved (step 300)
+[gdnm5] stop_after=300 reached - exiting without final artifacts (test-only)
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+GM5 SMOKE PASS

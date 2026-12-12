@@ -169,6 +169,110 @@ def build_gdn_mem(intermediate_size=None, layers=5, read_norm=False, identity_sh
     return m
 
 
+class ESTHeads(nn.Module):
+    """GM-5（2026-12-12）：带精确标签校验的 n-gram EST 旁路（est_table.slot_lookup_tagged）。
+    用 GDN 已有的词嵌入查 pred_id（覆盖 100% 词表，避免冷启动稀疏梯度）→ est_in (768→d_est) → RMSNorm → 零初始化 est_Ws (d_est→768)。
+    查无此条（hit=False）时读出严格为 0；第 0 步 est_Ws=0，旁路贡献严格为 0。"""
+
+    def __init__(self, hidden_size, embeddings, d_est=96, ngrams=(2, 3)):
+        super().__init__()
+        self.hidden_size = hidden_size
+        self.d_est = d_est
+        self.ngrams = tuple(ngrams)
+        self.__dict__['_embeddings'] = embeddings                # 引用顶层词嵌入，不重复登记参数
+        self.est_in = nn.Linear(hidden_size, d_est, bias=False)
+        self.est_Ws = nn.ParameterList([nn.Parameter(torch.zeros(d_est, hidden_size)) for _ in self.ngrams])
+
+    def init_est(self):
+        nn.init.normal_(self.est_in.weight, mean=0.0, std=self.hidden_size ** -0.5)
+        with torch.no_grad():
+            for w in self.est_Ws:
+                w.zero_()
+
+    def forward(self, est_hits):
+        acc = None
+        for (hit, pid), W in zip(est_hits, self.est_Ws):
+            e = self._embeddings(pid.clamp(min=0))
+            r = self.est_in(e).float() * hit.unsqueeze(-1).float()
+            r = r * r.pow(2).mean(-1, keepdim=True).add(1e-6).rsqrt()
+            add = torch.matmul(r, W.to(r.dtype))
+            acc = add if acc is None else (acc + add)
+        return acc
+
+
+class GDNWithEST(nn.Module):
+    """套在 block.attn 外面：先走 GDN 原来的 mixer，再把 EST 旁路加到注意力输出上（进残差之前）。"""
+
+    def __init__(self, attn, est):
+        super().__init__()
+        self.attn, self.est = attn, est
+
+    def forward(self, hidden_states, attention_mask=None, past_key_values=None, use_cache=False, output_attentions=False, **kwargs):
+        kwargs.pop('mem_ids', None)
+        est_hits = kwargs.pop('est_hits', None)
+        out = self.attn(hidden_states=hidden_states, attention_mask=attention_mask, past_key_values=past_key_values,
+                        use_cache=use_cache, output_attentions=output_attentions, **kwargs)
+        hidden, attentions, cache = out[0], out[1], out[2]
+        if est_hits is not None and not getattr(self, 'est_off', False):
+            hidden = hidden + self.est(est_hits).to(hidden.dtype)
+        return hidden, attentions, cache
+
+
+class GatedDeltaNetESTModel(GatedDeltaNetModel):
+    """GM-5：官方 GDN 主干 + 全网共享的带精确标签校验双头 EST（2-gram + 3-gram，各 A 槽位，状态仅 384 KB；不带线性 MEM 旁路）。"""
+
+    def __init__(self, config: GatedDeltaNetConfig, est_slots: int = 16384, est_ngrams=(2, 3), est_dim: int = 96):
+        super().__init__(config)
+        self.est_slots = int(est_slots)
+        self.est_ngrams = tuple(est_ngrams)
+        for layer in self.layers:
+            layer.attn = GDNWithEST(layer.attn, ESTHeads(config.hidden_size, self.embeddings, d_est=est_dim, ngrams=self.est_ngrams))
+        self.post_init()
+        for layer in self.layers:
+            layer.attn.est.init_est()
+
+    def forward(self, input_ids=None, **kwargs):
+        kwargs.pop('mem_ids', None)
+        est_hits = kwargs.pop('est_hits', None)
+        if est_hits is None and input_ids is not None:
+            import est_table as _est
+            est_hits = [_est.slot_lookup_tagged(input_ids, None, self.est_slots, ngram=ng, need_state=False)[:2]
+                        for ng in self.est_ngrams]
+        return super().forward(input_ids=input_ids, est_hits=est_hits, **kwargs)
+
+
+class GatedDeltaNetESTForCausalLM(GatedDeltaNetForCausalLM):
+    def __init__(self, config, est_slots: int = 16384, est_ngrams=(2, 3), est_dim: int = 96):
+        super().__init__(config)
+        self.model = GatedDeltaNetESTModel(config, est_slots=est_slots, est_ngrams=est_ngrams, est_dim=est_dim)
+        self.post_init()
+        for layer in self.model.layers:
+            layer.attn.est.init_est()
+
+
+def build_gdn_est(intermediate_size=None, layers=5, est_slots=16384, est_ngrams=(2, 3), est_dim=96):
+    """GM-5（arch gdnm5）：GDN 主干 + 带精确标签校验的双头 EST（2g+3g，各 16384 槽位），等规模 ≤ GDN 106,293,052。"""
+    def build(inter):
+        cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=layers, intermediate_size=inter)
+        return GatedDeltaNetESTForCausalLM(cfg, est_slots=est_slots, est_ngrams=est_ngrams, est_dim=est_dim)
+    if intermediate_size is None:
+        base = build(2048)
+        per = sum(p.numel() for n, p in base.named_parameters() if '.mlp.' in n) // layers
+        total = sum(p.numel() for p in base.parameters())
+        inter = int(2048 * (1 - (total - GDN_PARAMS) / (per * layers)) // 32 * 32)
+        del base
+        while True:
+            m = build(inter)
+            if sum(p.numel() for p in m.parameters()) <= GDN_PARAMS:
+                return m
+            del m
+            inter -= 32
+    m = build(intermediate_size)
+    n = sum(p.numel() for p in m.parameters())
+    assert n <= GDN_PARAMS, 'gdn_est has %d params, more than GDN (%d)' % (n, GDN_PARAMS)
+    return m
+
+
 if __name__ == '__main__':
     torch.manual_seed(2024)
     m = build_gdn_mem()

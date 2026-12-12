@@ -1,0 +1,11 @@
+[fastdata] loaded flat cache in 24s (sha256 12s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[gdnm5] params: 106,293,052
+[gdnm5] step     1 | loss 10.201 | lr 3.75e-07 | 3015 ms/step
+[gdnm5] step   100 | loss 7.790 | lr 3.75e-05 | 166 ms/step
+[gdnm5] step   200 | loss 5.696 | lr 7.50e-05 | 152 ms/step
+[gdnm5]   >> val 4.3009 | ppl 73.76
+[gdnm5]   >> val @ 1024: 4.2376 | ppl 69.24
+[gdnm5]   >> val @ 2048: 4.2200 | ppl 68.03
+[gdnm5] step   300 | loss 4.769 | lr 1.12e-04 | 158 ms/step
+[gdnm5]   resume state saved (step 300)
+[gdnm5] stop_after=300 reached - exiting without final artifacts (test-only)
