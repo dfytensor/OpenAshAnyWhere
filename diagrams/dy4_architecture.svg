@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1360" viewBox="0 0 1560 1360" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <style>
+      text { dominant-baseline: central; }
+      .t { fill: #111827; }
+      .g { fill: #4b5563; }
+      .b { font-weight: bold; }
+      .box { fill: #f3f4f6; stroke: #9ca3af; }
+      .io { fill: #e5e7eb; stroke: #6b7280; }
+      .ar { stroke: #374151; stroke-width: 2; marker-end: url(#arr); }
+      .rule { stroke: #d1d5db; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1560" height="1360" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="780" y="40" text-anchor="middle" font-size="30" class="b t">dy4 架构图：dmk 的精简提速版，MEM 永久头 3 → 4</text>
+  <text x="780" y="74" text-anchor="middle" font-size="16" class="g">5 层 · 隐层 768 · 8 头 × 96 维 · 没有位置编码 · 没有 softmax 注意力 · 105,494,237 参数（约为 GDN 公平配方 106.29M 的 99.2%）</text>
+
+  <!-- ================= main column ================= -->
+  <rect x="240" y="100" width="360" height="46" rx="10" class="box"/>
+  <text x="420" y="123" text-anchor="middle" font-size="17" class="t">输入：token id 序列（批 32 × 384）</text>
+  <line x1="420" y1="146" x2="420" y2="172" class="ar"/>
+
+  <rect x="80" y="172" width="680" height="52" rx="10" class="io"/>
+  <text x="420" y="198" text-anchor="middle" font-size="17" class="b t">词嵌入　23004 × 768（满秩；没有位置编码）　17.7M</text>
+  <line x1="420" y1="224" x2="420" y2="258" class="ar"/>
+
+  <!-- layer frame -->
+  <rect x="60" y="258" width="720" height="862" rx="16" fill="#fafafa" stroke="#374151" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="78" y="282" font-size="17" class="b t">第 ℓ 层（共 5 层，结构相同）</text>
+
+  <rect x="270" y="300" width="300" height="38" rx="8" class="box"/>
+  <text x="420" y="319" text-anchor="middle" font-size="15" class="t">RMSNorm（norm1）</text>
+  <line x1="420" y1="338" x2="420" y2="360" class="ar"/>
+
+  <rect x="96" y="360" width="648" height="50" rx="8" class="box"/>
+  <text x="420" y="385" text-anchor="middle" font-size="15" class="t">短卷积块：因果深度卷积（宽 4）· SiLU · 门 · 自带残差　→　x_t</text>
+  <line x1="420" y1="410" x2="420" y2="432" class="ar"/>
+
+  <!-- attention -->
+  <rect x="80" y="432" width="680" height="530" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="98" y="456" font-size="17" class="b t">注意力 = 三个记忆并行（没有 softmax），读出加回 x_t</text>
+
+  <rect x="96" y="474" width="648" height="330" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="116" y="498" font-size="17" class="b t">主记忆　8 个头 · 键宽 256 · FLA gated delta rule 核</text>
+  <text x="116" y="526" font-size="15" class="t">键 k_t = [ 96 维 token 身份码 ｜ 160 维学习扩展 ]，做 L2 归一化</text>
+  <text x="116" y="550" font-size="15" class="g">身份码：每层一张 23004 × 64 的码本，投影到每个头；学习扩展：隐藏态的线性投影</text>
+  <text x="116" y="574" font-size="15" class="t">值 v_t = 键 k_t（对称写入）　　查询 q_t = 隐藏态的线性投影</text>
+  <text x="116" y="598" font-size="15" class="g">每个头一个 256 × 256 的状态矩阵；写入用 delta 规则（先擦掉同方向的旧内容，再写）</text>
+
+  <rect x="116" y="616" width="296" height="128" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="264" y="640" text-anchor="middle" font-size="17" class="b t">MEM 永久头 × 4</text>
+  <text x="264" y="664" text-anchor="middle" font-size="14" class="t">不衰减 · β = 1</text>
+  <text x="264" y="686" text-anchor="middle" font-size="14" class="t">移位写入 + 查询绑定</text>
+  <text x="264" y="714" text-anchor="middle" font-size="14" class="b" fill="#b45309">= 不遗忘的转移表 → 召回</text>
+
+  <rect x="428" y="616" width="300" height="128" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="578" y="640" text-anchor="middle" font-size="17" class="b t">WRITE 头 × 4</text>
+  <text x="578" y="664" text-anchor="middle" font-size="14" class="t">逐头学习衰减 · 逐 token 的 β</text>
+  <text x="578" y="686" text-anchor="middle" font-size="14" class="t">常规的线性注意力记忆</text>
+  <text x="578" y="714" text-anchor="middle" font-size="14" class="b" fill="#1d4ed8">→ 主要承担 LM</text>
+
+  <text x="420" y="760" text-anchor="middle" font-size="13" class="b" fill="#dc2626">dy4 相对 dy 的唯一改动：MEM 3 → 4，WRITE 5 → 4</text>
+  <text x="116" y="786" font-size="14" class="t">读出：每头一个 256 → 96 的矩阵 → RMS 归一 + 通道门</text>
+
+  <rect x="96" y="814" width="648" height="58" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+  <text x="420" y="833" text-anchor="middle" font-size="16" class="b t">侧记忆　4 头 × 96 维（DMDA 的第二记忆，与主记忆并行）</text>
+  <text x="420" y="855" text-anchor="middle" font-size="13" class="t">自带 k / q / v 投影 · 独立的 delta 状态 · 输入依赖的门控衰减 · 路由门　（约 1.18M / 层）</text>
+
+  <text x="116" y="892" font-size="13" class="g">两路读出相加，加回 x_t（残差连接）</text>
+  <line x1="420" y1="962" x2="420" y2="986" class="ar"/>
+
+  <rect x="270" y="986" width="300" height="38" rx="8" class="box"/>
+  <text x="420" y="1005" text-anchor="middle" font-size="15" class="t">RMSNorm（norm2）</text>
+  <line x1="420" y1="1024" x2="420" y2="1046" class="ar"/>
+
+  <rect x="96" y="1046" width="648" height="62" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="420" y="1069" text-anchor="middle" font-size="17" class="b t">FFN　2 专家的 MoE（每专家隐层 1856，门控 SiLU）</text>
+  <text x="420" y="1093" text-anchor="middle" font-size="13" class="t">路由 2 选 2：两个专家都激活，按 softmax 权重软混合　·　每层 8.56M　·　输出加回残差</text>
+
+  <line x1="420" y1="1120" x2="420" y2="1156" class="ar"/>
+  <text x="440" y="1138" font-size="15" class="b g">× 5 层</text>
+
+  <rect x="270" y="1156" width="300" height="38" rx="8" class="box"/>
+  <text x="420" y="1175" text-anchor="middle" font-size="15" class="t">最终 RMSNorm</text>
+  <line x1="420" y1="1194" x2="420" y2="1216" class="ar"/>
+
+  <rect x="80" y="1216" width="680" height="52" rx="10" class="io"/>
+  <text x="420" y="1242" text-anchor="middle" font-size="17" class="b t">输出头　768 → 23004（与词嵌入不共享）　17.7M</text>
+  <line x1="420" y1="1268" x2="420" y2="1290" class="ar"/>
+
+  <rect x="240" y="1290" width="360" height="46" rx="10" class="box"/>
+  <text x="420" y="1313" text-anchor="middle" font-size="17" class="t">下一个 token 的概率</text>
+
+  <!-- ================= right column: parameters ================= -->
+  <rect x="830" y="100" width="670" height="290" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="852" y="128" font-size="18" class="b t">参数都花在哪（共 105.49M）</text>
+  <rect x="852" y="146" width="254" height="34" fill="#8b5cf6"/>
+  <rect x="1106" y="146" width="210" height="34" fill="#6b7280"/>
+  <rect x="1316" y="146" width="127" height="34" fill="#3b82f6"/>
+  <rect x="1443" y="146" width="35" height="34" fill="#10b981"/>
+  <text x="979" y="163" text-anchor="middle" font-size="14" class="b" fill="#ffffff">FFN 41%</text>
+  <text x="1211" y="163" text-anchor="middle" font-size="14" class="b" fill="#ffffff">词嵌入 + 输出头 33%</text>
+  <text x="1379" y="163" text-anchor="middle" font-size="14" class="b" fill="#ffffff">主记忆 20%</text>
+
+  <rect x="852" y="197" width="14" height="14" fill="#8b5cf6"/>
+  <text x="876" y="204" font-size="15" class="t">FFN　42.8M · 41%　（每层 8.56M × 5）</text>
+  <rect x="852" y="225" width="14" height="14" fill="#6b7280"/>
+  <text x="876" y="232" font-size="15" class="t">词嵌入 17.7M + 输出头 17.7M · 33%</text>
+  <rect x="852" y="253" width="14" height="14" fill="#3b82f6"/>
+  <text x="876" y="260" font-size="15" class="t">主记忆　21.4M · 20%</text>
+  <text x="876" y="286" font-size="13" class="g">查询投影 7.9M ｜ 身份码本 7.4M ｜ 键扩展 4.9M ｜ 读出矩阵 1.0M</text>
+  <rect x="852" y="307" width="14" height="14" fill="#10b981"/>
+  <text x="876" y="314" font-size="15" class="t">侧记忆　5.9M · 6%</text>
+  <text x="852" y="346" font-size="12" class="g">参数量由代码逐项数出（2026-12-12）；dy4 与 dy 的参数完全相同，只是头的分组不同</text>
+
+  <!-- ================= right column: MEM head ================= -->
+  <rect x="830" y="410" width="670" height="430" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="852" y="440" font-size="18" class="b t">MEM 永久头怎么带来召回：一张不遗忘的转移表</text>
+  <text x="852" y="478" font-size="15" class="b t">① 写入（位置 t）：存下　key(t−1) ───▶ key(t)</text>
+  <text x="876" y="504" font-size="14" class="g">读作：「这样的上下文结尾 → 下一个 token」</text>
+  <text x="852" y="540" font-size="15" class="b t">② 读取（位置 t）：用当前位置自己的键 key(t) 去查</text>
+  <text x="876" y="566" font-size="14" class="g">读出：「上次这个结尾后面跟的是谁」</text>
+  <text x="852" y="602" font-size="15" class="b t">③ 文本重复时：同样的结尾再次出现 → 直接读出下一个 token</text>
+  <line x1="852" y1="632" x2="1478" y2="632" class="rule"/>
+  <text x="852" y="660" font-size="15" class="b" fill="#dc2626">已知瓶颈（12-12 的诊断）</text>
+  <text x="852" y="688" font-size="14" class="t">状态是线性叠加存储的，后来的写入会把旧表项冲淡：</text>
+  <text x="852" y="714" font-size="14" class="t">重复段上的读出与理想值只有 0.3 – 0.7 的余弦。</text>
+  <text x="852" y="748" font-size="14" class="t">把读出换成理想值（不重训）：间隔 384 的召回 gain</text>
+  <text x="852" y="774" font-size="14" class="t">+0.34 → +2.43，top-1 48% → 84%。</text>
+  <text x="852" y="810" font-size="14" class="b" fill="#1d4ed8">dy4 = 多一个 MEM 头，多一份独立的带噪读数。</text>
+
+  <!-- ================= right column: lineage and comparison ================= -->
+  <rect x="830" y="860" width="670" height="476" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="852" y="890" font-size="18" class="b t">来历与对比</text>
+  <text x="852" y="922" font-size="14" class="t">dmk@160k（7 层）→ dmn（去位置嵌入）</text>
+  <text x="852" y="946" font-size="14" class="t">→ dx（去衰减最大值通道，7 → 5 层，键宽 256）→ dy（满秩词嵌入）</text>
+  <text x="852" y="970" font-size="14" class="t">→ dy4（MEM 3 → 4）。MEM 头的机制从 dmk 起没有动。</text>
+  <line x1="852" y1="992" x2="1478" y2="992" class="rule"/>
+  <text x="1080" y="1016" font-size="14" class="b t">dmk@160k（dm 系旗舰）</text>
+  <text x="1280" y="1016" font-size="14" class="b t">dy@80k（现在的底座）</text>
+  <text x="852" y="1046" font-size="14" class="t">层数</text>
+  <text x="1080" y="1046" font-size="14" class="t">7</text>
+  <text x="1280" y="1046" font-size="14" class="t">5</text>
+  <text x="852" y="1076" font-size="14" class="t">训练步数</text>
+  <text x="1080" y="1076" font-size="14" class="t">160k</text>
+  <text x="1280" y="1076" font-size="14" class="t">80k</text>
+  <text x="852" y="1106" font-size="14" class="t">召回领先（对 GDN 公平配方）</text>
+  <text x="1080" y="1106" font-size="14" class="t">+0.312（单次）</text>
+  <text x="1280" y="1106" font-size="14" class="t">+0.285 / +0.198</text>
+  <text x="852" y="1136" font-size="14" class="t">ppl（对 GDN 公平配方）</text>
+  <text x="1080" y="1136" font-size="14" class="t">+9% – +16%</text>
+  <text x="1280" y="1136" font-size="14" class="t">+13% – +23%</text>
+  <text x="852" y="1166" font-size="14" class="t">每步耗时</text>
+  <text x="1080" y="1166" font-size="14" class="t">341 – 368 ms</text>
+  <text x="1280" y="1166" font-size="14" class="t">146 – 170 ms</text>
+  <text x="852" y="1200" font-size="13" class="g">dy 的召回是两个种子（2024 / 2025）；GDN 公平配方每步 128 ms</text>
+  <text x="852" y="1236" font-size="13" class="t">召回基本持平（差别在种子噪声内）；dy 用 4 – 8 个百分点的 ppl 换来每步快约 2.2 倍</text>
+  <line x1="852" y1="1262" x2="1478" y2="1262" stroke="#e5e7eb"/>
+  <text x="852" y="1286" font-size="13" class="g">训练协议：批 32 × 384 token，80k 步（2 epoch），lr 3e-4 余弦</text>
+  <text x="852" y="1310" font-size="13" class="g">同一段文本内状态跨窗口传递；六个加速开关 + 融合 AdamW</text>
+</svg>
