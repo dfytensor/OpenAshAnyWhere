@@ -1,0 +1,49 @@
+[fastdata] loaded flat cache in 24s (sha256 11s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+val tokens: 200,000
+
+===== A. 上下文长度扩展 PPL =====
+MODEL_KEYS overridden by BENCH_KEYS: ['full_v53dye_80k', 'full_v53dy_80k', 'full_v53dy_s2_80k', 'full_gdn_bs32_160k']
+[load full_v53dye_80k] arch=v53dye params=105,862,877 missing=0 unexpected=0
+[load full_v53dy_80k] arch=v53dy params=105,494,237 missing=0 unexpected=0
+[load full_v53dy_s2_80k] arch=v53dy params=105,494,237 missing=0 unexpected=0
+     Lfull_v53dye_80kfull_v53dy_80kfull_v53dy_s2_80kfull_gdn_bs32_160k
+    64      11.98ppl      11.39ppl      11.86ppl      10.08ppl
+   128      10.05ppl       9.66ppl      10.07ppl       8.33ppl
+   256       8.82ppl       8.56ppl       8.90ppl       7.25ppl
+   384       8.36ppl       8.16ppl       8.46ppl       6.84ppl
+   512       8.15ppl       7.96ppl       8.26ppl       6.64ppl
+  1024       7.73ppl       7.58ppl       7.86ppl       6.23ppl
+  2048       7.64ppl       7.50ppl       7.78ppl       6.08ppl
+（>512 为长度外推区：位置编码 clamp(511) 饱和，测 scan 状态本身的保持能力）
+
+===== B. 远程复制召回（重复 span CE 下降 = 召回强度） =====
+gap=  32  full_v53dye_80k: rep  1.98 / fresh  3.74 → gain +1.76  full_v53dy_80k: rep  2.18 / fresh  3.75 → gain +1.57  full_v53dy_s2_80k: rep  2.27 / fresh  3.71 → gain +1.45  full_gdn_bs32_160k: rep  2.37 / fresh  3.74 → gain +1.37
+gap=  64  full_v53dye_80k: rep  2.07 / fresh  3.79 → gain +1.73  full_v53dy_80k: rep  2.28 / fresh  3.80 → gain +1.51  full_v53dy_s2_80k: rep  2.38 / fresh  3.80 → gain +1.42  full_gdn_bs32_160k: rep  2.43 / fresh  3.81 → gain +1.38
+gap= 128  full_v53dye_80k: rep  2.29 / fresh  3.78 → gain +1.49  full_v53dy_80k: rep  2.66 / fresh  3.75 → gain +1.09  full_v53dy_s2_80k: rep  2.79 / fresh  3.77 → gain +0.98  full_gdn_bs32_160k: rep  3.07 / fresh  3.78 → gain +0.71
+gap= 256  full_v53dye_80k: rep  2.78 / fresh  3.90 → gain +1.12  full_v53dy_80k: rep  3.14 / fresh  3.88 → gain +0.74  full_v53dy_s2_80k: rep  3.23 / fresh  3.91 → gain +0.68  full_gdn_bs32_160k: rep  3.52 / fresh  3.93 → gain +0.42
+gap= 384  full_v53dye_80k: rep  2.84 / fresh  3.75 → gain +0.91  full_v53dy_80k: rep  3.41 / fresh  3.78 → gain +0.37  full_v53dy_s2_80k: rep  3.48 / fresh  3.80 → gain +0.31  full_gdn_bs32_160k: rep  3.75 / fresh  3.73 → gain -0.02
+
+===== C. 分位置 loss（L=384，8 桶）—— 上下文利用曲线 =====
+full_v53dye_80k:  2.51  2.21  2.15  2.07  2.09  2.00  1.97  2.01
+full_v53dy_80k:  2.47  2.16  2.12  2.05  2.07  1.98  1.93  2.00
+full_v53dy_s2_80k:  2.50  2.20  2.16  2.09  2.11  2.02  1.98  2.04
+full_gdn_bs32_160k:  2.34  2.01  1.95  1.88  1.88  1.77  1.73  1.79
+
+===== D. γ 有效记忆长度（真实语料统计） =====
+  full_v53dye_80k layer  0: （精简版，无衰减最大值通道）
+  full_v53dye_80k layer  1: （精简版，无衰减最大值通道）
+  full_v53dye_80k layer  2: （精简版，无衰减最大值通道）
+  full_v53dye_80k layer  3: （精简版，无衰减最大值通道）
+  full_v53dye_80k layer  4: （精简版，无衰减最大值通道）
+  full_v53dy_80k layer  0: （精简版，无衰减最大值通道）
+  full_v53dy_80k layer  1: （精简版，无衰减最大值通道）
+  full_v53dy_80k layer  2: （精简版，无衰减最大值通道）
+  full_v53dy_80k layer  3: （精简版，无衰减最大值通道）
+  full_v53dy_80k layer  4: （精简版，无衰减最大值通道）
+  full_v53dy_s2_80k layer  0: （精简版，无衰减最大值通道）
+  full_v53dy_s2_80k layer  1: （精简版，无衰减最大值通道）
+  full_v53dy_s2_80k layer  2: （精简版，无衰减最大值通道）
+  full_v53dy_s2_80k layer  3: （精简版，无衰减最大值通道）
+  full_v53dy_s2_80k layer  4: （精简版，无衰减最大值通道）
+
+结果已存 longrange_results.json

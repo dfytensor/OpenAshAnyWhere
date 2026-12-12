@@ -1,0 +1,23 @@
+dye supervisor: chain not running and not finished -> relaunch 2026-12-12 10:49:31
+dye chain start 2026-12-12 10:49:31
+dye go marker present 2026-12-12 10:49:31
+dye source integrity gate passed (tracked .py/.sh content == HEAD 0365564) 2026-12-12 10:49:31
+dye E: free 171364872 KB（一条臂约 1.7 GB）2026-12-12 10:49:31
+dye SMOKE start 2026-12-12 10:49:31
+dye supervisor: chain alive after relaunch 2026-12-12 10:49:35
+dye SMOKE exit=0 2026-12-12 10:52:56
+dye 40k gate line for dye: 9.944 2026-12-12 10:52:56
+dye dye attempt 1 start 2026-12-12 10:53:11 resume=none
+dye dye passed the 40k gate: val ppl 9.19 (line 9.944) 2026-12-12 12:35:12
+dye dye attempt 1 exit=0 last_step=80000 2026-12-12 14:14:27
+dye dye done (attempt 1) 2026-12-12 14:14:27
+dye result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-12 14:14:27
+dye bench BENCH_KEYS=full_v53dye_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k
+dye BENCH start 2026-12-12 14:14:27
+dye BENCH exit=0 2026-12-12 14:16:27
+dye POS2048 start 2026-12-12 14:16:27
+dye POS2048 exit=0 2026-12-12 14:18:04
+dye pos2048 archived 2026-12-12 14:18:04
+dye VERDICT start 2026-12-12 14:18:04
+dye VERDICT exit=0 2026-12-12 14:18:05
+dye chain DONE 2026-12-12 14:18:05
