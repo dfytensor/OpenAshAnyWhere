@@ -1,0 +1,512 @@
+
+tests/ops/test_decay_max_scan.py::test_chunk[B1-T63-D32-H2-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [  6%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T200-D64-H4-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000015 ratio: 0.000000
+PASSED                                                                   [ 12%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T1000-D64-H4-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000061 ratio: 0.000000
+PASSED                                                                   [ 18%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T500-D48-H8-torch.float16-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000244 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000244 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 25%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T200-D64-H4-torch.float32-decayFalse-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000046 ratio: 0.000000
+PASSED                                                                   [ 31%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T1000-D64-H4-torch.float32-decayTrue-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000061 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 37%]
+tests/ops/test_decay_max_scan.py::test_chunk[B1-T129-D48-H8-torch.bfloat16-decayFalse-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 43%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse] FAILED [ 50%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse] FAILED [ 56%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 600, 1000]-D48-H8-stateTrue] FAILED [ 62%]
+tests/ops/test_decay_max_scan.py::test_chunk_invalid_inputs PASSED       [ 68%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T128-decayed-cold-start] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [ 75%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T500-saturated-gate] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 81%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T128-huge-cold-start] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 1208925819614629174706176.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 87%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[chunk-T500-saturated-gate] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 93%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[chunk-T128-huge-cold-start] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 1208925819614629174706176.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [100%]
+
+=================================== FAILURES ===================================
+______________ test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse] ______________
+
+cu = [0, 40, 63], D = 32, H = 2, has_state = False
+
+    @pytest.mark.parametrize(
+        ('cu', 'D', 'H', 'has_state'),
+        [
+            pytest.param(*test, id="cu{}-D{}-H{}-state{}".format(*test))
+            for test in [
+                ([0, 40, 63], 32, 2, False),
+                ([0, 128, 129, 377, 500], 64, 4, False),
+                ([0, 600, 1000], 48, 8, True),
+            ]
+        ],
+    )
+    def test_chunk_varlen(
+        cu: list[int],
+        D: int,
+        H: int,
+        has_state: bool,
+    ):
+        torch.manual_seed(42)
+        N = len(cu) - 1
+        T = cu[-1]
+        cu_seqlens = torch.tensor(cu, dtype=torch.long, device=device)
+    
+        x = torch.randn(1, T, D, H, device=device).requires_grad_(True)
+        v = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        b = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        h0 = torch.randn(N, D, H, device=device).requires_grad_(True) if has_state else None
+        do = torch.rand(1, T, D, H, device=device)
+        dh = torch.rand(N, D, H, device=device) if has_state else None
+    
+        ref, ref_s = naive_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+        ((ref * do).sum() + (ref_s * dh).sum() if has_state else (ref * do).sum()).backward()
+        ref_dx, x.grad = x.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_db, b.grad = b.grad.clone(), None
+        ref_dh0 = None
+        if has_state:
+            ref_dh0, h0.grad = h0.grad.clone(), None
+    
+>       tri, tri_s = chunk_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_decay_max_scan.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fla/utils/decorators.py:163: in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+fla/ops/decay_max_scan/chunk.py:185: in chunk_decay_max_scan
+    return torch_decay_max_scan(x, decay_v, decay_b, initial_state, cu_seqlens)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 1.9269,  1.4873],
+          [ 0.9007, -2.1055],
+          [ 0.6784, -1.2345],
+          ...,
+          [-0...  ...,
+          [-1.4719, -0.3411],
+          [ 1.2972, -2.0060],
+          [ 0.2824, -0.8111]]]], requires_grad=True)
+decay_v = tensor([-0.0774,  0.0024, -0.0386,  0.0321,  0.0308, -0.0102, -0.0831,  0.0440,
+        -0.0814, -0.0257,  0.0269, -0....5, -0.0703,
+        -0.0303,  0.0468,  0.0132, -0.0754, -0.0212, -0.0226, -0.0341, -0.0480],
+       requires_grad=True)
+decay_b = tensor([ 0.0220, -0.0074, -0.0182, -0.0236, -0.0366,  0.0717,  0.0009, -0.0042,
+         0.0824, -0.0090, -0.0929,  0....4, -0.0350,
+         0.0793,  0.0071,  0.0188, -0.0396,  0.1334, -0.0070,  0.0471, -0.0006],
+       requires_grad=True)
+initial_state = None, cu_seqlens = tensor([ 0, 40, 63])
+
+    def torch_decay_max_scan(
+        x: torch.Tensor,
+        decay_v: torch.Tensor | None = None,
+        decay_b: torch.Tensor | None = None,
+        initial_state: torch.Tensor | None = None,
+        cu_seqlens: torch.LongTensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Vectorized torch evaluation of the decay-max scan, the fallback of `chunk_decay_max_scan`.
+    
+        Args:
+            x (torch.Tensor):
+                Scan inputs `[B, T, D, H]`.
+            decay_v (torch.Tensor, Optional):
+                Per-channel decay slope `[D]`, provided together with `decay_b`. Default: `None`.
+            decay_b (torch.Tensor, Optional):
+                Per-channel decay bias `[D]`. Default: `None`.
+            initial_state (torch.Tensor, Optional):
+                Running states, one `[D, H]` state per input sequence. Default: `None`.
+            cu_seqlens (torch.LongTensor, Optional):
+                Cumulative sequence offsets of a packed batch. Default: `None`.
+    
+        Returns:
+            e (torch.Tensor):
+                Scan outputs `[B, T, D, H]` in `x.dtype`.
+            final_state (torch.Tensor):
+                Final running states, one `[D, H]` state per input sequence, in float32.
+        """
+        B, T, D, H = x.shape
+        N = validate_decay_max_scan_inputs(x, decay_v, decay_b, initial_state, cu_seqlens)
+        xf = x.float().reshape(B * T, D * H)
+        if decay_v is not None:
+            pre = xf * decay_v.float().repeat_interleave(H) + decay_b.float().repeat_interleave(H)
+            g = torch.exp(-F.softplus(pre))
+        else:
+            g = torch.ones_like(xf)
+        outs = []
+        if cu_seqlens is None:
+            # every sequence has the same chunks, so they are all scanned at once and chained per chunk index
+            xc, gc = xf.view(B, T, D * H), g.view(B, T, D * H)
+            s = initial_state.float().reshape(B, D * H) if initial_state is not None else None
+            for ck in range(0, T, CHUNK):
+                m, d = _scan_chunk(xc[:, ck:ck + CHUNK], gc[:, ck:ck + CHUNK])
+                out = _merge_state(m, d, None if s is None else s[:, None])
+                outs.append(out)
+                s = out[:, -1]
+            e, states = torch.cat(outs, dim=1), s
+        else:
+            bounds = cu_seqlens.tolist()
+            states = []
+            for i in range(N):
+                s = initial_state[i].float().reshape(-1) if initial_state is not None else None
+                for ck in range(bounds[i], bounds[i + 1], CHUNK):
+                    m, d = _scan_chunk(xf[ck:ck + CHUNK], g[ck:ck + CHUNK])
+                    out = _merge_state(m, d, s)
+                    outs.append(out)
+                    s = out[-1]
+                states.append(s)
+            e, states = torch.cat(outs), torch.stack(states)
+>       return e.view(B, T, D, H).to(x.dtype), states.view(N, D, H)
+               ^^^^^^^^^^^^^^^^^^
+E       RuntimeError: shape '[1, 63, 32, 2]' is invalid for input of size 5504
+
+fla/ops/decay_max_scan/chunk.py:149: RuntimeError
+________ test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse] ________
+
+cu = [0, 128, 129, 377, 500], D = 64, H = 4, has_state = False
+
+    @pytest.mark.parametrize(
+        ('cu', 'D', 'H', 'has_state'),
+        [
+            pytest.param(*test, id="cu{}-D{}-H{}-state{}".format(*test))
+            for test in [
+                ([0, 40, 63], 32, 2, False),
+                ([0, 128, 129, 377, 500], 64, 4, False),
+                ([0, 600, 1000], 48, 8, True),
+            ]
+        ],
+    )
+    def test_chunk_varlen(
+        cu: list[int],
+        D: int,
+        H: int,
+        has_state: bool,
+    ):
+        torch.manual_seed(42)
+        N = len(cu) - 1
+        T = cu[-1]
+        cu_seqlens = torch.tensor(cu, dtype=torch.long, device=device)
+    
+        x = torch.randn(1, T, D, H, device=device).requires_grad_(True)
+        v = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        b = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        h0 = torch.randn(N, D, H, device=device).requires_grad_(True) if has_state else None
+        do = torch.rand(1, T, D, H, device=device)
+        dh = torch.rand(N, D, H, device=device) if has_state else None
+    
+        ref, ref_s = naive_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+        ((ref * do).sum() + (ref_s * dh).sum() if has_state else (ref * do).sum()).backward()
+        ref_dx, x.grad = x.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_db, b.grad = b.grad.clone(), None
+        ref_dh0 = None
+        if has_state:
+            ref_dh0, h0.grad = h0.grad.clone(), None
+    
+>       tri, tri_s = chunk_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_decay_max_scan.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fla/utils/decorators.py:163: in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+fla/ops/decay_max_scan/chunk.py:185: in chunk_decay_max_scan
+    return torch_decay_max_scan(x, decay_v, decay_b, initial_state, cu_seqlens)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 1.9269,  1.4873,  0.9007, -2.1055],
+          [ 0.6784, -1.2345, -0.0431, -1.6047],
+          [-0.7521,  1...
+          [-0.5198,  0.0373, -0.7118, -1.4803],
+          [-1.1892,  2.2230,  0.2155,  0.5885]]]], requires_grad=True)
+decay_v = tensor([ 3.7870e-02,  1.0983e-02,  4.3718e-02,  4.2248e-02, -7.6588e-02,
+        -8.0686e-02, -3.3334e-03,  7.3668e-03...e-02, -2.8915e-03, -1.0394e-02,
+         1.6194e-02, -5.2071e-02,  8.2981e-02,  2.1910e-02],
+       requires_grad=True)
+decay_b = tensor([-0.0526, -0.0165, -0.1099,  0.0080, -0.0304,  0.0656,  0.1145,  0.0017,
+         0.0331, -0.0149, -0.0062,  0....2,  0.0197,
+        -0.0325,  0.0097, -0.0853, -0.0133, -0.0256, -0.0961, -0.0217, -0.0505],
+       requires_grad=True)
+initial_state = None, cu_seqlens = tensor([  0, 128, 129, 377, 500])
+
+    def torch_decay_max_scan(
+        x: torch.Tensor,
+        decay_v: torch.Tensor | None = None,
+        decay_b: torch.Tensor | None = None,
+        initial_state: torch.Tensor | None = None,
+        cu_seqlens: torch.LongTensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Vectorized torch evaluation of the decay-max scan, the fallback of `chunk_decay_max_scan`.
+    
+        Args:
+            x (torch.Tensor):
+                Scan inputs `[B, T, D, H]`.
+            decay_v (torch.Tensor, Optional):
+                Per-channel decay slope `[D]`, provided together with `decay_b`. Default: `None`.
+            decay_b (torch.Tensor, Optional):
+                Per-channel decay bias `[D]`. Default: `None`.
+            initial_state (torch.Tensor, Optional):
+                Running states, one `[D, H]` state per input sequence. Default: `None`.
+            cu_seqlens (torch.LongTensor, Optional):
+                Cumulative sequence offsets of a packed batch. Default: `None`.
+    
+        Returns:
+            e (torch.Tensor):
+                Scan outputs `[B, T, D, H]` in `x.dtype`.
+            final_state (torch.Tensor):
+                Final running states, one `[D, H]` state per input sequence, in float32.
+        """
+        B, T, D, H = x.shape
+        N = validate_decay_max_scan_inputs(x, decay_v, decay_b, initial_state, cu_seqlens)
+        xf = x.float().reshape(B * T, D * H)
+        if decay_v is not None:
+            pre = xf * decay_v.float().repeat_interleave(H) + decay_b.float().repeat_interleave(H)
+            g = torch.exp(-F.softplus(pre))
+        else:
+            g = torch.ones_like(xf)
+        outs = []
+        if cu_seqlens is None:
+            # every sequence has the same chunks, so they are all scanned at once and chained per chunk index
+            xc, gc = xf.view(B, T, D * H), g.view(B, T, D * H)
+            s = initial_state.float().reshape(B, D * H) if initial_state is not None else None
+            for ck in range(0, T, CHUNK):
+                m, d = _scan_chunk(xc[:, ck:ck + CHUNK], gc[:, ck:ck + CHUNK])
+                out = _merge_state(m, d, None if s is None else s[:, None])
+                outs.append(out)
+                s = out[:, -1]
+            e, states = torch.cat(outs, dim=1), s
+        else:
+            bounds = cu_seqlens.tolist()
+            states = []
+            for i in range(N):
+                s = initial_state[i].float().reshape(-1) if initial_state is not None else None
+                for ck in range(bounds[i], bounds[i + 1], CHUNK):
+                    m, d = _scan_chunk(xf[ck:ck + CHUNK], g[ck:ck + CHUNK])
+                    out = _merge_state(m, d, s)
+                    outs.append(out)
+                    s = out[-1]
+                states.append(s)
+            e, states = torch.cat(outs), torch.stack(states)
+>       return e.view(B, T, D, H).to(x.dtype), states.view(N, D, H)
+               ^^^^^^^^^^^^^^^^^^
+E       RuntimeError: shape '[1, 500, 64, 4]' is invalid for input of size 162560
+
+fla/ops/decay_max_scan/chunk.py:149: RuntimeError
+_____________ test_chunk_varlen[cu[0, 600, 1000]-D48-H8-stateTrue] _____________
+
+cu = [0, 600, 1000], D = 48, H = 8, has_state = True
+
+    @pytest.mark.parametrize(
+        ('cu', 'D', 'H', 'has_state'),
+        [
+            pytest.param(*test, id="cu{}-D{}-H{}-state{}".format(*test))
+            for test in [
+                ([0, 40, 63], 32, 2, False),
+                ([0, 128, 129, 377, 500], 64, 4, False),
+                ([0, 600, 1000], 48, 8, True),
+            ]
+        ],
+    )
+    def test_chunk_varlen(
+        cu: list[int],
+        D: int,
+        H: int,
+        has_state: bool,
+    ):
+        torch.manual_seed(42)
+        N = len(cu) - 1
+        T = cu[-1]
+        cu_seqlens = torch.tensor(cu, dtype=torch.long, device=device)
+    
+        x = torch.randn(1, T, D, H, device=device).requires_grad_(True)
+        v = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        b = (torch.randn(D, device=device) * 0.05).requires_grad_(True)
+        h0 = torch.randn(N, D, H, device=device).requires_grad_(True) if has_state else None
+        do = torch.rand(1, T, D, H, device=device)
+        dh = torch.rand(N, D, H, device=device) if has_state else None
+    
+        ref, ref_s = naive_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+        ((ref * do).sum() + (ref_s * dh).sum() if has_state else (ref * do).sum()).backward()
+        ref_dx, x.grad = x.grad.clone(), None
+        ref_dv, v.grad = v.grad.clone(), None
+        ref_db, b.grad = b.grad.clone(), None
+        ref_dh0 = None
+        if has_state:
+            ref_dh0, h0.grad = h0.grad.clone(), None
+    
+>       tri, tri_s = chunk_decay_max_scan(x=x, decay_v=v, decay_b=b, initial_state=h0, cu_seqlens=cu_seqlens)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ops/test_decay_max_scan.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fla/utils/decorators.py:163: in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+fla/ops/decay_max_scan/chunk.py:185: in chunk_decay_max_scan
+    return torch_decay_max_scan(x, decay_v, decay_b, initial_state, cu_seqlens)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[[[ 1.9269e+00,  1.4873e+00,  9.0072e-01,  ..., -1.2345e+00,
+           -4.3067e-02, -1.6047e+00],
+          [...[-6.8455e-01,  6.2126e-01, -4.2822e-01,  ..., -8.7681e-01,
+            3.6173e-02,  5.2863e-01]]]], requires_grad=True)
+decay_v = tensor([-0.0512,  0.0066,  0.0040, -0.0365, -0.0721,  0.0659, -0.0241, -0.1292,
+        -0.0045,  0.0370, -0.0197,  0....8, -0.0699,
+        -0.0193, -0.0362, -0.0010, -0.0459,  0.0343, -0.0254, -0.0051,  0.0401],
+       requires_grad=True)
+decay_b = tensor([-0.0241,  0.0098, -0.0368,  0.0072, -0.0879, -0.0620, -0.0233,  0.0477,
+        -0.0263,  0.0265,  0.0997,  0....6,  0.0763,
+        -0.0344, -0.0931, -0.0071,  0.0627,  0.0218,  0.0403, -0.0499, -0.0209],
+       requires_grad=True)
+initial_state = tensor([[[-1.0485e+00,  1.2458e+00,  1.9304e-01, -2.5373e-01,  6.0420e-01,
+          -2.0323e+00, -6.5093e-01, -8.9582...739e-01, -7.0663e-01, -1.1669e+00, -1.2081e+00,
+          -2.4374e-01,  7.5251e-01, -8.6473e-02]]], requires_grad=True)
+cu_seqlens = tensor([   0,  600, 1000])
+
+    def torch_decay_max_scan(
+        x: torch.Tensor,
+        decay_v: torch.Tensor | None = None,
+        decay_b: torch.Tensor | None = None,
+        initial_state: torch.Tensor | None = None,
+        cu_seqlens: torch.LongTensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Vectorized torch evaluation of the decay-max scan, the fallback of `chunk_decay_max_scan`.
+    
+        Args:
+            x (torch.Tensor):
+                Scan inputs `[B, T, D, H]`.
+            decay_v (torch.Tensor, Optional):
+                Per-channel decay slope `[D]`, provided together with `decay_b`. Default: `None`.
+            decay_b (torch.Tensor, Optional):
+                Per-channel decay bias `[D]`. Default: `None`.
+            initial_state (torch.Tensor, Optional):
+                Running states, one `[D, H]` state per input sequence. Default: `None`.
+            cu_seqlens (torch.LongTensor, Optional):
+                Cumulative sequence offsets of a packed batch. Default: `None`.
+    
+        Returns:
+            e (torch.Tensor):
+                Scan outputs `[B, T, D, H]` in `x.dtype`.
+            final_state (torch.Tensor):
+                Final running states, one `[D, H]` state per input sequence, in float32.
+        """
+        B, T, D, H = x.shape
+        N = validate_decay_max_scan_inputs(x, decay_v, decay_b, initial_state, cu_seqlens)
+        xf = x.float().reshape(B * T, D * H)
+        if decay_v is not None:
+            pre = xf * decay_v.float().repeat_interleave(H) + decay_b.float().repeat_interleave(H)
+            g = torch.exp(-F.softplus(pre))
+        else:
+            g = torch.ones_like(xf)
+        outs = []
+        if cu_seqlens is None:
+            # every sequence has the same chunks, so they are all scanned at once and chained per chunk index
+            xc, gc = xf.view(B, T, D * H), g.view(B, T, D * H)
+            s = initial_state.float().reshape(B, D * H) if initial_state is not None else None
+            for ck in range(0, T, CHUNK):
+                m, d = _scan_chunk(xc[:, ck:ck + CHUNK], gc[:, ck:ck + CHUNK])
+                out = _merge_state(m, d, None if s is None else s[:, None])
+                outs.append(out)
+                s = out[:, -1]
+            e, states = torch.cat(outs, dim=1), s
+        else:
+            bounds = cu_seqlens.tolist()
+            states = []
+            for i in range(N):
+                s = initial_state[i].float().reshape(-1) if initial_state is not None else None
+                for ck in range(bounds[i], bounds[i + 1], CHUNK):
+                    m, d = _scan_chunk(xf[ck:ck + CHUNK], g[ck:ck + CHUNK])
+                    out = _merge_state(m, d, s)
+                    outs.append(out)
+                    s = out[-1]
+                states.append(s)
+            e, states = torch.cat(outs), torch.stack(states)
+>       return e.view(B, T, D, H).to(x.dtype), states.view(N, D, H)
+               ^^^^^^^^^^^^^^^^^^
+E       RuntimeError: shape '[1, 1000, 48, 8]' is invalid for input of size 399360
+
+fla/ops/decay_max_scan/chunk.py:149: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse]
+FAILED tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse]
+FAILED tests/ops/test_decay_max_scan.py::test_chunk_varlen[cu[0, 600, 1000]-D48-H8-stateTrue]
+================== 3 failed, 13 passed, 3 deselected in 3.80s ==================

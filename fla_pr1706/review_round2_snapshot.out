@@ -1,0 +1,35 @@
+=== review body (the 2026-12-11T10:00:49Z review) ===
+<!-- fla-agent-pr-1706-19f77f8a43102b350f263e5e -->
+**Maintainer review needed**
+
+Automated review complete; maintainer sign-off is required before merge.
+
+TL;DR: The Triton scan design and numerics look solid, but the packed-batch path in the vectorized torch fallback reads past sequence boundaries and fails on Ascend/CPU, so I am requesting changes for that fix.
+
+**Blocker**
+- `fla/ops/decay_max_scan/chunk.py:143`: in `torch_decay_max_scan`'s `cu_seqlens` branch, `xf[ck:ck + CHUNK]` / `g[ck:ck + CHUNK]` are not clamped to `bounds[i + 1]`. For example, with `cu_seqlens=[0, 40, 63]`, sequence 0's only chunk scans all 63 rows instead of 40 and sequence 1 scans 23 rows starting from sequence 0's state, producing 86 rows and crashing in `e.view(B, T, D, H)`. On NVIDIA GPUs `test_chunk_varlen` goes through Triton and misses this, but on Ascend NPU (and CPU/AMD/Intel) `chunk_decay_max_scan` always uses this fallback, so all three `test_chunk_varlen` cases fail there. Clamping the slice end to `min(ck + CHUNK, bounds[i + 1])` fixes it; adding a `torch_decay_max_scan` varlen case to `test_chunk_boundaries` would also exercise the fallback's packed path on CUDA runners.
+
+**Validation**
+- Traced the three-pass Triton forward (`(max, *)` chunk carry, sequential state composition, per-chunk output) and backward (reverse carry, state composition, per-position gradient) kernels, including `-inf` cold-start/zero-gate guards, tie-breaking, and int64 addressing.
+- Ran a lightweight CPU math simulation of the exact kernel loops against `naive_decay_max_scan`: multi-chunk packed batches, cold starts, initial/final state gradients, no-decay mode, ties, saturated gates (`g=1e-4`), and a `1e31` cold start all matched to ~1e-8 relative error once the fallback slice was clamped.
+- `py_compile`, `ruff check --no-cache`, and `git diff --check` passed.
+- Hardware CI not yet run: Ascend A2 `tests/ops/test_decay_max_scan.py` was dispatched and is still queued; based on the CPU reproducer, the three `test_chunk_varlen` cases are expected to fail on Ascend until the fallback slice is clamped.
+
+### Blockers
+- fla/ops/decay_max_scan/chunk.py:143: `torch_decay_max_scan` slices `xf[ck:ck + CHUNK]` and `g[ck:ck + CHUNK]` without clamping to `bounds[i + 1]`. When a non-final sequence in a packed batch has a length that is not a multiple of `CHUNK` (128), its last chunk reads into the next sequence, appending more than `T` rows and computing that sequence's `final_state` from the wrong token. `e.view(B, T, D, H)` at line 149 then raises `RuntimeError`. Reproduced on CPU with `x` of shape `[1, 63, 4, 2]` and `cu_seqlens=[0, 40, 63]` (`RuntimeError: shape '[1, 63, 4, 2]' is invalid for input of size 688`); all three `test_chunk_varlen` cases hit this on Ascend NPU and CPU because `chunk_decay_max_scan` routes non-NVIDIA inputs to this fallback.
+
+### Validation
+- `ascend-a2/ops` (`queued timeout`): https://github.com/fla-org/flash-linear-attention/actions/runs/48756846172
+
+Large change (+1156/-0 lines) requires maintainer review. Adds or changes public API/exported signatures; requires maintainer design sign-off. Fork PR: automated fixes are disabled; maintainer review required for protected/high-risk changes.
+
+=== inline comments of that review (submitted_at >= 2026-12-11) ===
+-----
+fla/ops/decay_max_scan/chunk.py:143 | fla-agent-reviewer[bot] | 2026-12-11T10:00:49Z | in_reply_to=none
+Clamp the chunk end to the current sequence boundary, e.g. `end = min(ck + CHUNK, bounds[i + 1])` and scan `xf[ck:end], g[ck:end]`. Without this, any non-final sequence whose length is not a multiple of `CHUNK` spills into the next sequence: `outs` ends up with more than `T` rows so `e.view(B, T, D, H)` raises `RuntimeError`, and `states[i]` is taken from a token past the boundary. All three `test_chunk_varlen` cases hit this on CPU/Ascend NPU because non-NVIDIA inputs route to `torch_decay_max_scan`. Please also consider adding a `torch_decay_max_scan` varlen case to `test_chunk_boundaries` so CUDA test runs cover the fallback's packed path too.
+
+=== the earlier status comment of 2026-12-10T08:10:35Z (for the checklist format) ===
+<!-- fla-agent-status-1706 -->
+**Maintainer review needed**: Automated review complete; maintainer sign-off is required before merge.
+
+- [ascend-a2/ops](https://github.com/fla-org/flash-linear-attention/actions/runs/48756846172): queued timeout

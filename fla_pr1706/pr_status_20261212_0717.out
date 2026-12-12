@@ -1,0 +1,49 @@
+=== reviews (submitted) ===
+2026-12-01T03:47:45Z	fla-agent-reviewer[bot]	COMMENTED	<!-- fla-agent-draft-hint --> **FLA agent:** This PR is a draft, so full review and CI are paused.  - `@fla-agent-reviewer review` — run a static code review with inline suggestions (no CI, no approval or auto-merge). - 
+2026-12-10T09:33:52Z	fla-agent-reviewer[bot]	COMMENTED	<!-- fla-agent-pr-1706-bf53da2a72c5bdbd7d285207 --> **Draft static review — Changes requested**  Mark this PR **Ready for review** to start the full review and CI.  **TL;DR:** Requesting changes for six confirmed correct
+2026-12-10T22:46:04Z	dfytensor	COMMENTED	
+2026-12-10T22:46:07Z	dfytensor	COMMENTED	
+2026-12-10T22:46:09Z	dfytensor	COMMENTED	
+2026-12-10T22:46:11Z	dfytensor	COMMENTED	
+2026-12-10T22:46:14Z	dfytensor	COMMENTED	
+2026-12-10T22:46:16Z	dfytensor	COMMENTED	
+2026-12-10T22:46:18Z	dfytensor	COMMENTED	
+2026-12-10T22:46:20Z	dfytensor	COMMENTED	
+2026-12-10T22:46:22Z	dfytensor	COMMENTED	
+2026-12-10T22:46:24Z	dfytensor	COMMENTED	
+2026-12-11T10:00:49Z	fla-agent-reviewer[bot]	COMMENTED	<!-- fla-agent-pr-1706-19f77f8a43102b350f263e5e --> **Maintainer review needed**  Automated review complete; maintainer sign-off is required before merge.  TL;DR: The Triton scan design and numerics look solid, but the p
+
+=== issue comments (oldest first) ===
+2026-11-09T05:34:31Z	dfytensor	## Correction: the GDN/DeltaNet baselines were trained on a misaligned objective — the "outperforms GDN" claim above is withdrawn  While investigating the anomalous per-token CE we reported for the GD
+2026-11-09T10:10:27Z	dfytensor	## Corrected results: properly-trained GDN is substantially ahead  The 80000-step (488M-token, equal-epoch) GDN retrain with the fixed wrapper is done. Corrected numbers (eval 1-ahead, same protocol a
+2026-12-10T08:05:51Z	zhiyuan1i	@fla-agent-reviewer[bot] review
+2026-12-10T08:10:35Z	fla-agent-reviewer[bot]	<!-- fla-agent-status-1706 --> **Maintainer review needed**: Automated review complete; maintainer sign-off is required before merge.  - [ascend-a2/ops](https://github.com/fla-org/flash-linear-attenti
+2026-12-10T22:46:55Z	dfytensor	Thanks. The six required findings are fixed in e39a757, and each has a case in `tests/ops/test_decay_max_scan.py` that fails on `bc187bf0` and passes now (11 failed / 7 passed before, 19 passed after)
+
+=== review comments, 12 most recently updated ===
+2026-12-11T10:00:49Z	fla-agent-reviewer[bot]	fla/ops/decay_max_scan/chunk.py	143	Clamp the chunk end to the current sequence boundary, e.g. `end = min(ck + CHUNK, bounds[i + 1])` and scan `xf[ck:end], g[ck:end]`. Without this, any 
+2026-12-10T22:46:24Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	100	Fixed: the carries are composed once per sequence in a sequential sweep over `T / 128` chunks, and each chunk program then reads its incoming state. `
+2026-12-10T22:46:22Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	257	Reworked: the backward is the same three-pass structure as the forward (per-chunk reverse scan, one sequential sweep per sequence, one program per chu
+2026-12-10T22:46:20Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	194	Removed together with the owner tracking. A forward now writes only the float32 outputs, their `x.dtype` copy when the input is not float32, the chunk
+2026-12-10T22:46:18Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	30	Done: 1D grids unpacked with `unflatten_program_id`, `p_*` / `i_*` / `o_*` / `m_*` / `b_*` names, `T` as the only runtime scalar with `do_not_speciali
+2026-12-10T22:46:16Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	53	Fixed: program ids, token indices and offsets are cast to `tl.int64` before any multiplication. `test_chunk_large` runs a forward over `16384 * 16896 
+2026-12-10T22:46:14Z	dfytensor	tests/ops/test_decay_max_scan.py	63	Fixed. `cu_seqlens` follows the packed convention: batch size 1, offsets validated to start at 0, increase strictly and end at `T`, and one `[D, H]` s
+2026-12-10T22:46:11Z	dfytensor	fla/ops/decay_max_scan/chunk.py	85	Unified in e39a757: outputs are `x.dtype` and final states float32 on every route; `decay_v` and `decay_b` must be given together and anything else ra
+2026-12-10T22:46:09Z	dfytensor	fla/ops/decay_max_scan/chunk.py	39	Clamp and `-1e30` cold-start sentinel are gone; decay products now underflow to zero. About the example: on `bc187bf0` I could not reproduce `-1.0` fo
+2026-12-10T22:46:07Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	264	Fixed. `USE_DECAY` guards the decay loads and stores in both backward kernels, and a missing pair is passed as a pointer that is never read. `test_chu
+2026-12-10T22:46:04Z	dfytensor	fla/ops/decay_max_scan/triton_backend.py	272	Fixed in e39a757. The backward no longer permutes anything: the gradient of `initial_state` is the one that reaches the first position of each sequenc
+2026-12-10T09:33:53Z	fla-agent-reviewer[bot]	fla/ops/decay_max_scan/triton_backend.py	100	**[Optional]** Each chunk program `ck` reloads and recomposes carries `0..ck-1` from global memory, giving `C*(C-1)/2` sequential steps per `(b, h)` (
+
+=== timeline (non-commit events, last 20) ===
+2026-12-11T10:00:49Z	reviewed	fla-agent-reviewer[bot]	
+2026-12-10T22:47:43Z	ready_for_review	dfytensor	
+2026-12-10T09:33:52Z	reviewed	fla-agent-reviewer[bot]	
+2026-12-01T03:47:45Z	reviewed	fla-agent-reviewer[bot]	
+2026-11-09T10:11:00Z	subscribed	384	
+2026-11-09T10:10:59Z	mentioned	384	
+2026-11-09T05:34:33Z	subscribed	3000	
+2026-11-09T05:34:33Z	mentioned	3000
+
+=== check runs on the head commit ===
+total_count=0
+

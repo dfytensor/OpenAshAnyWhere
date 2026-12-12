@@ -1,0 +1,8 @@
+[Fix] Clamp the fallback's packed chunks to the sequence boundaries
+
+`torch_decay_max_scan` sliced `xf[ck:ck + CHUNK]` for every chunk of a packed batch. When a non-final sequence has a length that is not a multiple of the chunk size, its last chunk ran into the next sequence: the outputs had more than `T` rows, so the final `view` raised `RuntimeError`, and that sequence's final state was taken from a token past its end. On NVIDIA GPUs the tests take the Triton route and did not hit it; `chunk_decay_max_scan` sends every other device to this fallback, so all three `test_chunk_varlen` cases failed on CPU (and would on Ascend NPU).
+
+- chunk.py: the last chunk of a sequence stops at `bounds[i + 1]`.
+- test_decay_max_scan.py: `test_chunk_varlen` now runs through both `chunk_decay_max_scan` and `torch_decay_max_scan`, so CUDA runners also exercise the fallback's packed path.
+
+On CPU (`CUDA_VISIBLE_DEVICES=''`), the file without `test_chunk_large` and `test_fused_recurrent`: 3 failed / 13 passed before, 19 passed after. The reproducer from the review (`x[1, 63, 4, 2]`, `cu_seqlens=[0, 40, 63]`) raises before and matches `naive_decay_max_scan` to 1e-7 after.
