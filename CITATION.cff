@@ -1,0 +1,164 @@
+cff-version: 1.2.0
+title: "OpenASH: Softmax-Free Linear Attention, Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), and Context-Gated Pointer Copy (EST-PTR)"
+message: "If you use or build upon OpenASH (or any specific architecture version, operator, or experimental verdict in this repository), please cite the repository and specify the exact version ID and commit SHA as documented in VERSION_LINEAGE.md."
+type: software
+authors:
+  - alias: "dfytensor"
+    email: "dfytensor@qq.com"
+repository-code: "https://github.com/dfytensor/OpenAshAnyWhere"
+url: "https://github.com/dfytensor/OpenAshAnyWhere"
+license: MIT
+date-released: "2026-12-13"
+version: "2026.12-est-gm6"
+keywords:
+  - linear-attention
+  - gated-deltanet
+  - decay-max-scan
+  - associative-recall
+  - exact-slot-transition-table
+  - pointer-network
+  - language-modeling
+  - flash-linear-attention
+references:
+  - type: software
+    title: "FLA: A Triton-Based Library for Hardware-Efficient Implementations of Linear Attention Mechanisms"
+    authors:
+      - family-names: "Yang"
+        given-names: "Songlin"
+      - family-names: "Zhang"
+        given-names: "Yu"
+    year: 2024
+    repository-code: "https://github.com/fla-org/flash-linear-attention"
+  - type: article
+    title: "Gated Delta Networks: Improving Mamba2 with Delta Rule"
+    authors:
+      - family-names: "Yang"
+        given-names: "Songlin"
+      - family-names: "Kautz"
+        given-names: "Jan"
+      - family-names: "Hatamizadeh"
+        given-names: "Ali"
+    year: 2025
+    journal: "ICLR 2025 (arXiv:2412.06464)"
+  - type: article
+    title: "Parallelizing Linear Transformers with the Delta Rule over Sequence Length"
+    authors:
+      - family-names: "Yang"
+        given-names: "Songlin"
+      - family-names: "Wang"
+        given-names: "Bailin"
+      - family-names: "Zhang"
+        given-names: "Yu"
+      - family-names: "Shen"
+        given-names: "Yikang"
+      - family-names: "Kim"
+        given-names: "Yoon"
+    year: 2024
+    journal: "NeurIPS 2024 (arXiv:2406.06484)"
+  - type: article
+    title: "Linear Transformers Are Secretly Fast Weight Programmers"
+    authors:
+      - family-names: "Schlag"
+        given-names: "Imanol"
+      - family-names: "Irie"
+        given-names: "Kazuki"
+      - family-names: "Schmidhuber"
+        given-names: "Jürgen"
+    year: 2021
+    journal: "ICML 2021"
+  - type: article
+    title: "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality"
+    authors:
+      - family-names: "Dao"
+        given-names: "Tri"
+      - family-names: "Gu"
+        given-names: "Albert"
+    year: 2024
+    journal: "ICML 2024"
+  - type: article
+    title: "Improving Neural Language Models with a Continuous Cache"
+    authors:
+      - family-names: "Grave"
+        given-names: "Edouard"
+      - family-names: "Joulin"
+        given-names: "Armand"
+      - family-names: "Usunier"
+        given-names: "Nicolas"
+    year: 2017
+    journal: "ICLR 2017"
+  - type: article
+    title: "Pointer Sentinel Mixture Models"
+    authors:
+      - family-names: "Merity"
+        given-names: "Stephen"
+      - family-names: "Xiong"
+        given-names: "Caiming"
+      - family-names: "Bradbury"
+        given-names: "James"
+      - family-names: "Socher"
+        given-names: "Richard"
+    year: 2017
+    journal: "ICLR 2017"
+  - type: article
+    title: "Generalization through Memorization: Nearest Neighbor Language Models"
+    authors:
+      - family-names: "Khandelwal"
+        given-names: "Urvashi"
+      - family-names: "Levy"
+        given-names: "Omer"
+      - family-names: "Jurafsky"
+        given-names: "Dan"
+      - family-names: "Zettlemoyer"
+        given-names: "Luke"
+      - family-names: "Lewis"
+        given-names: "Mike"
+    year: 2020
+    journal: "ICLR 2020"
+  - type: article
+    title: "The Impact of Positional Encoding on Length Generalization in Transformers"
+    authors:
+      - family-names: "Kazemnejad"
+        given-names: "Amirhossein"
+      - family-names: "Padhi"
+        given-names: "Inkit"
+      - family-names: "Natesan Ramamurthy"
+        given-names: "Karthikeyan"
+      - family-names: "Das"
+        given-names: "Payel"
+      - family-names: "Reddy"
+        given-names: "Siva"
+    year: 2023
+    journal: "NeurIPS 2023"
+  - type: article
+    title: "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+    authors:
+      - family-names: "Shao"
+        given-names: "Zhihong"
+      - family-names: "Wang"
+        given-names: "Peiyi"
+      - family-names: "Zhu"
+        given-names: "Qihao"
+    year: 2024
+    journal: "arXiv:2402.03300"
+  - type: article
+    title: "C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models"
+    authors:
+      - family-names: "Huang"
+        given-names: "Yuzhen"
+      - family-names: "Bai"
+        given-names: "Yuzhuo"
+      - family-names: "Zhu"
+        given-names: "Zhihao"
+    year: 2023
+    journal: "NeurIPS 2023"
+  - type: article
+    title: "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations"
+    authors:
+      - family-names: "Tillet"
+        given-names: "Philippe"
+      - family-names: "Kung"
+        given-names: "H. T."
+      - family-names: "Cox"
+        given-names: "David"
+    year: 2019
+    journal: "MAPL 2019"

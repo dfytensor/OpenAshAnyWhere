@@ -1,16 +1,23 @@
 <div align="center">
 
-# OpenASH-85M
+# OpenASH
 
-**基于累积最大值注意力的无 Softmax 语言模型，支持有状态推理**
+**从无 Softmax 累积最大值注意力（85M 初代）到双记忆 Delta 架构（DMDA）、精确槽位转移表（EST）与上下文连击直通词表指针（EST-PTR）**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
+> **版本迭代谱系与逐版本学术引用入口**：本仓库已从下方最初的 **OpenASH-85M (v1)** 演进至 **v3.5–v5.3 → DMDA 双记忆（`v53dmk`）→ 精简底座 `v53dy` → 精确槽位转移表 EST（`v53dye` / `v53dye2`，召回领先公平配方 GDN `+0.935`）→ GM 线（`GM-1`–`GM-6`，其中 `GM-5` 首次在 LM/长度/召回三项全面过关，`GM-6` 为输出端 `EST-PTR` 直通指针）**，以及上游 FLA 算子 **`decay_max_scan`（PR #1706）**。
+> - **完整版本谱系、外部学术依赖 `[R1]`–`[R12]`、精确 Commit SHA 与逐版本 BibTeX**：[`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)
+> - **标准机器可读引用元数据（GitHub 一键引用）**：[`CITATION.cff`](CITATION.cff)
+> - **全部预注册、判读与实验记录**：[`REPORT_v35.md`](REPORT_v35.md)
+
 ---
 
-## 命题
+## OpenASH-85M（v1，初代概念验证）
+
+### 命题
 
 Softmax 不是注意力的必要组成。OpenASH 用**累积最大值（`torch.cummax`）**——一种纯比较运算——替代了整个 softmax 注意力机制，并与可学习的多项式混合层结合。该架构：
 
@@ -270,16 +277,35 @@ SFT / DPO / GRPO：
 
 ## 引用
 
-如需引用本工作：
+本仓库已提供标准 [`CITATION.cff`](CITATION.cff)（GitHub 页面可直接点击 **Cite this repository**）。如需**按论文规范精确引用某一特定版本（含父子继承关系、外部参考文献 `[R1]`–`[R12]`、精确 Commit SHA 与对应结果链接）**，请直接查阅 [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)。
+
+### 仓库总引用
 
 ```bibtex
-@misc{openash,
-  title={OpenASH: A Softmax-Free Language Model with Cumulative-Max Attention},
-  author={dfytensor},
-  year={2026},
-  url={https://github.com/dfytensor/OpenASH}
+@misc{dfytensor2026openash,
+  author       = {dfytensor},
+  title        = {OpenASH: Softmax-Free Linear Attention, Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), and Context-Gated Pointer Copy (EST-PTR)},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere},
+  note         = {完整版本谱系、精确 Commit SHA 与逐版本 BibTeX 见 VERSION\_LINEAGE.md}
 }
 ```
+
+### 逐版本精确引用示例（全部版本模板见 `VERSION_LINEAGE.md`）
+
+```bibtex
+@misc{dfytensor2026openash_gm5,
+  author       = {dfytensor},
+  title        = {OpenASH GM-5 (gdnm5): Gated DeltaNet with Tagged Dual-Head Exact Slot Transition Tables},
+  year         = {2026},
+  version      = {GM-5 / gdnm5 (impl 530ec0b; verdict e324e0c)},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/e324e0c}
+}
+```
+
+若引用基于 FLA / Gated DeltaNet 的版本（`v3.6+`、`v53dmk`、`v53dy`、`GM-1`–`GM-6`），请同时引用原始论文与算子库（完整外部参考文献 `[R1]`–`[R12]` 见 [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)）。
 
 ## 许可证
 

@@ -1,16 +1,23 @@
 <div align="center">
 
-# OpenASH-85M
+# OpenASH
 
-**A Softmax-Free Language Model with Cumulative-Max Attention and Stateful Inference**
+**From Softmax-Free Cummax Attention (85M) to Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), and Context-Gated Pointer Copy (EST-PTR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
+> **Version Lineage & Per-Version Citations**: This repository evolved from the original **OpenASH-85M (v1)** documented below through **v3.5–v5.3 → DMDA (`v53dmk`) → Lean `v53dy` → EST (`v53dye` / `v53dye2`, recall `+0.935` over fair-recipe GDN) → GM line (`GM-1`–`GM-6`, with `GM-5` passing LM/length/recall jointly and `GM-6` adding output-stage `EST-PTR`)**, plus the upstream FLA operator **`decay_max_scan` (PR #1706)**.
+> - **Full Version Lineage, Academic Dependencies (`[R1]`–`[R12]`), Commit SHAs & Per-Version BibTeX**: [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)
+> - **Machine-Readable Citation Metadata**: [`CITATION.cff`](CITATION.cff)
+> - **Full Pre-Registrations & Experimental Verdicts**: [`REPORT_v35.md`](REPORT_v35.md)
+
 ---
 
-## Proposition
+## OpenASH-85M (v1, Original Proof-of-Concept)
+
+### Proposition
 
 Softmax is not a necessary component of attention. OpenASH replaces the entire softmax-based attention mechanism with **cumulative maximum (`torch.cummax`)**, a pure comparison operation, combined with learnable polynomial mixing. The resulting architecture:
 
@@ -270,16 +277,37 @@ Supports `system`, `user`, `assistant`, `tool` roles with `reasoning_content`, `
 
 ## Citation
 
-If you reference this work, please cite:
+Machine-readable metadata is provided in [`CITATION.cff`](CITATION.cff). For **per-version citations with exact commit SHAs, parent-child dependencies, and external paper references (`[R1]`–`[R12]`)**, see [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md).
+
+### Repository Citation
 
 ```bibtex
-@misc{openash,
-  title={OpenASH: A Softmax-Free Language Model with Cumulative-Max Attention},
-  author={dfytensor},
-  year={2026},
-  url={https://github.com/dfytensor/OpenASH}
+@misc{dfytensor2026openash,
+  author       = {dfytensor},
+  title        = {OpenASH: Softmax-Free Linear Attention, Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), and Context-Gated Pointer Copy (EST-PTR)},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere},
+  note         = {Full version lineage, commit SHAs, and per-version BibTeX in VERSION\_LINEAGE.md}
 }
 ```
+
+### Citing a Specific Version (Example: `v53dye2` / `GM-5` / `GM-6`)
+
+Include the exact version ID, `arch` key, and verified commit SHA from [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md):
+
+```bibtex
+@misc{dfytensor2026openash_dye2,
+  author       = {dfytensor},
+  title        = {OpenASH v53dye2 (EST v2): Tagged Dual-Head (2-gram + 3-gram) Exact Slot Transition Table for Long-Range Associative Recall},
+  year         = {2026},
+  version      = {v53dye2 (impl 14e0263; verdict 7f1ed71)},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/7f1ed71}
+}
+```
+
+When citing variants built on FLA / Gated DeltaNet (`v3.6+`, `v53dmk`, `v53dy`, `GM-1`–`GM-6`), please also cite Yang & Zhang (2024, FLA) and Yang et al. (2025, Gated DeltaNet); complete bibliography in [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md#二外部学术文献与软件依赖external-references-r1r12).
 
 ## License
 
