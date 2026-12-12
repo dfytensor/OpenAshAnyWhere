@@ -1,0 +1,6 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_dye2.json
+config-drift lines: 0
+[load full_v53dye2_80k] arch=v53dye2 params=106,231,517 missing=0 unexpected=0
+[load full_v53dy_80k] arch=v53dy params=105,494,237 missing=0 unexpected=0
+[load full_v53dy_s2_80k] arch=v53dy params=105,494,237 missing=0 unexpected=0
