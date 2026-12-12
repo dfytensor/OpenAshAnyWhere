@@ -1,0 +1,8 @@
+1) gdnm6：参数 105,949,310（GDN 106,293,052 的 99.68%）| inter 2016 | GDN 主干·mixer 47,357,500 | FFN 23,224,320 | 词嵌入 17,667,072 | 输出头 17,667,072 | EST-PTR 门控 24,898 | 其他 8,448
+   fc2 全零 True → PASS
+2) 第 0 步与 ptr_off=True 逐位相同 True（|Δ|max 0.000e+00）→ PASS
+3) fc2 非零后改动位置 415 处 | 单 token 最多改 2 个词表 logit（应 ≤ 2）→ PASS
+4) 因果性（含 streak，fc2 非零）：改第 300 位之后，前 300 位 logits 逐位不变 True → PASS
+5) 两步训练：loss 10.2296 → 6.5723 | 第 1 步 fc2 非零 True | 第 2 步 fc1 非零 True | 非有限 0 → PASS
+6) 完整训练步计时（bs32 × 384，10 步均值）：129.6 ms/步（对照纯 GDN 122–128 ms，GM-5 136–141 ms）
+GDN PTR TEST PASS

@@ -42,7 +42,9 @@ ARCH_OF = {'full_v53dmn_80k': 'v53dmn', 'full_v53dmk_80k_g3': 'v53dmk', 'full_v5
            # GM-4（2026-12-11）：gdnm3 + MEM 键里身份段的能量占比 0.35（arch gdnm4），160k
            'full_gdnm4_160k': 'gdnm4',
            # GM-5（2026-12-12）：GDN 主干 + 带精确标签校验的双头 EST（arch gdnm5），160k
-           'full_gdnm5_160k': 'gdnm5'}
+           'full_gdnm5_160k': 'gdnm5',
+           # GM-6（2026-12-13）：GDN 主干 + 输出端 EST-PTR（arch gdnm6），160k
+           'full_gdnm6_160k': 'gdnm6'}
 KEYS = [k.strip() for k in os.environ.get('BENCH_KEYS', '').split(',') if k.strip()]
 assert KEYS, 'BENCH_KEYS is required'
 stream = load_stream('/mnt/f/OpenASH2605/minimind_data/pretrain_cached_1270238_384.pt')

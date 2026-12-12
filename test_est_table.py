@@ -14,7 +14,7 @@ import torch
 
 sys.path.insert(0, '/mnt/f/OpenASH2605')
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-from est_table import slot_table, slot_table_naive, slot_lookup_tagged, slot_lookup_tagged_naive   # noqa: E402
+from est_table import slot_table, slot_table_naive, slot_lookup_tagged, slot_lookup_tagged_naive, causal_match_streak   # noqa: E402
 
 DEV = os.environ.get('EST_DEVICE', 'cpu')
 torch.manual_seed(0)
@@ -160,6 +160,33 @@ for ng in (2, 3):
     ids_c2[:, 25:] = torch.randint(0, 60, (3, 20), device=DEV)
     hc2, pc2, _ = slot_lookup_tagged(ids_c2, None, 16, ngram=ng)
     check('7f-%dgram) 带标签因果性' % ng, torch.equal(h1[:, :25], hc2[:, :25]) and torch.equal(p1_[:, :25], pc2[:, :25]))
+
+# 8) causal_match_streak: chunked carry, token-by-token decode, causality, repeated passage ramp-up
+ids_s = torch.cat([torch.arange(0, 20), torch.arange(100, 115), torch.arange(200, 220), torch.arange(100, 115)])[None].to(DEV)
+hs_f, ps_f, _ = slot_lookup_tagged(ids_s, None, 16384, ngram=3)
+str_full, sst_full = causal_match_streak(ids_s, hs_f, ps_f)
+# chunked
+st_t, st_s, strs = None, None, []
+for a_, b_ in ((0, 23), (23, 51), (51, ids_s.shape[1])):
+    hi, pi, st_t = slot_lookup_tagged(ids_s[:, a_:b_], st_t, 16384, ngram=3)
+    si, st_s = causal_match_streak(ids_s[:, a_:b_], hi, pi, st_s)
+    strs.append(si)
+c8a = torch.equal(torch.cat(strs, 1), str_full)
+# token-by-token
+st_t, st_s, strs = None, None, []
+for t_ in range(ids_s.shape[1]):
+    hi, pi, st_t = slot_lookup_tagged(ids_s[:, t_:t_ + 1], st_t, 16384, ngram=3)
+    si, st_s = causal_match_streak(ids_s[:, t_:t_ + 1], hi, pi, st_s)
+    strs.append(si)
+c8b = torch.equal(torch.cat(strs, 1), str_full)
+# causality + repeated passage ramp-up (at repeat pos + 7, streak == 1.0; before repeat, streak == 0.0)
+ids_s2 = ids_s.clone()
+ids_s2[:, 50:] = torch.randint(500, 600, (1, ids_s.shape[1] - 50), device=DEV)
+hs_2, ps_2, _ = slot_lookup_tagged(ids_s2, None, 16384, ngram=3)
+str_2, _ = causal_match_streak(ids_s2, hs_2, ps_2)
+c8c = torch.equal(str_full[:, :50], str_2[:, :50]) and float(str_full[0, 55 + 7].item()) > 0.99 and float(str_full[0, 55].item()) == 0.0
+check('8) causal_match_streak（跨窗携带 / 逐 token 解码 / 因果性 / 重复段拉满）', c8a and c8b and c8c,
+      '重复段首位 %.2f → 第 8 位 %.2f' % (str_full[0, 55].item(), str_full[0, 55 + 7].item()))
 
 print('EST TABLE TEST %s (device %s)' % ('PASS' if ok else 'FAIL', DEV))
 sys.exit(0 if ok else 1)

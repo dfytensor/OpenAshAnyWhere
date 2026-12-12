@@ -154,3 +154,24 @@ def slot_lookup_tagged_naive(ids, state, A, ngram=3):
         for i in range(ngram):
             prev_out[b, i] = q[i]
     return hit, pred_id, (K, V, prev_out)
+
+
+def causal_match_streak(ids, hit, pred_id, streak_state=None):
+    """计算严格因果的「上一步表预测是否命中当前 token」的四步指数加权连击分 streak ∈ [0, 1]。
+    位置 t 上，prev_hit[t] = hit[t−1]，prev_pred[t] = pred_id[t−1]，matched[t] = prev_hit[t] & (prev_pred[t] == ids[t])；
+    只用 ids[<= t]，绝不泄露未来。streak_state 为 None 或 (last_hit (B,) bool, last_pred (B,) long, last_3m (B, 3) float32)。
+    返回 (streak (B, T) float32, new_streak_state)。"""
+    B, T = ids.shape
+    dev = ids.device
+    if streak_state is None:
+        ph0 = torch.zeros((B, 1), dtype=torch.bool, device=dev)
+        pp0 = torch.full((B, 1), -1, dtype=torch.long, device=dev)
+        pm = torch.zeros((B, 3), dtype=torch.float32, device=dev)
+    else:
+        ph0, pp0, pm = streak_state[0][:, None], streak_state[1][:, None], streak_state[2]
+    ph = torch.cat([ph0, hit[:, :-1]], 1)
+    pp = torch.cat([pp0, pred_id[:, :-1]], 1)
+    m0 = (ph & (pp == ids)).float()
+    m_pad = torch.cat([pm, m0], 1)
+    streak = (m_pad[:, 3:] + 0.75 * m_pad[:, 2:-1] + 0.5625 * m_pad[:, 1:-2] + 0.421875 * m_pad[:, :-3]) / 2.734375
+    return streak, (hit[:, -1], pred_id[:, -1], m_pad[:, -3:])

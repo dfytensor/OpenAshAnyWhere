@@ -273,6 +273,120 @@ def build_gdn_est(intermediate_size=None, layers=5, est_slots=16384, est_ngrams=
     return m
 
 
+class ESTPtrHead(nn.Module):
+    """GM-6（2026-12-13）：带精确标签校验双头 EST（2g+3g，各 16384 槽位，状态 384 KB）+ 上下文与连击门控的直通词表指针（EST-PTR）。
+    动机：GM-5 机制读数定位到「语义词嵌入 → 96 维瓶颈 → 残差流 → lm_head」串扰导致只提取出 +0.713（gap 384）。
+    这里跳过 96 维瓶颈，直接对查表命中的精确 token id（最多 2 个）加一个上下文门控的 logit 偏置：
+      feat = [h_t (768), hit2, hit3, agree, gap2, gap3, streak2, streak3] (775 维)
+      deltas = 12 * tanh(fc2(silu(fc1(feat))) / 12)   （fc2 零初始化：第 0 步与纯 GDN 逐位相同）
+      logits = base_logits.scatter_add(-1, [pid2, pid3], [d2 * hit2, d3 * hit3])
+    总参数仅 24,898（GDN 的 0.023%），保留 98.4% FFN，无任何层内延迟。"""
+
+    def __init__(self, hidden_size=768, est_slots=16384, gate_hidden=32):
+        super().__init__()
+        self.hidden_size = int(hidden_size)
+        self.est_slots = int(est_slots)
+        self.fc1 = nn.Linear(self.hidden_size + 7, gate_hidden, bias=True)
+        self.fc2 = nn.Linear(gate_hidden, 2, bias=True)
+        self.init_ptr()
+
+    def init_ptr(self):
+        nn.init.normal_(self.fc1.weight, mean=0.0, std=(self.hidden_size + 7) ** -0.5)
+        nn.init.zeros_(self.fc1.bias)
+        nn.init.zeros_(self.fc2.weight)
+        nn.init.zeros_(self.fc2.bias)
+
+    def forward(self, hidden_states, base_logits, input_ids):
+        import est_table as _est
+        hit2, pid2, _ = _est.slot_lookup_tagged(input_ids, None, self.est_slots, ngram=2, need_state=False)
+        hit3, pid3, _ = _est.slot_lookup_tagged(input_ids, None, self.est_slots, ngram=3, need_state=False)
+        str2, _ = _est.causal_match_streak(input_ids, hit2, pid2)
+        str3, _ = _est.causal_match_streak(input_ids, hit3, pid3)
+        h2_f, h3_f = hit2.float(), hit3.float()
+        agree = (hit2 & hit3 & (pid2 == pid3)).float()
+        lg_d = base_logits.detach().float()
+        z_max = lg_d.max(dim=-1).values
+        p2_c, p3_c = pid2.clamp(min=0), pid3.clamp(min=0)
+        gap2 = ((lg_d.gather(-1, p2_c.unsqueeze(-1)).squeeze(-1) - z_max).clamp(-15.0, 0.0) / 10.0) * h2_f
+        gap3 = ((lg_d.gather(-1, p3_c.unsqueeze(-1)).squeeze(-1) - z_max).clamp(-15.0, 0.0) / 10.0) * h3_f
+        feat = torch.cat([
+            hidden_states.float(),
+            h2_f.unsqueeze(-1), h3_f.unsqueeze(-1), agree.unsqueeze(-1),
+            gap2.unsqueeze(-1), gap3.unsqueeze(-1), str2.unsqueeze(-1), str3.unsqueeze(-1),
+        ], dim=-1)
+        raw = self.fc2(torch.nn.functional.silu(self.fc1(feat)))
+        deltas = 12.0 * torch.tanh(raw / 12.0)
+        d2 = deltas[..., 0] * h2_f
+        d3 = deltas[..., 1] * h3_f
+        if getattr(self, 'off_2g', False):
+            d2 = torch.zeros_like(d2)
+        if getattr(self, 'off_3g', False):
+            d3 = torch.zeros_like(d3)
+        idx = torch.stack([p2_c, p3_c], dim=-1)
+        val = torch.stack([d2, d3], dim=-1).to(base_logits.dtype)
+        return base_logits.scatter_add(-1, idx, val)
+
+
+class GatedDeltaNetPtrForCausalLM(GatedDeltaNetForCausalLM):
+    """GM-6（arch gdnm6）：纯官方 FLA GDN 主干 + 输出端 ESTPtrHead（无层内改动，无线性 MEM）。"""
+
+    def __init__(self, config, est_slots: int = 16384, gate_hidden: int = 32):
+        super().__init__(config)
+        self.est_ptr = ESTPtrHead(config.hidden_size, est_slots=est_slots, gate_hidden=gate_hidden)
+        self.post_init()
+        self.est_ptr.init_ptr()
+
+    def forward(self, input_ids=None, attention_mask=None, inputs_embeds=None, past_key_values=None,
+                labels=None, use_cache=None, output_attentions=None, output_hidden_states=None,
+                return_dict=None, logits_to_keep=0, num_items_in_batch=None, **kwargs):
+        from transformers.modeling_outputs import CausalLMOutputWithPast
+        from fla.modules.fused_cross_entropy import FusedCrossEntropyLoss
+        kwargs.pop('mem_ids', None)
+        return_dict = return_dict if return_dict is not None else self.config.return_dict
+        outputs = self.model(
+            input_ids=input_ids, attention_mask=attention_mask, inputs_embeds=inputs_embeds,
+            past_key_values=past_key_values, use_cache=use_cache,
+            output_attentions=output_attentions, output_hidden_states=output_hidden_states,
+            return_dict=return_dict, **kwargs,
+        )
+        hidden_states = outputs[0]
+        logits = self.lm_head(hidden_states)
+        if input_ids is not None and not getattr(self, 'ptr_off', False):
+            logits = self.est_ptr(hidden_states, logits, input_ids)
+        loss = None
+        if labels is not None:
+            criterion = FusedCrossEntropyLoss(inplace_backward=True, reduction='mean') if self.config.fuse_cross_entropy else nn.CrossEntropyLoss()
+            labels = labels.to(hidden_states.device)
+            shift_labels = torch.cat((labels[..., 1:], torch.full_like(labels[:, :1], criterion.ignore_index)), dim=1)
+            loss = criterion(logits.reshape(shift_labels.numel(), -1), shift_labels.reshape(-1))
+        if not return_dict:
+            out = (logits,) + outputs[1:]
+            return (loss,) + out if loss is not None else out
+        return CausalLMOutputWithPast(
+            loss=loss, logits=logits, past_key_values=outputs.past_key_values,
+            hidden_states=outputs.hidden_states, attentions=outputs.attentions,
+        )
+
+
+def build_gdn_ptr(intermediate_size=None, layers=5, est_slots=16384, gate_hidden=32):
+    """GM-6（arch gdnm6）：官方 FLA GDN 主干 + 输出端 ESTPtrHead，等规模 ≤ GDN 106,293,052（inter=2016 → 105,949,310 = 99.68% GDN）。"""
+    def build(inter):
+        cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=layers, intermediate_size=inter)
+        return GatedDeltaNetPtrForCausalLM(cfg, est_slots=est_slots, gate_hidden=gate_hidden)
+    if intermediate_size is None:
+        inter = 2048
+        while True:
+            m = build(inter)
+            if sum(p.numel() for p in m.parameters()) <= GDN_PARAMS:
+                return m
+            del m
+            inter -= 32
+    m = build(intermediate_size)
+    n = sum(p.numel() for p in m.parameters())
+    assert n <= GDN_PARAMS, 'gdn_ptr has %d params, more than GDN (%d)' % (n, GDN_PARAMS)
+    return m
+
+
 if __name__ == '__main__':
     torch.manual_seed(2024)
     m = build_gdn_mem()

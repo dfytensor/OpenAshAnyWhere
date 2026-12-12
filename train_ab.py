@@ -45,6 +45,12 @@ def build(arch):
         #   保留 GDN 约 95% 的 FFN，只用 ~1.1M 参数 + 384 KB 状态，冲击「LM 持平 GDN + 召回大幅领先 GDN」。
         import baseline_gdn_mem
         return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_est())
+    if arch == 'gdnm6':
+        # GM-6（2026-12-13）：纯官方 FLA GDN 主干 + 输出端上下文与连击门控的直通词表指针（EST-PTR，2g+3g，各 16384 槽位，状态 384 KB）。
+        #   动机：GM-5 机制读数显示「语义词嵌入 → 96 维瓶颈 → 残差流 → lm_head」串扰严重，同表只提取到 +0.713（dye2 为 +1.306）；
+        #   跳过 96 维瓶颈直接对命中的 token id 加门控 logit 偏置，仅 24,898 参数，保留 GDN 98.4% FFN，无层内开销。
+        import baseline_gdn_mem
+        return baseline_gdn_mem.FlaMemWrapper(baseline_gdn_mem.build_gdn_ptr())
     if arch in ('m2', 'gdn', 'dn'):
         import baseline_fla
         return baseline_fla.FlaLMWrapper(baseline_fla.BUILDERS[arch]())
