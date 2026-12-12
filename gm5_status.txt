@@ -1,0 +1,24 @@
+gm5 supervisor: chain not running and not finished -> relaunch 2026-12-12 18:45:47
+gm5 chain start 2026-12-12 18:45:47
+gm5 go marker present 2026-12-12 18:45:47
+gm5 supervisor: chain alive after relaunch 2026-12-12 18:45:51
+gm5 source integrity gate passed (tracked .py/.sh content == HEAD 530ec0b) 2026-12-12 18:46:10
+gm5 E: free 170535852 KB（一条臂约 1.7 GB）2026-12-12 18:46:10
+gm5 SMOKE start 2026-12-12 18:46:10
+gm5 SMOKE exit=0 2026-12-12 18:49:30
+gm5 40k gate line: 8.526 2026-12-12 18:49:30
+gm5 gm5 attempt 1 start 2026-12-12 18:49:44 resume=none
+gm5 gm5 passed the 40k gate: val ppl 8.18 (line 8.526) 2026-12-12 20:25:45
+gm5 gm5 attempt 1 exit=0 last_step=160000 2026-12-13 01:08:22
+gm5 gm5 done (attempt 1) 2026-12-13 01:08:22
+gm5 result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-13 01:08:22
+gm5 bench BENCH_KEYS=full_gdnm5_160k,full_gdn_bs32_160k,full_gdnm3_160k,full_gdnm3_s2_160k,full_v53dye2_80k,full_v53dmk_160k
+gm5 BENCH start 2026-12-13 01:08:22
+gm5 BENCH exit=0 2026-12-13 01:10:56
+gm5 POS2048 start 2026-12-13 01:10:56
+gm5 POS2048 exit=0 2026-12-13 01:12:52
+gm5 pos2048 archived 2026-12-13 01:12:52
+gm5 VERDICT start 2026-12-13 01:12:52
+gm5 VERDICT exit=0 2026-12-13 01:12:52
+gm5 VERDICT_EXTRA exit=0 2026-12-13 01:12:52
+gm5 chain DONE 2026-12-13 01:12:52
