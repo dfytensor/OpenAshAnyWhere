@@ -1,0 +1,23 @@
+dy4 supervisor: chain not running and not finished -> relaunch 2026-12-12 06:24:14
+dy4 chain start 2026-12-12 06:24:14
+dy4 go marker present 2026-12-12 06:24:14
+dy4 supervisor: chain alive after relaunch 2026-12-12 06:24:18
+dy4 source integrity gate passed (tracked .py/.sh content == HEAD 78dc08c) 2026-12-12 06:24:35
+dy4 E: free 171777220 KB（一条臂约 1.7 GB）2026-12-12 06:24:36
+dy4 SMOKE start 2026-12-12 06:24:36
+dy4 SMOKE exit=0 2026-12-12 06:27:45
+dy4 40k gate line for dy4: 9.944 2026-12-12 06:27:45
+dy4 dy4 attempt 1 start 2026-12-12 06:27:58 resume=none
+dy4 dy4 passed the 40k gate: val ppl 9.34 (line 9.944) 2026-12-12 08:10:59
+dy4 dy4 attempt 1 exit=0 last_step=80000 2026-12-12 09:55:12
+dy4 dy4 done (attempt 1) 2026-12-12 09:55:12
+dy4 result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-12 09:55:12
+dy4 bench BENCH_KEYS=full_v53dy4_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k
+dy4 BENCH start 2026-12-12 09:55:12
+dy4 BENCH exit=0 2026-12-12 09:58:05
+dy4 POS2048 start 2026-12-12 09:58:05
+dy4 POS2048 exit=0 2026-12-12 10:00:24
+dy4 pos2048 archived 2026-12-12 10:00:24
+dy4 VERDICT start 2026-12-12 10:00:24
+dy4 VERDICT exit=0 2026-12-12 10:00:25
+dy4 chain DONE 2026-12-12 10:00:25
