@@ -34,6 +34,7 @@ ARCH_OF = {'full_v53dmn_80k': 'v53dmn', 'full_v53dmk_80k_g3': 'v53dmk', 'full_v5
             'full_v53dw_80k': 'v53dw', 'full_v53zd_80k': 'v53zd',
            # dyR（2026-12-11）：dy 的复现种子（同一 arch v53dy，初始化种子 2025），80k；dyi：dy + MEM 键里身份段占一半能量
            'full_v53dy_s2_80k': 'v53dy', 'full_v53dyi_80k': 'v53dyi',
+           'full_v53dy_s2_80k': 'v53dy', 'full_v53dye_80k': 'v53dye',
            'full_v53dy_s2_80k': 'v53dy', 'full_v53dy4_80k': 'v53dy4',
            # GM-1 / GM-2（2026-12-08/09）：官方 GDN 主干 + MEM 头旁路
            'full_gdnm_160k': 'gdnm', 'full_gdnm2_160k': 'gdnm2', 'full_gdnm3_160k': 'gdnm3',

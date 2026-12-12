@@ -22,9 +22,11 @@ m_v = build(ARCH).cuda()
 torch.manual_seed(2024)
 m_d = build('v53dy').cuda()
 sd_v, sd_d = m_v.state_dict(), m_d.state_dict()
-same_keys = sd_v.keys() == sd_d.keys()
-diff_names = [] if not same_keys else [k for k in sd_d if k not in sd_v or not torch.equal(sd_v[k], sd_d[k])]
-same_init = same_keys and not diff_names
+extra_keys = sorted(set(sd_v) - set(sd_d))
+missing_keys = sorted(set(sd_d) - set(sd_v))
+shared_diff = [k for k in sd_d if k in sd_v and not torch.equal(sd_v[k], sd_d[k])]
+same_init = not extra_keys and not missing_keys and not shared_diff
+diff_names = shared_diff + ['+' + k for k in extra_keys] + ['-' + k for k in missing_keys]
 del sd_v, sd_d
 m_v.train()
 m_d.train()
@@ -60,6 +62,8 @@ def grad_snapshot(m):
 def cmp_grads(a, b):
     diff, n = [], 0
     for k in a:
+        if k not in b:
+            continue
         if a[k] is None and b[k] is None:
             continue
         n += 1
@@ -90,13 +94,18 @@ for t in range(1, 101):
         print('第 1 步：loss dy %.6f | %s %.6f | 逐位相同 %s' % (l_d.item(), ARCH, l_v.item(), torch.equal(l_d, l_v)))
         print('第 1 步：同一个模型重复一步逐位相同 → dy %s / %s %s → %s' % (det_d, ARCH, det_v, 'PASS' if (det_d and det_v) else 'FAIL'))
         ok &= det_d and det_v
-        print('第 1 步的梯度：%d / %d 个张量不同' % (n_diff, n_tot))
+        print('第 1 步的梯度：%d / %d 个共有张量不同' % (n_diff, n_tot))
         for k, rel in sorted(diff, key=lambda z: -z[1])[:8]:
             print('   %-64s 相对差 %.3e' % (k, rel))
         if n_diff > 8:
             print('   ……其余 %d 个略' % (n_diff - 8))
-        c3 = n_diff >= 1 or not torch.equal(l_d, l_v)
-        print('第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同）→ %s' % ('PASS' if c3 else 'FAIL'))
+        extra_p = [k for k in g_v if k not in g_d]
+        extra_nz = [(k, g_v[k].float().norm().item()) for k in extra_p if g_v[k] is not None and g_v[k].float().norm().item() > 0]
+        if extra_p:
+            print('第 1 步的新增参数梯度非零：%d / %d 个（例：%s）' % (
+                len(extra_nz), len(extra_p), ', '.join('%s=%.2e' % x for x in extra_nz[:3])))
+        c3 = n_diff >= 1 or len(extra_nz) >= 1 or not torch.equal(l_d, l_v)
+        print('第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同/新增参数有梯度）→ %s' % ('PASS' if c3 else 'FAIL'))
         ok &= c3
     if t in SHOW:
         print('第 %3d 步：loss dy %.6f | %s %.6f | 差 %+.6f（变体 − dy）| 梯度不同的张量 %d / %d' % (

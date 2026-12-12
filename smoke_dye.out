@@ -1,0 +1,22 @@
+== 单元测试（smoke_lean.py，LEAN_ARCH=v53dye）
+1) v53dye：参数 105,862,877（登记值 105,862,877；GDN 106,293,052）| 5 层 | 键宽 256 | 精简开关 True | MEM 头 3（登记值 3）| 词嵌入 满秩 768 维 → PASS
+2) 解码一致性（随机初始化，bf16）：prefill 128 + 逐 token 128 步 对 整段：|Δ| 均值 8.11e-04（std 的 0.14%）最大 1.56e-02 | argmax 一致 98.93% | 解码前 8 步的逐步不一致率 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 → PASS
+3) 续块一致性（随机初始化，bf16）：1024 分 4 块 对 一次性：|Δ| 均值 7.57e-04（std 的 0.13%）最大 1.56e-02 | argmax 一致 99.66% | 解码前 8 步的逐步不一致率 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 → PASS
+4) 融合路径对 eager（随机初始化，bf16）：|Δ| 均值 5.66e-04（std 的 0.10%）最大 1.56e-02 | argmax 一致 99.63% | 解码前 8 步的逐步不一致率 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 → PASS
+5) 一步训练（融合 AdamW）：loss 10.2062 | 梯度平方和 4.653276e+00 | 没有梯度的参数 25 个（alpha bias kv_beta_fla kv_gate weight）| 非有限梯度 0 个 → PASS
+   （批 4×384 的 10 步计时 77.8 ms/步，含裁剪与优化器；只作冒烟参考）
+LEAN SMOKE PASS
+   unit PASS
+== 300 步训练（train_ab --arch v53dye --init_seed 2024；dy@80k 的数值路径）
+   exit=0 | params: 105,862,877 | 
+[v53dye] step     1 | loss 10.198 | lr 3.75e-07 | 3465 ms/step
+[v53dye] step   100 | loss 8.755 | lr 3.75e-05 | 176 ms/step
+[v53dye] step   200 | loss 5.998 | lr 7.50e-05 | 159 ms/step
+[v53dye]   >> val 4.7753 | ppl 118.55
+[v53dye]   >> val @ 1024: 4.7404 | ppl 114.48
+[v53dye]   >> val @ 2048: 4.7380 | ppl 114.20
+[v53dye] step   300 | loss 5.294 | lr 1.12e-04 | 165 ms/step
+[v53dye]   resume state saved (step 300)
+[v53dye] stop_after=300 reached - exiting without final artifacts (test-only)
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+DYE SMOKE PASS

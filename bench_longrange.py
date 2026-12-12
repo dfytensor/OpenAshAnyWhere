@@ -94,6 +94,7 @@ def load_model(key):
                      ('full_v53dy_s2_80k', 'v53dy'),
                      # dyi：dy + MEM 键里身份段占一半能量（arch v53dyi），80k
                      ('full_v53dyi_80k', 'v53dyi'),
+                     ('full_v53dye_80k', 'v53dye'),
                      ('full_v53dy4_80k', 'v53dy4'),
                      # FAIR-1（2026-12-08）：公平配方对局（bs32、同数据顺序、160k 步）——OpenASH 一侧的候选
                      ('full_v53dy_160k', 'v53dy'), ('full_v53dx_160k', 'v53dx'), ('full_v53dmn_160k', 'v53dmn'),

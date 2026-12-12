@@ -69,14 +69,14 @@ V2, n, gap = 400, 12, 20
 seq = torch.cat([torch.randint(0, 150, (1, 30)), torch.randint(150, 300, (1, n)), torch.randint(300, 400, (1, gap)),
                  torch.randint(150, 300, (1, 0))], 1)
 A_pass = seq[:, 30:30 + n]
-seq = torch.cat([seq, A_pass], 1)
+seq = torch.cat([seq, A_pass], 1).to(DEV)
 val = torch.randn(1, seq.shape[1], 3, dtype=torch.float64, device=DEV)
 r4, _, _ = slot_table(seq, val, torch.zeros(1, 4096, 3, dtype=torch.float64, device=DEV),
-                      torch.tensor([-1]), torch.tensor([-1]), 4096)
+                      torch.tensor([-1], device=DEV), torch.tensor([-1], device=DEV), 4096)
 start = 30 + n + gap
 good = all(torch.equal(r4[0, start + k], val[0, 30 + k + 1]) for k in range(1, n - 1))
 check('4) 重复段语义（间隔 20，A = 4096）', good, '重复段第 1..%d 个位置的读出 = 上一次的后继的值' % (n - 2))
-r4c, _, _ = slot_table(seq, val, torch.zeros(1, 4, 3, dtype=torch.float64, device=DEV), torch.tensor([-1]), torch.tensor([-1]), 4)
+r4c, _, _ = slot_table(seq, val, torch.zeros(1, 4, 3, dtype=torch.float64, device=DEV), torch.tensor([-1], device=DEV), torch.tensor([-1], device=DEV), 4)
 check('4b) 槽位很少时（A = 4）读出不再逐项正确（碰撞确实会发生）', not all(torch.equal(r4c[0, start + k], val[0, 30 + k + 1]) for k in range(1, n - 1)))
 
 # 5) gradients
@@ -84,7 +84,7 @@ ids, value = mk(2, 25, 3, V)
 value = value.detach().requires_grad_(True)
 E0 = torch.randn(2, A, 3, dtype=torch.float64, device=DEV).requires_grad_(True)
 w = torch.randn(2, 25, 3, dtype=torch.float64, device=DEV)
-loss = (slot_table(ids, value, E0, torch.tensor([3, -1]), torch.tensor([4, -1]), A)[0] * w).sum()
+loss = (slot_table(ids, value, E0, torch.tensor([3, -1], device=DEV), torch.tensor([4, -1], device=DEV), A)[0] * w).sum()
 gv, gE = torch.autograd.grad(loss, (value, E0))
 worst = 0.0
 for _ in range(40):                                   # 40 个随机坐标上的数值微分
@@ -94,10 +94,10 @@ for _ in range(40):                                   # 40 个随机坐标上的
     old = t_[i].item()
     with torch.no_grad():
         t_[i] = old + eps
-    lp = (slot_table(ids, value, E0, torch.tensor([3, -1]), torch.tensor([4, -1]), A)[0] * w).sum().item()
+    lp = (slot_table(ids, value, E0, torch.tensor([3, -1], device=DEV), torch.tensor([4, -1], device=DEV), A)[0] * w).sum().item()
     with torch.no_grad():
         t_[i] = old - eps
-    lm = (slot_table(ids, value, E0, torch.tensor([3, -1]), torch.tensor([4, -1]), A)[0] * w).sum().item()
+    lm = (slot_table(ids, value, E0, torch.tensor([3, -1], device=DEV), torch.tensor([4, -1], device=DEV), A)[0] * w).sum().item()
     with torch.no_grad():
         t_[i] = old
     num = (lp - lm) / (2 * eps)
@@ -107,10 +107,10 @@ check('5) 梯度（40 个随机坐标的数值微分）', worst < 1e-6, '最差�
 
 # 6) causality
 ids, value = mk(1, 30, 3, V)
-ra, Ea, _ = slot_table(ids, value, torch.zeros(1, A, 3, dtype=torch.float64, device=DEV), torch.tensor([-1]), torch.tensor([-1]), A)
+ra, Ea, _ = slot_table(ids, value, torch.zeros(1, A, 3, dtype=torch.float64, device=DEV), torch.tensor([-1], device=DEV), torch.tensor([-1], device=DEV), A)
 ids2 = ids.clone()
 ids2[0, 20:] = torch.randint(0, V, (10,), device=DEV)
-rb, _, _ = slot_table(ids2, value, torch.zeros(1, A, 3, dtype=torch.float64, device=DEV), torch.tensor([-1]), torch.tensor([-1]), A)
+rb, _, _ = slot_table(ids2, value, torch.zeros(1, A, 3, dtype=torch.float64, device=DEV), torch.tensor([-1], device=DEV), torch.tensor([-1], device=DEV), A)
 check('6) 因果性（改后面的 token 不影响前面的读出）', torch.equal(ra[:, :20], rb[:, :20]))
 print('EST TABLE TEST %s (device %s)' % ('PASS' if ok else 'FAIL', DEV))
 sys.exit(0 if ok else 1)

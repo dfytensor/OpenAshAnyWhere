@@ -200,7 +200,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -228,6 +228,16 @@ class MaxStateSuper(torch.nn.Module):
                                              and 0.0 < mem_identity_share < 1.0), \
             'v5.3DYI: mem_identity_share requires the MEM heads of a wide-key main memory (kv_channel + state_split + kv_dim > d_head)'
         self.mem_identity_share = None if mem_identity_share is None else float(mem_identity_share)
+        # v5.3DYE（2026-12-12）：EST 头——精确槽位转移表（est_table.py）。None = 关闭；正整数 A = 槽位数。
+        #   动机：12-12 的诊断显示 MEM 头读出的瓶颈是线性叠加的表项互相冲淡；槽位表读出是精确的。
+        #   读出经零初始化的 est_W（d_head → dim_size）加进残差：第 0 步与关闭时逐位相同。要求 dm_state + kv_shift（状态走 kv 槽）。
+        assert est_head is None or (isinstance(est_head, int) and 0 < est_head <= 1 << 22), \
+            'v5.3DYE: est_head must be None or a positive slot count'
+        self.est_head = est_head
+        if self.est_head is not None:
+            assert kv_channel and dm_state and kv_shift, \
+                'v5.3DYE: est_head requires the main memory with a side memory and shifted writes (kv_channel + dm_state + kv_shift)'
+            self.est_W = nn.Parameter(torch.zeros(self.d_head, dim_size))
         # v4.6: GDN 核心——键宽突破 c 流上限（96 c 流 + 32 学习扩展 = 128），MEM 头组永久化，
         #       per-token β，RMS 直连输出（无 kv_gate 阻断）
         self.gdn_core = gdn_core
@@ -496,6 +506,20 @@ class MaxStateSuper(torch.nn.Module):
         kx = torch.cat([(xf * (math.sqrt(1.0 - s) / (xf.norm(dim=-1, keepdim=True) + 1e-6))).to(kx.dtype), kx[:, :, mh:]], dim=2)
         return c_tok, kx
 
+    def _est(self, ids, c_tok, est_st):
+        """v5.3DYE：EST 头（精确槽位转移表，est_table.py）。值 = 头 0 的 96 维 token 身份码；读出做 RMS 归一（查无此条时为 0）。
+        状态 =（表 E、窗口前最后两个 token id），由调用方放进 kv 槽。"""
+        import est_table as _est
+        b, s = ids.shape
+        value = c_tok[:, :, :, 0].permute(0, 2, 1).float()                   # (B, S, d_head)
+        if est_st is None:
+            E0, p1, p2 = value.new_zeros(b, self.est_head, self.d_head), ids.new_full((b,), -1), ids.new_full((b,), -1)
+        else:
+            E0, p1, p2 = est_st
+        r, E1, (p1, p2) = _est.slot_table(ids, value, E0, p1, p2, self.est_head)
+        r = r * r.pow(2).mean(-1, keepdim=True).add(1e-6).rsqrt()
+        return torch.matmul(r, self.est_W.to(r.dtype)), (E1, p1, p2)
+
     def _kv_out(self, o_p):
         """KV 通道输出进入残差：默认 scalar kv_gate（零初始化渐进启用）；
         v4.3 GDN 式：RMS 归一化 + per-channel 门（通道恒开）。
@@ -578,8 +602,11 @@ class MaxStateSuper(torch.nn.Module):
         #   解码/续块时首位置用前一位置的键写入（与整段路径的移位语义一致）；非移位变体的状态布局不变
         s_dm_prev = None
         k_prev = None
+        est_st = None
         if self.dm_state and isinstance(s_kv, tuple):
-            if len(s_kv) == 3:
+            if len(s_kv) == 4:
+                s_kv, s_dm_prev, k_prev, est_st = s_kv            # v5.3DYE：第 4 个槽位是 EST 头的表状态（只在开了 EST 的模型里出现）
+            elif len(s_kv) == 3:
                 s_kv, s_dm_prev, k_prev = s_kv
             else:
                 s_kv, s_dm_prev = s_kv
@@ -1118,13 +1145,20 @@ class MaxStateSuper(torch.nn.Module):
                 head_new = out_l[:, :, :, :self.mem_heads] + o3p.to(out_l.dtype)
                 out_l = torch.cat([head_new, out_l[:, :, :, self.mem_heads:]], dim=3)
 
+        if self.est_head is not None:
+            # v5.3DYE：EST 头的读出加进残差（est_W 零初始化：第 0 步恰好加 0）
+            out_add, est_st = self._est(ids, c_tok, est_st)
         out = out_l.transpose(1, 2).contiguous().view(b, s, d)
+        if self.est_head is not None:
+            out = out + out_add.to(out.dtype)
 
         if self.kv_channel:
             kv_slot = (s_kv_new, s_dm_new) if self.dm_state else s_kv_new
             if self.kv_shift or self.dm_shift:
                 # v5.3DSK/DMK-decode: 状态多带前一位置的键（MEM 头 / 侧记忆），供下一步解码或续块的首位置移位写入
                 kv_slot = (s_kv_new, s_dm_new, k_prev_new) if self.dm_state else (s_kv_new, k_prev_new)
+            if self.est_head is not None:
+                kv_slot = kv_slot + (est_st,)                 # v5.3DYE：EST 的表状态随 kv 槽携带
             return out, (e[:, :, -1:], kv_slot)
         return out, e[:, :, -1:]
 
@@ -1262,7 +1296,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1294,7 +1328,7 @@ class DecoderLayer(torch.nn.Module):
                                                     dm_dynroute=dm_dynroute,
                                                     dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
                                                     state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
-                                                    mem_identity_share=mem_identity_share)
+                                                    mem_identity_share=mem_identity_share, est_head=est_head)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1510,7 +1544,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1569,7 +1603,7 @@ class OpenASH_V3(torch.nn.Module):
                           dm_dynroute=dm_dynroute,
                           dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
                           state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
-                          mem_identity_share=mem_identity_share)
+                          mem_identity_share=mem_identity_share, est_head=est_head)
              for i in range(num_layers)])
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights

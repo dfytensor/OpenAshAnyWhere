@@ -95,12 +95,17 @@ finally:
     est_table.slot_table = _orig
 s_ids, s_val, s_r = cap[0]
 start = 30 + n_ + gap
-good = all(torch.equal(s_r[0, start + k], s_val[0, 30 + k + 1]) for k in range(1, n_ - 2))
+# the exact contract, independent of hash collisions: the readout equals the reference loop on the same inputs
+s_E0 = torch.zeros(s_ids.shape[0], 4096, s_val.shape[-1], dtype=torch.float64, device=s_ids.device)
+r_ref, _ = est_table.slot_table_naive(s_ids.cpu(), s_val.double().cpu(), s_E0, torch.full((s_ids.shape[0],), -1), torch.full((s_ids.shape[0],), -1), 4096)
+exact = torch.equal(s_r[0].double().cpu(), r_ref[0])
+hits = sum(bool(torch.equal(s_r[0, start + k], s_val[0, 30 + k + 1])) for k in range(1, n_ - 1))
 first_zero = torch.count_nonzero(s_r[0, start]) == 0
-c4 = good and first_zero
+c4 = exact and first_zero and hits >= n_ - 4
 ok &= c4
-print('4) 模型里的 EST 语义（层 0；重复段 %d 个 token，间隔 %d）：重复段第 1..%d 个位置的读出 = 上一次的后继身份码 %s | 重复段首位置查无此条 %s → %s' % (
-    n_, gap, n_ - 3, good, first_zero, 'PASS' if c4 else 'FAIL'))
+print('4) 模型里的 EST 语义（层 0；重复段 %d 个 token，间隔 %d）：读出与参考循环逐项相等 %s | 重复段首位置查无此条 %s | '
+      '重复段第 1..%d 个位置里读出「上一次的后继身份码」的 %d 个（二元组哈希偶有碰撞，允许少数被覆盖）→ %s' % (
+          n_, gap, exact, first_zero, n_ - 3, hits, 'PASS' if c4 else 'FAIL'))
 
 # 5) the head is wired into the forward
 with torch.no_grad():
@@ -141,8 +146,9 @@ print('7) 因果性（est_W 非零）：改第 300 个及之后的 token，前�
 
 m.train()
 torch.manual_seed(0)
-for a in ats:
-    a.est_W.zero_()
+with torch.no_grad():
+    for a in ats:
+        a.est_W.zero_()
 x, y = ids[:, :256], ids[:, 1:257]
 opt = torch.optim.AdamW(m.parameters(), lr=3e-4, betas=(0.9, 0.95), weight_decay=0.01, fused=True)
 opt.zero_grad(set_to_none=True)
