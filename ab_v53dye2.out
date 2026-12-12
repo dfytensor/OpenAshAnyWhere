@@ -1,0 +1,17 @@
+变体 v53dye2 对 v53dy | 初始权重逐位相同：False | 参数 106,231,517 / 105,494,237 | 不同的张量 10 个，例如 ['+decoder_layers.0.self_attention_linear.est_Ws.0', '+decoder_layers.0.self_attention_linear.est_Ws.1', '+decoder_layers.1.self_attention_linear.est_Ws.0', '+decoder_layers.1.self_attention_linear.est_Ws.1']
+数值路径：TRITON_FUSE True | 融合打包 True | FUSE2 True | FUSE3 True | FLA bf16 入 True | CE bf16 反向 True | CE bf16 GEMM True
+第 1 步：loss dy 10.199941 | v53dye2 10.199941 | 逐位相同 True
+第 1 步：同一个模型重复一步逐位相同 → dy True / v53dye2 True → PASS
+第 1 步的梯度：0 / 203 个共有张量不同
+第 1 步的新增参数梯度非零：10 / 10 个（例：decoder_layers.0.self_attention_linear.est_Ws.0=5.23e-03, decoder_layers.0.self_attention_linear.est_Ws.1=3.12e-03, decoder_layers.1.self_attention_linear.est_Ws.0=2.55e-03）
+第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同/新增参数有梯度）→ PASS
+第   1 步：loss dy 10.199941 | v53dye2 10.199941 | 差 +0.000000（变体 − dy）| 梯度不同的张量 0 / 203
+第   2 步：loss dy 10.220117 | v53dye2 10.220149 | 差 +0.000032（变体 − dy）| 梯度不同的张量 202 / 203
+第   3 步：loss dy 10.192004 | v53dye2 10.192012 | 差 +0.000008（变体 − dy）| 梯度不同的张量 201 / 203
+第   5 步：loss dy 10.199160 | v53dye2 10.199149 | 差 -0.000010（变体 − dy）| 梯度不同的张量 203 / 203
+第  10 步：loss dy 10.183819 | v53dye2 10.183825 | 差 +0.000007（变体 − dy）| 梯度不同的张量 201 / 203
+第  20 步：loss dy 10.157394 | v53dye2 10.157394 | 差 +0.000000（变体 − dy）| 梯度不同的张量 200 / 203
+第  50 步：loss dy 9.859015 | v53dye2 9.858196 | 差 -0.000818（变体 − dy）| 梯度不同的张量 202 / 203
+第 100 步：loss dy 8.880610 | v53dye2 8.879966 | 差 -0.000645（变体 − dy）| 梯度不同的张量 202 / 203
+第 100 步：loss 不再逐位相同 → PASS
+DYVAR A/B PASS

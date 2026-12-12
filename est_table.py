@@ -51,3 +51,106 @@ def slot_table_naive(ids, value, E0, prev1, prev2, A):
             r[b, t] = E[b, int(slot_hash2(torch.tensor(q1), torch.tensor(cur), A))]
             q2, q1 = q1, cur
     return r, E
+
+
+def _ngram_keys_slots(ids, prev, A, ngram):
+    """计算 n-gram（2 或 3）的精确无损 64 位键（wk / qk ≥ 0；空槽哨兵 -1）与槽位哈希（aw / aq ∈ [0, A)），以及窗口末尾的 prev_new。
+    要求 token id ∈ [-1, 32766]（词表 23004 < 2^15 − 1），每位宽 15 bit，3-gram 键 ≤ 2^45 − 1，绝不溢出 int64。"""
+    p1 = torch.cat([prev[:, 0:1], ids[:, :-1]], 1)
+    p2 = torch.cat([prev[:, 1:2], p1[:, :-1]], 1)
+    if ngram == 2:
+        a1, a2, a0 = p2 + 1, p1 + 1, ids + 1
+        wk = (a1 << 15) | a2
+        qk = (a2 << 15) | a0
+        aw = (a1 * 2654435761 + a2 * 40503) % A
+        aq = (a2 * 2654435761 + a0 * 40503) % A
+        prev_new = torch.stack([ids[:, -1], p1[:, -1]], 1)
+    elif ngram == 3:
+        p3 = torch.cat([prev[:, 2:3], p2[:, :-1]], 1)
+        a3, a2, a1, a0 = p3 + 1, p2 + 1, p1 + 1, ids + 1
+        wk = (a3 << 30) | (a2 << 15) | a1
+        qk = (a2 << 30) | (a1 << 15) | a0
+        aw = (a3 * 2654435761 + a2 * 40503 + a1 * 2246822519) % A
+        aq = (a2 * 2654435761 + a1 * 40503 + a0 * 2246822519) % A
+        prev_new = torch.stack([ids[:, -1], p1[:, -1], p2[:, -1]], 1)
+    else:
+        raise ValueError('ngram must be 2 or 3, got %r' % (ngram,))
+    return wk, qk, aw, aq, prev_new
+
+
+def slot_lookup_tagged(ids, state, A, ngram=3, need_state=True):
+    """带精确标签校验的直接映射槽位表（v5.3DYE2；存 (tag int64, next_token_id int32)，状态全模型共享、极小）。
+    每次写入 (aw_t: tag=wk_t, val=ids[t])；每次读槽位 aq_t，只有当槽内标签 == qk_t 才算命中，否则返回未命中（零碰撞误报）。
+    ids: (B, T) long；state: None 或 (K0 (B,A) int64, V0 (B,A) int32, prev (B,ngram) int64)。
+    need_state=False 时跳过表更新（训练期无跨窗携带时零额外表显存，前向读出与 need_state=True 逐位相同）。
+    返回 (hit: (B, T) bool, pred_id: (B, T) long (-1=未命中), new_state 或 None)。"""
+    B, T = ids.shape
+    dev = ids.device
+    prev = ids.new_full((B, ngram), -1) if state is None else state[2]
+    wk, qk, aw, aq, prev_new = _ngram_keys_slots(ids, prev, A, ngram)
+    triu = torch.triu(torch.ones(T, T, dtype=torch.bool, device=dev))
+    same = (aw[:, :, None] == aq[:, None, :]) & triu
+    in_win = same.any(1)
+    last = (T - 1 - same.flip(1).to(torch.int64).argmax(1)).clamp(min=0)
+    win_tag = wk.gather(1, last)
+    win_val = ids.gather(1, last)
+    if state is None:
+        hit = in_win & (win_tag == qk)
+        pred_id = torch.where(hit, win_val, ids.new_full((), -1))
+    else:
+        K0, V0, _ = state
+        cur_tag = torch.where(in_win, win_tag, K0.gather(1, aq))
+        cur_val = torch.where(in_win, win_val, V0.gather(1, aq).long())
+        hit = (cur_tag == qk)
+        pred_id = torch.where(hit, cur_val, ids.new_full((), -1))
+    if not need_state:
+        return hit, pred_id, None
+    idx = torch.full((B, A), -1, dtype=torch.long, device=dev)
+    idx.scatter_reduce_(1, aw, torch.arange(T, device=dev)[None].expand(B, -1), reduce='amax', include_self=True)
+    has_w = idx >= 0
+    idx_c = idx.clamp(min=0)
+    if state is None:
+        K1 = torch.where(has_w, wk.gather(1, idx_c), ids.new_full((B, A), -1))
+        V1 = torch.where(has_w, ids.gather(1, idx_c).to(torch.int32), torch.full((B, A), -1, dtype=torch.int32, device=dev))
+    else:
+        K1 = torch.where(has_w, wk.gather(1, idx_c), state[0])
+        V1 = torch.where(has_w, ids.gather(1, idx_c).to(torch.int32), state[1])
+    return hit, pred_id, (K1, V1, prev_new)
+
+
+def slot_lookup_tagged_naive(ids, state, A, ngram=3):
+    """参考实现：带标签直接映射表的逐位置循环。返回 (hit, pred_id, (K1, V1, prev_new))。"""
+    B, T = ids.shape
+    dev = ids.device
+    if state is None:
+        K = torch.full((B, A), -1, dtype=torch.long, device=dev)
+        V = torch.full((B, A), -1, dtype=torch.int32, device=dev)
+        prev = torch.full((B, ngram), -1, dtype=torch.long, device=dev)
+    else:
+        K, V, prev = state[0].clone(), state[1].clone(), state[2].clone()
+    hit = torch.zeros((B, T), dtype=torch.bool, device=dev)
+    pred_id = torch.full((B, T), -1, dtype=torch.long, device=dev)
+    prev_out = torch.full((B, ngram), -1, dtype=torch.long, device=dev)
+    for b in range(B):
+        q = [int(prev[b, i]) for i in range(ngram)]   # q[0]=p1, q[1]=p2, (q[2]=p3)
+        for t in range(T):
+            cur = int(ids[b, t])
+            if ngram == 2:
+                a1, a2, a0 = q[1] + 1, q[0] + 1, cur + 1
+                wk, qk = (a1 << 15) | a2, (a2 << 15) | a0
+                aw, aq = (a1 * 2654435761 + a2 * 40503) % A, (a2 * 2654435761 + a0 * 40503) % A
+                q = [cur, q[0]]
+            else:
+                a3, a2, a1, a0 = q[2] + 1, q[1] + 1, q[0] + 1, cur + 1
+                wk, qk = (a3 << 30) | (a2 << 15) | a1, (a2 << 30) | (a1 << 15) | a0
+                aw = (a3 * 2654435761 + a2 * 40503 + a1 * 2246822519) % A
+                aq = (a2 * 2654435761 + a1 * 40503 + a0 * 2246822519) % A
+                q = [cur, q[0], q[1]]
+            K[b, aw] = wk
+            V[b, aw] = cur
+            if int(K[b, aq]) == qk:
+                hit[b, t] = True
+                pred_id[b, t] = int(V[b, aq])
+        for i in range(ngram):
+            prev_out[b, i] = q[i]
+    return hit, pred_id, (K, V, prev_out)

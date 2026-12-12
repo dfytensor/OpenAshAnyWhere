@@ -14,7 +14,7 @@ import torch
 
 sys.path.insert(0, '/mnt/f/OpenASH2605')
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-from est_table import slot_table, slot_table_naive   # noqa: E402
+from est_table import slot_table, slot_table_naive, slot_lookup_tagged, slot_lookup_tagged_naive   # noqa: E402
 
 DEV = os.environ.get('EST_DEVICE', 'cpu')
 torch.manual_seed(0)
@@ -112,5 +112,54 @@ ids2 = ids.clone()
 ids2[0, 20:] = torch.randint(0, V, (10,), device=DEV)
 rb, _, _ = slot_table(ids2, value, torch.zeros(1, A, 3, dtype=torch.float64, device=DEV), torch.tensor([-1], device=DEV), torch.tensor([-1], device=DEV), A)
 check('6) 因果性（改后面的 token 不影响前面的读出）', torch.equal(ra[:, :20], rb[:, :20]))
+
+# 7) tagged lookup (2-gram & 3-gram): single window, non-empty init state, chunk carry, token-by-token, need_state=False, collision rejection, causality
+for ng in (2, 3):
+    ids_t = torch.randint(0, 60, (3, 45), device=DEV)
+    h1, p1_, st1 = slot_lookup_tagged(ids_t, None, 16, ngram=ng, need_state=True)
+    hr, pr_, str_ = slot_lookup_tagged_naive(ids_t, None, 16, ngram=ng)
+    h1_ns, p1_ns, st1_ns = slot_lookup_tagged(ids_t, None, 16, ngram=ng, need_state=False)
+    c_win = (torch.equal(h1, hr) and torch.equal(p1_, pr_) and all(torch.equal(a, b) for a, b in zip(st1, str_))
+             and torch.equal(h1, h1_ns) and torch.equal(p1_, p1_ns) and st1_ns is None)
+    check('7a-%dgram) 带标签一次窗口与参考循环 + need_state=False 逐位相等' % ng, c_win)
+
+    # chunked carry (15 + 17 + 13) vs full
+    st_c, hs, ps = None, [], []
+    for s_, e_ in ((0, 15), (15, 32), (32, 45)):
+        hi, pi, st_c = slot_lookup_tagged(ids_t[:, s_:e_], st_c, 16, ngram=ng)
+        hs.append(hi)
+        ps.append(pi)
+    c_chk = torch.equal(torch.cat(hs, 1), h1) and torch.equal(torch.cat(ps, 1), p1_) and all(torch.equal(a, b) for a, b in zip(st_c, st1))
+    check('7b-%dgram) 带标签跨窗口携带（15 + 17 + 13）逐位相等' % ng, c_chk)
+
+    # token-by-token decode vs full
+    st_d, hd, pd = None, [], []
+    for t_ in range(ids_t.shape[1]):
+        hi, pi, st_d = slot_lookup_tagged(ids_t[:, t_:t_ + 1], st_d, 16, ngram=ng)
+        hd.append(hi)
+        pd.append(pi)
+    c_dec = torch.equal(torch.cat(hd, 1), h1) and torch.equal(torch.cat(pd, 1), p1_) and all(torch.equal(a, b) for a, b in zip(st_d, st1))
+    check('7c-%dgram) 带标签逐 token 解码对整段逐位相等' % ng, c_dec)
+
+    # collision rejection at tiny A=4 on fresh disjoint tokens: MUST never return a wrong token id from a colliding key!
+    uniq = torch.arange(0, 60, device=DEV)[None]
+    hu, pu, _ = slot_lookup_tagged(uniq, None, 4, ngram=ng)
+    check('7d-%dgram) 极小槽位（A=4）全互异序列零碰撞误报' % ng, int(hu.sum().item()) == 0 and bool((pu == -1).all()))
+
+    # repeated passage exact semantics with large A=16384
+    seq_r = torch.cat([torch.arange(0, 30), torch.arange(100, 114), torch.arange(200, 225), torch.arange(100, 114)])[None].to(DEV)
+    hrp, prp, _ = slot_lookup_tagged(seq_r, None, 16384, ngram=ng)
+    st_pos = 30 + 14 + 25
+    # k = ng-1 .. 12 should all hit exact next token seq_r[0, st_pos + k + 1]
+    c_rep = all(bool(hrp[0, st_pos + k]) and int(prp[0, st_pos + k]) == int(seq_r[0, st_pos + k + 1]) for k in range(ng - 1, 13))
+    c_miss0 = all(not bool(hrp[0, st_pos + k]) for k in range(0, ng - 1))
+    check('7e-%dgram) 带标签重复段语义（k=%d..12 全中且准确，前 %d 位未命中）' % (ng, ng - 1, ng - 1), c_rep and c_miss0)
+
+    # causality
+    ids_c2 = ids_t.clone()
+    ids_c2[:, 25:] = torch.randint(0, 60, (3, 20), device=DEV)
+    hc2, pc2, _ = slot_lookup_tagged(ids_c2, None, 16, ngram=ng)
+    check('7f-%dgram) 带标签因果性' % ng, torch.equal(h1[:, :25], hc2[:, :25]) and torch.equal(p1_[:, :25], pc2[:, :25]))
+
 print('EST TABLE TEST %s (device %s)' % ('PASS' if ok else 'FAIL', DEV))
 sys.exit(0 if ok else 1)

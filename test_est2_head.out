@@ -1,0 +1,9 @@
+1) v53dye2：参数 106,231,517（dy 105,494,237；GDN 106,293,052）| 10 个 est_Ws 全零且形状 (96, 768) True → PASS
+2) 第 0 步逐位相同：v53dye2 对 v53dy 的 logits 逐位相等 True（|Δ| 最大 0.000e+00）→ PASS
+3) _id_code_h0 与 c_tok[:, :, :, 0] 一致：|Δ|max = 1.86e-08 → PASS
+4) 状态结构：len(state)=6 | EST 状态 2 张 16384 表 | 每样本 EST 状态 384.0 KB → PASS
+5) est_Ws 非零后 logits 与 dy 不同 True（|Δ|均值 7.161e-03）→ PASS
+6) 解码一致性（est_Ws 非零：prefill 128 + 逐 token 128 步，对整段）：|Δ| 均值 8.49e-04（std 的 0.15%）| argmax 一致 99.22% → PASS
+7) 因果性（est_Ws 非零）：改第 300 个及之后 token，前 300 位 logits 逐位不变 True → PASS
+8) 一步训练（est_Ws 从零开始）：loss 10.2053 | est_Ws 梯度非零 10/10 | 全部有限 True | 非有限梯度 0 个 → PASS
+EST2 HEAD TEST PASS

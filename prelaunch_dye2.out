@@ -1,0 +1,51 @@
+=== prelaunch_dyvar (dye2 = v53dye2) start 2026-12-12 14:48:28 ===
+######## 1. init hash ########
+baseline: 77 archs | v53dye2 registered: True | hash == v53dy hash: False (params 106231517 / 105494237)
+######## 2. verdict dry run ########
+verdict_dyvar.py (no result): rc=0 | VERDICT: 未通过（无结果）
+######## 3. leftover dyi names (non-comment lines) and init_seed 2025 ########
+chain_dye2.sh: 0 leftover lines
+run_dye2_bench.sh: 0 leftover lines
+dye2_supervise.sh: 0 leftover lines
+dye2_driver.ps1: 0 leftover lines
+smoke_dye2.sh: 0 leftover lines
+4:#   → 官方四探针 bench（dy@80k、dyR@80k、GDN 公平配方 full_gdn_bs32_160k 作参照）→ L=2048 逐位置探针 → 判读（verdict_dyvar.py，判据模板同 dyi 的预注册）。
+5:#   预注册见 REPORT_v35.md。发射条件：放行标记 E:\OpenASH_loom\DYE2_GO（预注册提交后才放）。阶段 0 在空闲 GPU 上跑冒烟（smoke_dye2.sh 自己写
+13:GO="$ROOT/DYE2_GO"
+14:BENCH_KEYS="full_v53dye2_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k"
+84:run_stage SMOKE smoke_dye2.out smoke_dye2.out 1800 bash smoke_dye2.sh || fail 0-smoke
+167:train_arm dye2 v53dye2 full_v53dye2_80k "$LINE"; rc_a=$?
+174:  echo "dye2 bench BENCH_KEYS=$BENCH_KEYS" >> "$ST"
+179:run_stage VERDICT verdict_dye2.out verdict_dye2.out 600 env DYV_KEY=full_v53dye2_80k DYV_RESULTS=v35_release/results/longrange_results_dye2.json DYV_POS2048=v35_release/results/pos2048_dye2.json wsl_venv/bin/python -u verdict_
+######## 4. every bench key resolves to the right architecture ########
+keys: full_v53dye2_80k,full_v53dy_80k,full_v53dy_s2_80k,full_gdn_bs32_160k
+   full_v53dye2_80k       -> bench: v53dye2              | pos2048: v53dye2  | expected v53dye2  | OK
+   full_v53dy_80k         -> bench: v53dy                | pos2048: v53dy    | expected v53dy    | OK
+   full_v53dy_s2_80k      -> bench: v53dy                | pos2048: v53dy    | expected v53dy    | OK
+   full_gdn_bs32_160k     -> bench: gdn(prefix branch)   | pos2048: gdn      | expected gdn      | OK
+######## 5. 40k gate line ########
+gate line (same arithmetic as the chain): 9.944 (pre-registered: 9.944)
+######## results of 6-8 (must be newer than the sources and PASS) ########
+regress_idshare_default.out:IDSHARE REGRESSION: PASS
+regress_idshare_tf3.out:IDSHARE REGRESSION: PASS
+变体 v53dye2 对 v53dy | 初始权重逐位相同：False | 参数 106,231,517 / 105,494,237 | 不同的张量 10 个，例如 ['+decoder_layers.0.self_attention_linear.est_Ws.0', '+decoder_layers.0.self_attention_linear.est_Ws.1', '+decoder_layers.1.self_attention_linear.est_Ws.0', '+decoder_layers.1.self_attention_linear.est_Ws.1']
+第 1 步：loss dy 10.199941 | v53dye2 10.199941 | 逐位相同 True
+第 1 步：同一个模型重复一步逐位相同 → dy True / v53dye2 True → PASS
+第 1 步的梯度：0 / 203 个共有张量不同
+第 1 步的新增参数梯度非零：10 / 10 个（例：decoder_layers.0.self_attention_linear.est_Ws.0=5.23e-03, decoder_layers.0.self_attention_linear.est_Ws.1=3.12e-03, decoder_layers.1.self_attention_linear.est_Ws.0=2.55e-03）
+第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同/新增参数有梯度）→ PASS
+第 100 步：loss dy 8.880610 | v53dye2 8.879966 | 差 -0.000645（变体 − dy）| 梯度不同的张量 202 / 203
+第 100 步：loss 不再逐位相同 → PASS
+DYVAR A/B PASS
+LEAN SMOKE PASS
+   unit PASS
+[v53dye2] step     1 | loss 10.198 | lr 3.75e-07 | 3342 ms/step
+[v53dye2] step   100 | loss 8.754 | lr 3.75e-05 | 185 ms/step
+[v53dye2] step   200 | loss 5.986 | lr 7.50e-05 | 169 ms/step
+[v53dye2]   >> val 4.7352 | ppl 113.89
+[v53dye2]   >> val @ 1024: 4.6935 | ppl 109.23
+[v53dye2]   >> val @ 2048: 4.6878 | ppl 108.61
+[v53dye2] step   300 | loss 5.267 | lr 1.12e-04 | 176 ms/step
+   train SMOKE PASS（多长度验证 2 行；续训存档 1.2G）
+DYE2 SMOKE PASS
+=== prelaunch_dyvar (dye2) done 2026-12-12 14:48:29 rc=0 ===

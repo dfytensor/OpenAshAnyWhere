@@ -1,0 +1,15 @@
+[fastdata] loaded flat cache in 24s (sha256 12s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[v53dye2] params: 106,231,517
+[anchor] recall anchor on 5 tensors, lambda=3e-06
+/mnt/f/OpenASH2605/train_ab.py:1186: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  'anchor': float(anchor_loss()), 'ms_per_step': ms_step}
+[v53dye2] step     1 | loss 10.198 | lr 3.75e-07 | 3342 ms/step
+[v53dye2] step   100 | loss 8.754 | lr 3.75e-05 | 185 ms/step
+[v53dye2] step   200 | loss 5.986 | lr 7.50e-05 | 169 ms/step
+[v53dye2]   >> val 4.7352 | ppl 113.89
+[v53dye2]   >> val @ 1024: 4.6935 | ppl 109.23
+[v53dye2]   >> val @ 2048: 4.6878 | ppl 108.61
+[v53dye2] step   300 | loss 5.267 | lr 1.12e-04 | 176 ms/step
+[v53dye2]   resume state saved (step 300)
+[v53dye2] stop_after=300 reached - exiting without final artifacts (test-only)

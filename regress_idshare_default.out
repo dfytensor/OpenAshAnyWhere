@@ -1,5 +1,5 @@
 numerical path: default
-[fastdata] loaded flat cache in 25s (sha256 12s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[fastdata] loaded flat cache in 24s (sha256 12s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
 window@1000  full-sequence logits |Δ|max = 0 | prefill state |Δ|max = 0 | 60-step decode logits |Δ|max = 0, state |Δ|max = 0 (25 state tensors) → BITWISE IDENTICAL
 window@40000 full-sequence logits |Δ|max = 0 | prefill state |Δ|max = 0 | 60-step decode logits |Δ|max = 0, state |Δ|max = 0 (25 state tensors) → BITWISE IDENTICAL
 one training step (random init, seed 2024, 8 × 384): loss 10.221111 / 10.221111, 203 gradient tensors bitwise equal: True → BITWISE IDENTICAL

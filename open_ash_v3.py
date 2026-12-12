@@ -200,7 +200,7 @@ class MaxStateSuper(torch.nn.Module):
                  kv_gamma_init=1.0,
                  pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None, est_tagged=None):
         super(MaxStateSuper, self).__init__()
         self.heads = heads
         self.d_head = int(dim_size // heads)
@@ -238,6 +238,19 @@ class MaxStateSuper(torch.nn.Module):
             assert kv_channel and dm_state and kv_shift, \
                 'v5.3DYE: est_head requires the main memory with a side memory and shifted writes (kv_channel + dm_state + kv_shift)'
             self.est_W = nn.Parameter(torch.zeros(self.d_head, dim_size))
+        # v5.3DYE2（2026-12-12）：带精确标签校验的双头 EST（est_tagged = (A, ngrams)，例如 (16384, (2, 3))）。
+        #   动机：dye 机制读数显示 2-gram A=4096 在非重复片段上误报率 12%–18%（碰撞 + 常见二元组歧义），压低了模型对 EST 的信任；
+        #   带标签直接映射表消除碰撞误报，3-gram 把非重复误报压低 10× 到 1.8%，且整网共用表只存 (tag, token_id)（约 0.38 MB 状态）。
+        #   各头读出均经零初始化 est_Ws[j]（d_head → dim_size）加进残差：第 0 步与 dy 逐位相同。
+        self.est_tagged = est_tagged
+        if self.est_tagged is not None:
+            assert self.est_head is None, 'v5.3DYE2: cannot enable both est_head and est_tagged'
+            assert kv_channel and dm_state and kv_shift, \
+                'v5.3DYE2: est_tagged requires the main memory with a side memory and shifted writes (kv_channel + dm_state + kv_shift)'
+            A_, ngrams_ = self.est_tagged
+            assert isinstance(A_, int) and 0 < A_ <= 1 << 22 and len(ngrams_) >= 1 and all(n in (2, 3) for n in ngrams_), \
+                'v5.3DYE2: est_tagged must be (A, (ngram, ...)) with ngram in (2, 3)'
+            self.est_Ws = nn.ParameterList([nn.Parameter(torch.zeros(self.d_head, dim_size)) for _ in ngrams_])
         # v4.6: GDN 核心——键宽突破 c 流上限（96 c 流 + 32 学习扩展 = 128），MEM 头组永久化，
         #       per-token β，RMS 直连输出（无 kv_gate 阻断）
         self.gdn_core = gdn_core
@@ -520,6 +533,27 @@ class MaxStateSuper(torch.nn.Module):
         r = r * r.pow(2).mean(-1, keepdim=True).add(1e-6).rsqrt()
         return torch.matmul(r, self.est_W.to(r.dtype)), (E1, p1, p2)
 
+    def _id_code_h0(self, ids):
+        """取给定 token id 在本层头 0 的 d_head 维身份码（与 c_tok[:, :, :, 0] 数学相同，用于带标签 EST 查表）。"""
+        c_raw = self.state_em(ids)
+        if self.state_proj is not None:
+            w0 = self.state_proj.weight.view(self.d_head, self.heads, -1)[:, 0, :]
+            b0 = None if self.state_proj.bias is None else self.state_proj.bias.view(self.d_head, self.heads)[:, 0]
+            c0 = F.linear(c_raw, w0, b0)
+        else:
+            c0 = c_raw.view(*ids.shape, self.d_head, self.heads)[..., 0]
+        return (c0 * self.em_scale).float()
+
+    def _est_tagged(self, est_hits):
+        """v5.3DYE2：用顶层共享查表返回的 [(hit, pred_id), ...] 查本层身份码、RMS 归一并经零初始化 est_Ws 投影相加。"""
+        acc = None
+        for (hit, pid), W in zip(est_hits, self.est_Ws):
+            r = self._id_code_h0(pid.clamp(min=0)) * hit.unsqueeze(-1).float()
+            r = r * r.pow(2).mean(-1, keepdim=True).add(1e-6).rsqrt()
+            add = torch.matmul(r, W.to(r.dtype))
+            acc = add if acc is None else (acc + add)
+        return acc
+
     def _kv_out(self, o_p):
         """KV 通道输出进入残差：默认 scalar kv_gate（零初始化渐进启用）；
         v4.3 GDN 式：RMS 归一化 + per-channel 门（通道恒开）。
@@ -539,7 +573,7 @@ class MaxStateSuper(torch.nn.Module):
             return self.kv_gamma.to(o.dtype) * o
         return o
 
-    def forward(self, x, ids, state=None, pos_offset=0):
+    def forward(self, x, ids, state=None, pos_offset=0, est_hits=None):
         b, s, d = x.shape
         # v5.6-TF2：本层 8 个 Linear 共用一次 bf16 输入转换（autocast 下原本每个 Linear 各转一次，反向各自转回再用 add_ 累加）。
         #   开关关闭时 _xs 的每一项就是 x 本身，下面的调用逐位不变。
@@ -1151,6 +1185,8 @@ class MaxStateSuper(torch.nn.Module):
         out = out_l.transpose(1, 2).contiguous().view(b, s, d)
         if self.est_head is not None:
             out = out + out_add.to(out.dtype)
+        elif self.est_tagged is not None and est_hits is not None:
+            out = out + self._est_tagged(est_hits).to(out.dtype)
 
         if self.kv_channel:
             kv_slot = (s_kv_new, s_dm_new) if self.dm_state else s_kv_new
@@ -1296,7 +1332,7 @@ class DecoderLayer(torch.nn.Module):
                  kv_decay_spread=False, kv_decay_spread_lo=0.90, kv_decay_spread_hi=0.999,
                  kv_gamma=False, kv_gamma_init=1.0, pos_mod=False, layer_idx=0, num_layers=1,
                  kv_decay_grad=False, dm_gate=False,
-                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
+                 dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None, est_tagged=None):
         super(DecoderLayer, self).__init__()
         self.read = ReadChannel(hidden_size) if use_read else None
         self.self_attention_linear = MaxStateSuper(hidden_size, num_heads, voc_size, model_flag,
@@ -1328,7 +1364,7 @@ class DecoderLayer(torch.nn.Module):
                                                     dm_dynroute=dm_dynroute,
                                                     dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
                                                     state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
-                                                    mem_identity_share=mem_identity_share, est_head=est_head)
+                                                    mem_identity_share=mem_identity_share, est_head=est_head, est_tagged=est_tagged)
         if em_ref is not None:
             # v4.0: FFN 由 em 变换得到（fused CE/解码等其余路径不变）
             fh = ffn_hidden or hidden_size
@@ -1356,7 +1392,7 @@ class DecoderLayer(torch.nn.Module):
 
         self.alpha = torch.nn.Parameter(torch.tensor(0.5))
 
-    def forward(self, x, ids, state=None, pos_offset=0):
+    def forward(self, x, ids, state=None, pos_offset=0, est_hits=None):
         ring_kv = None
         if isinstance(state, tuple):
             if len(state) == 5 and self.read is not None:
@@ -1408,7 +1444,7 @@ class DecoderLayer(torch.nn.Module):
                 if isinstance(state, tuple) and len(state) == 5 and self.read is not None:
                     ring_kv = (state[3], state[4])
                     sub_state = (state[0], state[1])
-            x1, sub_state = self.self_attention_linear(xn, ids, sub_state, pos_offset=pos_offset)
+            x1, sub_state = self.self_attention_linear(xn, ids, sub_state, pos_offset=pos_offset, est_hits=est_hits)
             if new_buf is not None:
                 # 重打包：state = (e, S, conv_buf)（kv_channel）或 (e, conv_buf)
                 if isinstance(sub_state, tuple) and len(sub_state) == 2:
@@ -1422,7 +1458,7 @@ class DecoderLayer(torch.nn.Module):
             else:
                 state = sub_state
         else:
-            x1, state = self.self_attention_linear(x, ids, state, pos_offset=pos_offset)
+            x1, state = self.self_attention_linear(x, ids, state, pos_offset=pos_offset, est_hits=est_hits)
             x = self.layer_norm(self.alpha * self.ffn(x1) + (1 - self.alpha) * x)
         return x, state
 
@@ -1544,7 +1580,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None, est_tagged=None):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1603,8 +1639,9 @@ class OpenASH_V3(torch.nn.Module):
                           dm_dynroute=dm_dynroute,
                           dm_qnorm=dm_qnorm, dm_heads=dm_heads, dm_shift=dm_shift, kv_shift=kv_shift,
                           state_pos=state_pos, pos_rows=pos_rows, pos_rank=pos_rank, lean=lean, dm_dim=dm_dim,
-                          mem_identity_share=mem_identity_share, est_head=est_head)
+                          mem_identity_share=mem_identity_share, est_head=est_head, est_tagged=est_tagged)
              for i in range(num_layers)])
+        self.est_tagged = est_tagged
         self.final_norm = RMSNorm(hidden_size) if pre_norm else None
         self.em_weights_tied = em_weights
         self.tied_head = tied_head
@@ -1628,11 +1665,29 @@ class OpenASH_V3(torch.nn.Module):
         pos = torch.arange(pos_offset, pos_offset + s, device=x.device).clamp(max=self.max_seq_len - 1)
         x = self.em(x) + (0.0 if self.no_pos else self.pos_em(pos))
 
+        est_hits, est_sts_new = None, None
+        if self.est_tagged is not None:
+            import est_table as _est
+            A_, ngrams_ = self.est_tagged
+            prev_ests = state[-1] if (state is not None and len(state) == len(self.decoder_layers) + 1) else [None] * len(ngrams_)
+            need_st = (not self.training) or (state is not None)
+            est_hits, est_sts_new = [], []
+            for ng, est_s in zip(ngrams_, prev_ests):
+                h_, pid_, st_ = _est.slot_lookup_tagged(ids, est_s, A_, ngram=ng, need_state=need_st)
+                est_hits.append((h_, pid_))
+                est_sts_new.append(st_)
         if state is None:
             state = [None] * len(self.decoder_layers)
+        else:
+            state = list(state[:len(self.decoder_layers)])
         for i, decoder_layer in enumerate(self.decoder_layers):
-            x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset)
+            if est_hits is not None:
+                x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset, est_hits=est_hits)
+            else:
+                x1, state[i] = decoder_layer(x, ids, state[i], pos_offset=pos_offset)
             x = x1 + x
+        if self.est_tagged is not None:
+            state.append(est_sts_new)
         if self.final_norm is not None:
             x = self.final_norm(x)
         return x, state
