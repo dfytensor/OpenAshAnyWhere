@@ -1,0 +1,7 @@
+[Fix] Take the RMS ratio of the huge-cold-start comparisons after scaling
+
+`assert_close_double` cast both tensors to float64 before calling `assert_close`, whose `get_err_ratio` squares first. The `dv` gradient of the `T128-huge-cold-start` cases reaches ~1.8e31, so on a device without float64 compute (Ascend NPU) the square overflows float32 and the ratio is `inf / inf = nan`: `test_chunk_boundaries[torch-T128-huge-cold-start]` and `[chunk-T128-huge-cold-start]` failed there with `ratio: nan` although the relative difference is far below 0.006.
+
+The helper keeps the contract of `assert_close` (absolute early return, NaN checks, the CI warning branch) and takes the ratio after scaling both tensors by the largest reference magnitude, which leaves the ratio unchanged and keeps every square in range. The 1e31 cold start itself is unchanged.
+
+On an RTX 4090 D the same arithmetic gives `nan` when forced to float32 and 5.5e-08 (torch fallback) / 0.0 (Triton route) with the new helper; the full file passes 22/22 on CUDA and 19/19 on CPU without `test_chunk_large` and `test_fused_recurrent`.

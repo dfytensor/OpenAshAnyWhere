@@ -1,0 +1,84 @@
+=== review bodies submitted after 2026-12-11T10:00:49Z ===
+----- review 6308370071 | 2026-12-11T23:32:41Z | fla-agent-reviewer[bot] | CHANGES_REQUESTED
+<!-- fla-agent-pr-1706-4989df4dbc5e9d28b6fff84a -->
+**Changes requested**
+
+Targeted hardware CI failed or produced invalid evidence.
+
+The Triton three-pass scan and chunk-parallel backward look sound (I verified the pass math against `naive_decay_max_scan` in an fp32 CPU simulation across dense, varlen, state/no-state, and partial-chunk shapes), but two issues need fixing before merge:
+
+- `fla/ops/decay_max_scan/chunk.py:143`: `torch_decay_max_scan` slices `xf[ck:ck + CHUNK]` / `g[ck:ck + CHUNK]` without clamping to `bounds[i + 1]`. Whenever a non-final packed sequence has a length that is not a multiple of `CHUNK` (128), its last chunk reads into the next sequence: `e.view(B, T, D, H)` raises `RuntimeError` because more than `T` rows were appended, and `s = out[-1]` reads the state from another sequence's token. This breaks non-multiple-of-128 packed batches on every non-NVIDIA/fallback route (the `4x512` and `8x2048` benchmark shapes only avoid it because all segment lengths are multiples of 128). Clamp the chunk end with `min(ck + CHUNK, bounds[i + 1])`.
+- `tests/ops/test_decay_max_scan.py:21`: `assert_close_double` still overflows on Ascend for the `T128-huge-cold-start` cases. `dv` reaches `~1e31`, whose square overflows fp32 (`inf / inf -> nan`) inside `get_err_ratio`, so both `torch-T128-huge-cold-start` and `chunk-T128-huge-cold-start` fail with `ratio: nan` even though the relative difference is `~4e-5` (well within `0.006`). Scale the tensors before the RMS ratio or lower the cold-start magnitude so `dv**2` stays within fp32 range.
+
+Validation:
+- Ascend A2 (`tests/ops/test_decay_max_scan.py`, dispatch `on`, head `e39a757`): 4 failed, 12 passed, 1 skipped (`test_chunk_large`), stopped early via `--exitfirst` with the failures above.
+- H100 (`tests/ops/test_decay_max_scan.py`, dispatch `both`, full): queued and waiting for accelerator capacity; still required before merge.
+- Local checks: reproduced the packed-fallback `RuntimeError` on CPU; `ruff check` clean; no `tl.make_block_ptr` / `tl.advance`.
+
+As a new public operator (>400 added lines), this will also need maintainer sign-off once the fixes are in and H100 CI is green.
+
+### Blockers
+- fla/ops/decay_max_scan/chunk.py:143: `torch_decay_max_scan` slices `xf[ck:ck + CHUNK]` and `g[ck:ck + CHUNK]` without clamping to `bounds[i + 1]`. When a non-final packed sequence has a length not divisible by `CHUNK` (128), its last chunk reads into the next sequence, appending more than `T` rows and taking `final_state` from the wrong token. Reproduced on CPU with `x` of shape `[1, 63, 4, 2]` and `cu_seqlens=[0, 40, 63]` (`RuntimeError: shape '[1, 63, 4, 2]' is invalid for input of size 688`), and observed in Ascend A2 CI for `test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse]` and `test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse]`.
+- tests/ops/test_decay_max_scan.py:21: `test_chunk_boundaries[torch-T128-huge-cold-start]` and `[chunk-T128-huge-cold-start]` fail on Ascend A2 with `AssertionError: dv diff: 604462909807314587353088.000000 ratio: nan`. The `dv` gradients reach `~1e31`, so squaring them in `get_err_ratio` overflows float32 (`inf / inf -> nan`) on NPU even with `.double()`, failing `assert error_rate < ratio` despite a relative difference of only `~4e-5`.
+
+### Validation
+- `ascend-a2/ops` (`failure`): https://github.com/fla-org/flash-linear-attention/actions/runs/48756846172
+- `h100/ops` (`queued`): https://github.com/fla-org/flash-linear-attention/pull/1706
+
+Large change (+1156/-0 lines) requires maintainer review. Adds or changes public API/exported signatures; requires maintainer design sign-off. Fork PR: automated fixes are disabled; maintainer review required for protected/high-risk changes.
+----- review 6309373110 | 2026-12-12T01:30:57Z | fla-agent-reviewer[bot] | CHANGES_REQUESTED
+<!-- fla-agent-pr-1706-d3601a25d983f8052ed56c4e -->
+**Changes requested**
+
+Targeted hardware CI failed or produced invalid evidence.
+
+The Triton three-pass scan and chunk-parallel backward look sound (I verified the pass math against `naive_decay_max_scan` in an fp32 CPU simulation across dense, varlen, state/no-state, and partial-chunk shapes), but two issues need fixing before merge:
+
+- `fla/ops/decay_max_scan/chunk.py:143`: `torch_decay_max_scan` slices `xf[ck:ck + CHUNK]` / `g[ck:ck + CHUNK]` without clamping to `bounds[i + 1]`. Whenever a non-final packed sequence has a length that is not a multiple of `CHUNK` (128), its last chunk reads into the next sequence: `e.view(B, T, D, H)` raises `RuntimeError` because more than `T` rows were appended, and `s = out[-1]` reads the state from another sequence's token. This breaks non-multiple-of-128 packed batches on every non-NVIDIA/fallback route (the `4x512` and `8x2048` benchmark shapes only avoid it because all segment lengths are multiples of 128). Clamp the chunk end with `min(ck + CHUNK, bounds[i + 1])`.
+- `tests/ops/test_decay_max_scan.py:21`: `assert_close_double` still overflows on Ascend for the `T128-huge-cold-start` cases. `dv` reaches `~1e31`, whose square overflows fp32 (`inf / inf -> nan`) inside `get_err_ratio`, so both `torch-T128-huge-cold-start` and `chunk-T128-huge-cold-start` fail with `ratio: nan` even though the relative difference is `~4e-5` (well within `0.006`). Scale the tensors before the RMS ratio or lower the cold-start magnitude so `dv**2` stays within fp32 range.
+
+Validation:
+- Ascend A2 (`tests/ops/test_decay_max_scan.py`, dispatch `on`, head `e39a757`): 4 failed, 12 passed, 1 skipped (`test_chunk_large`), stopped early via `--exitfirst` with the failures above.
+- H100 (`tests/ops/test_decay_max_scan.py`, dispatch `both`, full): queued on the shared accelerator node (`qp-ffd0f88b1a5f49df935e6c1e158845a5`), awaiting earlier batches; passing H100 CI on this head/base is still required before merge.
+- Local checks: reproduced the packed-fallback `RuntimeError` on CPU; `ruff check` clean; no `tl.make_block_ptr` / `tl.advance`.
+
+As a new public operator (>400 added lines), this will also need maintainer sign-off once the fixes are in and H100 CI is green.
+
+### Blockers
+- fla/ops/decay_max_scan/chunk.py:143: `torch_decay_max_scan` slices `xf[ck:ck + CHUNK]` and `g[ck:ck + CHUNK]` without clamping to `bounds[i + 1]`. When a non-final packed sequence has a length not divisible by `CHUNK` (128), its last chunk reads into the next sequence, appending more than `T` rows and taking `final_state` from the wrong token. Reproduced on CPU with `x` of shape `[1, 63, 4, 2]` and `cu_seqlens=[0, 40, 63]` (`RuntimeError: shape '[1, 63, 4, 2]' is invalid for input of size 688`), and observed in Ascend A2 CI for `test_chunk_varlen[cu[0, 40, 63]-D32-H2-stateFalse]` and `test_chunk_varlen[cu[0, 128, 129, 377, 500]-D64-H4-stateFalse]`.
+- tests/ops/test_decay_max_scan.py:21: `test_chunk_boundaries[torch-T128-huge-cold-start]` and `[chunk-T128-huge-cold-start]` fail on Ascend A2 with `AssertionError: dv diff: 604462909807314587353088.000000 ratio: nan`. The `dv` gradients reach `~1e31`, so squaring them in `get_err_ratio` overflows float32 (`inf / inf -> nan`) on NPU even with `.double()`, failing `assert error_rate < ratio` despite a relative difference of only `~4e-5`.
+
+### Validation
+- `ascend-a2/ops` (`failure`): https://github.com/fla-org/flash-linear-attention/actions/runs/48756846172
+- `h100/ops` (`cancelled`):
+- `h100/ops` (`queued`): https://github.com/fla-org/flash-linear-attention/pull/1706
+
+Large change (+1156/-0 lines) requires maintainer review. Adds or changes public API/exported signatures; requires maintainer design sign-off. Fork PR: automated fixes are disabled; maintainer review required for protected/high-risk changes.
+
+=== inline comments created after 2026-12-11T10:00:49Z ===
+----- comment 4895299815 | review 6308370071 | 2026-12-11T23:32:41Z | fla-agent-reviewer[bot] | fla/ops/decay_max_scan/chunk.py:143
+Clamp the chunk end to the sequence boundary (`ce = min(ck + CHUNK, bounds[i + 1])` and slice `xf[ck:ce]`, `g[ck:ce]`). Right now a non-final sequence whose length is not a multiple of `CHUNK` reads into the next sequence, appending extra rows so `e.view(B, T, D, H)` raises `RuntimeError` and setting `s = out[-1]` from the wrong token. This fails all three `test_chunk_varlen` cases on the fallback route (confirmed on Ascend A2 and CPU).
+----- comment 4895299821 | review 6308370071 | 2026-12-11T23:32:41Z | fla-agent-reviewer[bot] | tests/ops/test_decay_max_scan.py:21
+On Ascend NPU this still produces `ratio: nan` for the `T128-huge-cold-start` cases (`dv` is `~1e31`, so `.square()` overflows fp32 and `get_err_ratio` computes `inf / inf` even for `.double()` inputs). Please scale `ref`/`tri` before the RMS norm or use a smaller cold-start magnitude (e.g. `1e18`) so `dv**2` stays within fp32 range while still exercising full decay of the history.
+----- comment 4896026120 | review 6309373110 | 2026-12-12T01:30:56Z | fla-agent-reviewer[bot] | fla/ops/decay_max_scan/chunk.py:143
+Clamp the chunk end to the sequence boundary (`ce = min(ck + CHUNK, bounds[i + 1])` and slice `xf[ck:ce]`, `g[ck:ce]`). Right now a non-final sequence whose length is not a multiple of `CHUNK` reads into the next sequence, appending extra rows so `e.view(B, T, D, H)` raises `RuntimeError` and setting `s = out[-1]` from the wrong token. This fails the `test_chunk_varlen` cases on the fallback route (confirmed on Ascend A2 and CPU).
+----- comment 4896026124 | review 6309373110 | 2026-12-12T01:30:57Z | fla-agent-reviewer[bot] | tests/ops/test_decay_max_scan.py:21
+On Ascend NPU this still produces `ratio: nan` for the `T128-huge-cold-start` cases (`dv` is `~1e31`, so `.square()` overflows fp32 and `get_err_ratio` computes `inf / inf` even for `.double()` inputs). Please scale `ref`/`tri` before the RMS norm or use a smaller cold-start magnitude (e.g. `1e18`) so `dv**2` stays within fp32 range while still exercising full decay of the history.
+
+=== issue comments after 2026-12-11T10:00:49Z ===
+
+
+=== check runs / statuses on the head e39a757 ===
+check runs: 0
+statuses: 0 | state pending
+
+
+=== latest timeline events ===
+2026-12-12T01:30:57Z	reviewed	fla-agent-reviewer[bot]
+2026-12-11T23:32:41Z	reviewed	fla-agent-reviewer[bot]
+2026-12-11T10:00:49Z	reviewed	fla-agent-reviewer[bot]
+2026-12-10T22:47:43Z	ready_for_review	dfytensor
+2026-12-10T22:46:55Z	commented	dfytensor
+2026-12-10T09:33:52Z	reviewed	fla-agent-reviewer[bot]
+2026-12-10T08:10:35Z	commented	fla-agent-reviewer[bot]
+2026-12-10T08:05:51Z	commented	zhiyuan1i

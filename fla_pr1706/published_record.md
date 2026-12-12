@@ -22,3 +22,14 @@
 - Ready for review：REST 的 `PATCH pulls/1706` 不改 draft 状态（传 `draft=false` 无效），用 `gh pr ready 1706 --repo fla-org/flash-linear-attention`（GraphQL）转正；转正后 `draft=false`。
 - 发布后约 2 分钟：`gh pr checks` 报「no checks reported」——上游的加速器测试是按需选择的，不是每个 PR 自动触发。
 - PR 描述的第三项（依赖测试）没有打勾：`test_cyfa` / `test_gka` / `test_simple_gla` 没有在本地跑完。
+
+
+## 第二、三轮评审的答复与发布（2026-12-12 10:20；用户上午授权「CUDA 回归通过后推送并回复」）
+
+- 评审：`fla-agent-reviewer[bot]` 在 2026-12-11T10:00:49Z、23:32:41Z、2026-12-12T01:30:57Z 共三轮（后两轮 CHANGES_REQUESTED），两个阻塞项：回退路径的打包变长越界（`chunk.py:143`）；测试辅助函数 `assert_close_double` 在没有 float64 计算的设备上溢出（`tests/ops/test_decay_max_scan.py:21`）。
+- 提交：`9e1d72f`（最后一块截到 `bounds[i + 1]`；`test_chunk_varlen` 走两个入口）、`13ff1e0`（比值先缩放再算；保持 `assert_close` 的约定；1e31 冷启动保留）。推送 `e39a757..13ff1e0`。
+- 验证：CUDA 全量 22 通过（含 16.7 GB 的大用例）；CPU 选择 19 通过（修前 3 失败 / 13 通过）；ruff 通过；溢出在 GPU 上用 float32 强制计算模拟复现（`ratio: nan` → 9.6e-08）。
+- 回复：r4896255536、r4896255688、r4896255854（越界三条）；r4896256020、r4896256127（溢出两条）；总体说明 issuecomment-7642191768。原文见 `pr_reply_fallback.md`、`pr_reply_helper.md`、`pr_reply_overall.md`，ID 见 `pr_published_round2.json`。
+- 描述：替换为 `pr_body_round2.md`（12,534 字符；测试结果 19 → 22 等 7 处改动）；读回原始 JSON 核对，逐字相同。
+- 如实：后两轮评审是在推送前按例重查线程时才看到的；没有 Ascend / H100，回复里写的是「模拟溢出」；autopep8 没有对后两个提交重跑（本机两个环境里都没有）。
+- 未决：13ff1e0 上的加速器 CI（Ascend A2、H100）；维护者人工签字；依赖测试第三项。

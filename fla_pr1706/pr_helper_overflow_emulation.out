@@ -1,0 +1,10 @@
+torch-T128-huge-cold-start: max |dv| 1.77e+31
+   (a) old arithmetic in float32: ratio nan
+   (b) new arithmetic, float64 (CUDA): ratio 5.525e-08
+   (c) new arithmetic forced to float32 (emulates no float64 compute): ratio 9.633e-08
+   the patched assert_close_double on dv: passes
+chunk-T128-huge-cold-start: max |dv| 1.77e+31
+   (a) old arithmetic in float32: ratio 0.0
+   (b) new arithmetic, float64 (CUDA): ratio 0.000e+00
+   (c) new arithmetic forced to float32 (emulates no float64 compute): ratio 0.000e+00
+   the patched assert_close_double on dv: passes

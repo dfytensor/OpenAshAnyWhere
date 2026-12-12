@@ -1,0 +1,228 @@
+
+tests/ops/test_decay_max_scan.py::test_chunk[B1-T63-D32-H2-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000002 ratio: 0.000000
+PASSED                                                                   [  4%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T200-D64-H4-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000011 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000023 ratio: 0.000000
+PASSED                                                                   [  9%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T1000-D64-H4-torch.float32-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000061 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000122 ratio: 0.000000
+PASSED                                                                   [ 13%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T500-D48-H8-torch.float16-decayTrue-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000977 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000488 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 18%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T200-D64-H4-torch.float32-decayFalse-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000069 ratio: 0.000000
+PASSED                                                                   [ 22%]
+tests/ops/test_decay_max_scan.py::test_chunk[B2-T1000-D64-H4-torch.float32-decayTrue-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000061 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000122 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 27%]
+tests/ops/test_decay_max_scan.py::test_chunk[B1-T129-D48-H8-torch.bfloat16-decayFalse-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 31%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[chunk-cu[0, 40, 63]-D32-H2-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000001 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000002 ratio: 0.000000
+PASSED                                                                   [ 36%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[chunk-cu[0, 128, 129, 377, 500]-D64-H4-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000015 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000031 ratio: 0.000000
+PASSED                                                                   [ 40%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[chunk-cu[0, 600, 1000]-D48-H8-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000061 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000122 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 45%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[torch-cu[0, 40, 63]-D32-H2-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000001 ratio: 0.000000
+PASSED                                                                   [ 50%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[torch-cu[0, 128, 129, 377, 500]-D64-H4-stateFalse] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000008 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000015 ratio: 0.000000
+PASSED                                                                   [ 54%]
+tests/ops/test_decay_max_scan.py::test_chunk_varlen[torch-cu[0, 600, 1000]-D48-H8-stateTrue] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32                o diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000031 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000122 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32              dh0 diff: 0.000000 ratio: 0.000000
+PASSED                                                                   [ 59%]
+tests/ops/test_decay_max_scan.py::test_chunk_invalid_inputs PASSED       [ 63%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T128-decayed-cold-start] PASSED [ 68%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T500-saturated-gate] PASSED [ 72%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[torch-T128-huge-cold-start] PASSED [ 77%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[chunk-T500-saturated-gate] PASSED [ 81%]
+tests/ops/test_decay_max_scan.py::test_chunk_boundaries[chunk-T128-huge-cold-start] PASSED [ 86%]
+tests/ops/test_decay_max_scan.py::test_chunk_large PASSED                [ 90%]
+tests/ops/test_decay_max_scan.py::test_fused_recurrent[2-32-2] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32             o_t0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t1 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t2 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t3 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t4 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t5 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t6 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t7 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t8 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t9 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t10 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t11 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t12 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t13 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t14 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t15 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t16 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t17 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t18 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t19 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t20 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t21 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t22 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t23 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t24 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t25 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t26 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t27 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t28 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t29 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t30 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t31 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t32 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t33 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t34 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t35 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t36 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t37 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t38 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t39 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t40 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t41 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t42 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t43 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t44 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t45 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t46 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t47 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t48 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t49 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000002 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000003 ratio: 0.000000
+PASSED                                                                   [ 95%]
+tests/ops/test_decay_max_scan.py::test_fused_recurrent[2-48-8] 
+-------------------------------- live log call ---------------------------------
+INFO     fla.utils.testing:testing.py:32             o_t0 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t1 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t2 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t3 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t4 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t5 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t6 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t7 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t8 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32             o_t9 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t10 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t11 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t12 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t13 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t14 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t15 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t16 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t17 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t18 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t19 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t20 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t21 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t22 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t23 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t24 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t25 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t26 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t27 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t28 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t29 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t30 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t31 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t32 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t33 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t34 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t35 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t36 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t37 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t38 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t39 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t40 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t41 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t42 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t43 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t44 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t45 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t46 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t47 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t48 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            o_t49 diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32            state diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dx diff: 0.000000 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               dv diff: 0.000006 ratio: 0.000000
+INFO     fla.utils.testing:testing.py:32               db diff: 0.000015 ratio: 0.000000
+PASSED                                                                   [100%]
+
+============================= 22 passed in 10.20s ==============================
