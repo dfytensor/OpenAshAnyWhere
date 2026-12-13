@@ -164,12 +164,10 @@ def main():
         r0['T1_ms'], 1000.0 / r0['T1_ms'], r0['T64_ms'], r0['T1_vram_gb']), flush=True)
     del m0; torch.cuda.empty_cache()
 
-    # 2) GM-6 + S-EST 1B (2.01 GB real trained NVMe file): sync vs async
+    # 2) GM-6 + S-EST 1B (2.01 GB real trained NVMe file): sync vs async (alloc_table=False -> ZERO RAM table!)
     if not os.path.exists(bin_1b):
         raise SystemExit('missing trained 1B table bin: ' + bin_1b)
-    m1 = GDNSESTWrapper(sest_rows=rows_1b, init_seed=2024)
-    # 推理期彻底释放主机 RAM 里的 6 GB 训练表，只走 NVMe SSD！
-    m1.sest_table = None
+    m1 = GDNSESTWrapper(sest_rows=rows_1b, init_seed=2024, alloc_table=False)
     if os.path.exists(pt_1b):
         m1.load_gpu_weights(pt_1b)
     m1 = m1.cuda()
@@ -186,7 +184,7 @@ def main():
         r1_async['T1_ms'], (r1_async['T1_ms'] / r0['T1_ms'] - 1) * 100, r1_async['T64_ms'], r1_async['T1_vram_gb'], rd1.mode), flush=True)
     rd1.close(); del m1; torch.cuda.empty_cache()
 
-    # 3) GM-6 + S-EST 10B (20.13 GB real allocated file on NVMe! Filled with finite bf16 N(0,0.02) bytes, deleted after benchmark)
+    # 3) GM-6 + S-EST 10B (20.13 GB real allocated file on NVMe! alloc_table=False -> ZERO RAM table!)
     print('--- 正在 E: 盘分配 20.1 GB (10B 参数) 裸表文件做真冷盘测速... ---', flush=True)
     try:
         chunk_16m = (torch.randn(8 * 1024 * 1024, dtype=torch.float32) * 0.02).to(torch.bfloat16).view(torch.uint8).numpy().tobytes()
@@ -199,9 +197,7 @@ def main():
                 rem -= w
             f.flush()
             os.fsync(f.fileno())
-        m10 = GDNSESTWrapper(sest_rows=rows_10b, init_seed=2024)
-        m10.sest_table = None
-        m10 = m10.cuda()
+        m10 = GDNSESTWrapper(sest_rows=rows_10b, init_seed=2024, alloc_table=False).cuda()
         rd10 = DirectNVMeReader(bin_10b, num_rows=rows_10b, row_dim=128, dtype=torch.bfloat16, workers=4)
         m10.ssd_reader = rd10; m10._sest_ctx['ssd_reader'] = rd10
         r10_sync = bench_model_decode(m10, ids_seq, sync_ssd=True)

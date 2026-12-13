@@ -1,0 +1,17 @@
+sest supervisor: chain not running and not finished -> relaunch 2026-12-13 18:23:50
+sest chain start 2026-12-13 18:23:50
+sest go marker present 2026-12-13 18:23:50
+sest supervisor: chain alive after relaunch 2026-12-13 18:23:54
+sest source integrity gate passed (HEAD 60e7f17) 2026-12-13 18:24:21
+sest E: free 168879356 KB 2026-12-13 18:24:21
+sest sest_0 start (rows=0) 2026-12-13 18:24:21
+sest sest_0 exit=0 2026-12-13 19:26:30
+sest sest_50m start (rows=393216) 2026-12-13 19:26:30
+sest sest_50m exit=0 2026-12-13 20:44:26
+sest sest_200m start (rows=1572864) 2026-12-13 20:44:26
+sest sest_200m exit=0 2026-12-13 22:06:23
+sest sest_1b start (rows=7864320) 2026-12-13 22:06:23
+sest sest_1b exit=0 2026-12-13 23:26:18
+sest NVME_BENCH start 2026-12-13 23:26:18
+sest NVME_BENCH exit=137 2026-12-13 23:30:15
+sest chain FAILED at nvme-bench 2026-12-13 23:30:16

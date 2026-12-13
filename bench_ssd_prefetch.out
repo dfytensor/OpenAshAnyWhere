@@ -1,0 +1,7 @@
+1) 纯 GM-6 (106M 全显存)              | T=1:  13.85 ms (72 tok/s) | T=64:  16.11 ms | VRAM 0.63 GB
+2a) GM-6 + S-EST 1B (2GB NVMe 同步读) | T=1:  17.95 ms (+29.7%) | T=64:  89.01 ms | VRAM 0.63 GB | mode=O_DIRECT
+2b) GM-6 + S-EST 1B (2GB NVMe 异步)   | T=1:  16.52 ms (+19.3%) | T=64:  57.93 ms | VRAM 0.63 GB | mode=O_DIRECT
+--- 正在 E: 盘分配 20.1 GB (10B 参数) 裸表文件做真冷盘测速... ---
+3a) GM-6 + S-EST 10B (20GB NVMe 同步) | T=1:  17.06 ms (+23.2%) | T=64:  62.32 ms | VRAM 0.63 GB | mode=O_DIRECT
+3b) GM-6 + S-EST 10B (20GB NVMe 异步) | T=1:  16.71 ms (+20.7%) | T=64:  58.89 ms | VRAM 0.63 GB | mode=O_DIRECT
+SSD PREFETCH BENCH DONE

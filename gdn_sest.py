@@ -45,7 +45,8 @@ class GDNSESTWrapper(nn.Module):
     sest_rows=0 时退化为纯 GM-6（零新增参数、零融合块），作严格配对基线。"""
 
     def __init__(self, sest_rows: int = 0, row_dim: int = 128, inject_layer: int = 1,
-                 init_seed: int = 2024, sest_dropout: float = 0.0, storage_dtype=torch.bfloat16):
+                 init_seed: int = 2024, sest_dropout: float = 0.0, storage_dtype=torch.bfloat16,
+                 alloc_table: bool = True):
         super().__init__()
         torch.manual_seed(init_seed)
         self.model = build_gdn_ptr()
@@ -61,9 +62,10 @@ class GDNSESTWrapper(nn.Module):
                 fusion = SESTFusionBlock(hidden_size=768, row_dim=self.row_dim, dropout=sest_dropout)
             layers = self.model.model.layers
             layers[self.inject_layer] = _LayerWithSEST(layers[self.inject_layer], fusion, self._sest_ctx)
-            self.sest_table = OffloadSparseTable(
-                num_rows=self.sest_rows, row_dim=self.row_dim, init_std=0.02,
-                storage_dtype=storage_dtype, seed=init_seed + 2017)
+            if alloc_table:
+                self.sest_table = OffloadSparseTable(
+                    num_rows=self.sest_rows, row_dim=self.row_dim, init_std=0.02,
+                    storage_dtype=storage_dtype, seed=init_seed + 2017)
 
     @property
     def gpu_params(self):
