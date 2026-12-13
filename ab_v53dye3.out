@@ -1,0 +1,26 @@
+变体 v53dye3 对 v53dy | 初始权重逐位相同：False | 参数 105,519,135 / 105,494,237 | 不同的张量 4 个，例如 ['+est_ptr.fc1.bias', '+est_ptr.fc1.weight', '+est_ptr.fc2.bias', '+est_ptr.fc2.weight']
+数值路径：TRITON_FUSE True | 融合打包 True | FUSE2 True | FUSE3 True | FLA bf16 入 True | CE bf16 反向 True | CE bf16 GEMM True
+第 1 步：loss dy 10.199941 | v53dye3 10.199941 | 逐位相同 True
+第 1 步：同一个模型重复一步逐位相同 → dy True / v53dye3 True → PASS
+第 1 步的梯度：200 / 203 个共有张量不同
+   decoder_layers.0.self_attention_linear.em_scale                  相对差 1.471e-02
+   decoder_layers.1.self_attention_linear.dm_beta                   相对差 1.331e-02
+   decoder_layers.1.ffn.router.bias                                 相对差 1.105e-02
+   decoder_layers.4.self_attention_linear.dm_a_proj.weight          相对差 9.766e-03
+   decoder_layers.0.self_attention_linear.dm_route                  相对差 9.623e-03
+   decoder_layers.2.self_attention_linear.kv_beta_b                 相对差 9.403e-03
+   decoder_layers.1.self_attention_linear.kv_beta                   相对差 8.827e-03
+   decoder_layers.3.self_attention_linear.kv_beta_w                 相对差 8.603e-03
+   ……其余 192 个略
+第 1 步的新增参数梯度非零：2 / 4 个（例：est_ptr.fc2.weight=9.38e-02, est_ptr.fc2.bias=6.88e-02）
+第 1 步：改动在训练图里起作用（loss 或至少一个梯度张量不同/新增参数有梯度）→ PASS
+第   1 步：loss dy 10.199941 | v53dye3 10.199941 | 差 +0.000000（变体 − dy）| 梯度不同的张量 200 / 203
+第   2 步：loss dy 10.220117 | v53dye3 10.220192 | 差 +0.000075（变体 − dy）| 梯度不同的张量 200 / 203
+第   3 步：loss dy 10.192004 | v53dye3 10.192031 | 差 +0.000027（变体 − dy）| 梯度不同的张量 202 / 203
+第   5 步：loss dy 10.199160 | v53dye3 10.199160 | 差 +0.000000（变体 − dy）| 梯度不同的张量 200 / 203
+第  10 步：loss dy 10.183819 | v53dye3 10.183827 | 差 +0.000009（变体 − dy）| 梯度不同的张量 199 / 203
+第  20 步：loss dy 10.157394 | v53dye3 10.157386 | 差 -0.000009（变体 − dy）| 梯度不同的张量 202 / 203
+第  50 步：loss dy 9.859015 | v53dye3 9.858711 | 差 -0.000303（变体 − dy）| 梯度不同的张量 198 / 203
+第 100 步：loss dy 8.880610 | v53dye3 8.878650 | 差 -0.001961（变体 − dy）| 梯度不同的张量 200 / 203
+第 100 步：loss 不再逐位相同 → PASS
+DYVAR A/B PASS

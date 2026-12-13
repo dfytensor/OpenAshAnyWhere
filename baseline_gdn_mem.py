@@ -296,12 +296,14 @@ class ESTPtrHead(nn.Module):
         nn.init.zeros_(self.fc2.weight)
         nn.init.zeros_(self.fc2.bias)
 
-    def forward(self, hidden_states, base_logits, input_ids):
+    def forward(self, hidden_states, base_logits, input_ids, ptr_state=None, need_state=False):
         import est_table as _est
-        hit2, pid2, _ = _est.slot_lookup_tagged(input_ids, None, self.est_slots, ngram=2, need_state=False)
-        hit3, pid3, _ = _est.slot_lookup_tagged(input_ids, None, self.est_slots, ngram=3, need_state=False)
-        str2, _ = _est.causal_match_streak(input_ids, hit2, pid2)
-        str3, _ = _est.causal_match_streak(input_ids, hit3, pid3)
+        st2, sst2, st3, sst3 = (None, None, None, None) if ptr_state is None else (
+            ptr_state[0][0], ptr_state[0][1], ptr_state[1][0], ptr_state[1][1])
+        hit2, pid2, st2_new = _est.slot_lookup_tagged(input_ids, st2, self.est_slots, ngram=2, need_state=need_state)
+        hit3, pid3, st3_new = _est.slot_lookup_tagged(input_ids, st3, self.est_slots, ngram=3, need_state=need_state)
+        str2, sst2_new = _est.causal_match_streak(input_ids, hit2, pid2, streak_state=sst2)
+        str3, sst3_new = _est.causal_match_streak(input_ids, hit3, pid3, streak_state=sst3)
         h2_f, h3_f = hit2.float(), hit3.float()
         agree = (hit2 & hit3 & (pid2 == pid3)).float()
         lg_d = base_logits.detach().float()
@@ -324,7 +326,10 @@ class ESTPtrHead(nn.Module):
             d3 = torch.zeros_like(d3)
         idx = torch.stack([p2_c, p3_c], dim=-1)
         val = torch.stack([d2, d3], dim=-1).to(base_logits.dtype)
-        return base_logits.scatter_add(-1, idx, val)
+        out = base_logits.scatter_add(-1, idx, val)
+        if need_state:
+            return out, ((st2_new, sst2_new), (st3_new, sst3_new))
+        return out
 
 
 class GatedDeltaNetPtrForCausalLM(GatedDeltaNetForCausalLM):

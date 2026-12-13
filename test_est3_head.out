@@ -1,0 +1,7 @@
+1) v53dye3：参数 105,519,135（dy 105,494,237；GDN 106,293,052）| 共有权重逐位相同 True | fc2 全零 True → PASS
+2) 第 0 步逐位相同：v53dye3 对 v53dy logits 逐位相等 True（|Δ|max 0.000e+00）→ PASS
+3) fc2 非零后改动位置 415 处 | 单 token 最多改 2 个词表 logit（应 ≤ 2）→ PASS
+4) 解码一致性（fc2 非零，含 EST+streak 状态携带）：|Δ|均值 8.56e-04（std 的 0.15%）| argmax 一致 99.22% → PASS
+5) 因果性（含 streak，fc2 非零）：改第 300 位之后，前 300 位 logits 逐位不变 True → PASS
+6) 两步训练：loss 10.2058 → 9.7687 | 第 1 步 fc2 非零 True | 第 2 步 fc1 非零 True | 非有限 0 → PASS
+EST3 HEAD TEST PASS

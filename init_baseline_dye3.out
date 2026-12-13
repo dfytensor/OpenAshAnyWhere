@@ -1,0 +1,5 @@
+save rc=0
+baseline saved: 80 archs -> _init_baseline_new.json
+old 79 entries, new 80 entries | removed: [] | added: ['v53dye3'] | changed: []
+v53dye3 的初始化哈希与 v53dy 相同（= 同初始权重、同参数量）: False (params 105519135 / 105494237)
+BASELINE OK (v53dye3 added)

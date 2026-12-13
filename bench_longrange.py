@@ -94,6 +94,7 @@ def load_model(key):
                      ('full_v53dy_s2_80k', 'v53dy'),
                      # dyi：dy + MEM 键里身份段占一半能量（arch v53dyi），80k
                      ('full_v53dyi_80k', 'v53dyi'),
+                     ('full_v53dye3_80k', 'v53dye3'),
                      ('full_v53dye2_80k', 'v53dye2'),
                      ('full_v53dye_80k', 'v53dye'),
                      ('full_v53dy4_80k', 'v53dy4'),

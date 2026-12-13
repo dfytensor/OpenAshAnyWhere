@@ -1580,7 +1580,7 @@ class OpenASH_V3(torch.nn.Module):
                  dm_state=False, kv_decay_spread=False, kv_decay_spread_lo=0.90,
                  kv_decay_spread_hi=0.999, kv_gamma=False,
                  kv_gamma_init=1.0, pos_mod=False, kv_decay_grad=False,
-                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None, est_tagged=None):
+                 dm_gate=False, dm_dynroute=False, dm_qnorm=False, dm_heads=4, dm_shift=False, kv_shift=False, state_pos=False, pos_rows=384, pos_rank=64, lean=False, dm_dim=96, mem_identity_share=None, est_head=None, est_tagged=None, est_ptr=None):
         super(OpenASH_V3, self).__init__()
         self.max_seq_len = max_seq_len
         self.ce_chunk = ce_chunk
@@ -1656,6 +1656,15 @@ class OpenASH_V3(torch.nn.Module):
             self.logit_scale = nn.Parameter(torch.tensor(float(hidden_size) ** -0.5))
         else:
             self.head_score = nn.Linear(hidden_size, voc_size, bias=False)
+        # v5.3DYE3（2026-12-13）：输出端上下文与连击门控直通词表指针（EST-PTR，复用 baseline_gdn_mem.ESTPtrHead）。
+        #   放在构造末尾，确保此前所有参数在同种子下与 v53dy 逐位相同；fc2 零初始化 → 第 0 步与 dy 逐位相同。
+        self.est_ptr = None
+        if est_ptr is not None:
+            assert est_head is None and est_tagged is None, 'v5.3DYE3: cannot combine est_ptr with est_head / est_tagged'
+            from baseline_gdn_mem import ESTPtrHead
+            with torch.random.fork_rng():                            # 不消耗外层 RNG，保证此前及后续 m.em 初始化与 v53dy 逐位相同
+                torch.manual_seed(2024)
+                self.est_ptr = ESTPtrHead(hidden_size=hidden_size, est_slots=int(est_ptr), gate_hidden=32)
 
     def _hidden(self, x, state=None, pos_offset=0):
         """前向到最后一层隐藏态（不含 LM head）。"""
@@ -1693,16 +1702,30 @@ class OpenASH_V3(torch.nn.Module):
         return x, state
 
     def forward(self, x, state=None, pos_offset=0):
-        x, state = self._hidden(x, state, pos_offset)
-        if self.em_weights_tied or self.tied_head:
-            return x @ self._head_weight.t() * self.logit_scale, state
-        return self.head_score(x), state
+        ids = x
+        ptr_st = state[-1] if (self.est_ptr is not None and state is not None and len(state) == len(self.decoder_layers) + 1) else None
+        h, state = self._hidden(ids, state, pos_offset)
+        logits = (h @ self._head_weight.t() * self.logit_scale) if (self.em_weights_tied or self.tied_head) else self.head_score(h)
+        if self.est_ptr is not None and not getattr(self, 'ptr_off', False):
+            logits, ptr_st_new = self.est_ptr(h, logits, ids, ptr_state=ptr_st, need_state=True)
+            state.append(ptr_st_new)
+        elif self.est_ptr is not None:
+            state.append(ptr_st)
+        return logits, state
 
     def forward_loss(self, ids, targets, state=None, pos_offset=0, fused_ce=True):
         """训练用：hidden → fused CE，跳过 [N, V] logits 物化。targets 为下一 token id。"""
         x, state = self._hidden(ids, state, pos_offset)
         w = self._head_weight if (self.em_weights_tied or self.tied_head) else self.head_score.weight
         logit_scale = self.logit_scale if (self.em_weights_tied or self.tied_head) else 1.0
+        if self.est_ptr is not None:
+            from fla.modules.fused_cross_entropy import FusedCrossEntropyLoss
+            logits = (x @ w.t() * logit_scale) if (self.em_weights_tied or self.tied_head) else self.head_score(x)
+            if not getattr(self, 'ptr_off', False):
+                logits = self.est_ptr(x, logits, ids)
+            loss = FusedCrossEntropyLoss(inplace_backward=True, reduction='mean')(
+                logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+            return loss, state
         if fused_ce:
             loss = FusedCrossEntropy.apply(x.reshape(-1, x.shape[-1]) * logit_scale, w,
                                            targets.reshape(-1), self.ce_chunk)
