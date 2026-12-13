@@ -37,6 +37,15 @@ R = json.load(open(RES, encoding='utf-8'))
 RB = R['B_recall']
 gaps = sorted(int(g) for g in RB)
 assert all(K in RB[str(g)] and C in RB[str(g)] for g in gaps), 'missing gm6s or GDN row'
+if not all(C1 in RB[str(g)] for g in gaps):
+    # 种子 1 的权重文件在 2026-12-13 17:55 被完整性门拦下（静默损坏），不能同场实测；改读归档的同探针结果（种子 99，确定性）。
+    R1 = json.load(open('v35_release/results/longrange_results_gm6.json', encoding='utf-8'))
+    for g in gaps:
+        RB[str(g)][C1] = R1['B_recall'][str(g)][C1]
+    if C1 not in R['A_len_ppl'] and C1 in R1['A_len_ppl']:
+        R['A_len_ppl'][C1] = R1['A_len_ppl'][C1]
+    print('注：种子 1（gm6）的行取自归档的 longrange_results_gm6.json（同种子 99 确定性探针），'
+          '因其权重文件 model.pt 在 2026-12-13 17:55 未通过 CRC 完整性门（落盘后静默损坏），不再同场实测。')
 
 
 def has(k_):

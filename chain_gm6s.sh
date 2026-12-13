@@ -166,7 +166,10 @@ echo "gm6s result rc=$rc_a (0 done / 3 killed at 40k / 1 failed) $(date '+%F %T'
 [ $rc_a -eq 1 ] && fail A-gm6s
 
 if [ $rc_a -eq 0 ]; then
-  export BENCH_KEYS="full_gdnm6_s2_160k,full_gdnm6_160k,full_gdn_bs32_160k,full_v53dye3_80k,full_gdnm5_160k"
+  # 2026-12-13 17:55：首次 bench 被完整性门拦下——种子 1 的权重 E:\OpenASH_loom\full_gdnm6_160k\model.pt 成员 model/data/41 CRC-32 失败
+  #   （落盘后静默损坏，mtime 未变；非单字节错误）。种子 1 的行不再同场实测，改由 verdict_gm6s_extra.py 从归档的
+  #   longrange_results_gm6.json 读取（召回探针是固定种子 99 的确定性探针）。GM-6R 的判据只用种子 2 对 GDN / GM-5，不受影响。
+  export BENCH_KEYS="full_gdnm6_s2_160k,full_gdn_bs32_160k,full_v53dye3_80k,full_gdnm5_160k"
   echo "gm6s bench BENCH_KEYS=$BENCH_KEYS" >> "$ST"
   run_stage BENCH probe_gm6s_bench.run probe_gm6s_bench.out 1800 bash run_gm6s_bench.sh || fail B-bench
   run_stage POS2048 probe_pos2048.run probe_pos2048.out 1800 wsl_venv/bin/python -u probe_pos2048.py || fail B-pos2048
