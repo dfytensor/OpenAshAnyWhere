@@ -8,7 +8,7 @@
 
 </div>
 
-> **Version Lineage & Per-Version Citations**: This repository evolved from the original **OpenASH-85M (v1)** documented below through **v3.5–v5.3 → DMDA (`v53dmk`) → Lean `v53dy` → EST / EST-PTR (`v53dye` / `v53dye2` / `v53dye3`, recall `+1.246` over fair-recipe GDN, length `−0.45%`, `141 ms/step`) → GM line (`GM-1`–`GM-6`, with `GM-6` achieving LM `−2.45%`, length `−1.64%`, recall `+0.961` across 5/5 gaps at `105.95M` params & `135 ms/step`)**, plus the upstream FLA operator **`decay_max_scan` (PR #1706, H100 CI 22/22 passed)**.
+> **Version Lineage & Per-Version Citations**: This repository evolved from the original **OpenASH-85M (v1)** documented below through **v3.5–v5.3 → DMDA (`v53dmk`) → Lean `v53dy` → EST / EST-PTR (`v53dye` / `v53dye2` / `v53dye3`, recall `+1.246` over fair-recipe GDN, length `−0.45%`, `141 ms/step`) → GM line (`GM-1`–`GM-6R`, with 2-seed `GM-6` achieving LM `−2.29%`, length `−1.59%`, L=2048 `5.99`, recall `+0.969` across 10/10 gaps at `105.95M` params & `134–135 ms/step`)**, plus the upstream FLA operator **`decay_max_scan` (PR #1706, H100 CI 22/22 passed)**.
 > - **Full Version Lineage, Academic Dependencies (`[R1]`–`[R12]`), Commit SHAs & Per-Version BibTeX**: [`VERSION_LINEAGE.md`](VERSION_LINEAGE.md)
 > - **Machine-Readable Citation Metadata**: [`CITATION.cff`](CITATION.cff)
 > - **Full Pre-Registrations & Experimental Verdicts**: [`REPORT_v35.md`](REPORT_v35.md)

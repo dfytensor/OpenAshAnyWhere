@@ -1,0 +1,6 @@
+bench exit=0
+archived -> v35_release/results/longrange_results_gm6s.json
+config-drift lines: 0
+[load full_gdnm6_s2_160k] arch=gdnm6 params=105,949,310 missing=0 unexpected=0
+[load full_v53dye3_80k] arch=v53dye3 params=105,519,135 missing=0 unexpected=0
+[load full_gdnm5_160k] arch=gdnm5 params=106,293,052 missing=0 unexpected=0

@@ -101,7 +101,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
               └─▶ ★ GM-3 / GM-3R (gdnm3: + MEM身份占比0.5, da3a94c / ab6cb7d) [成立: 两种子+0.117]
                     └─▶ GM-4 (gdnm4: 身份占比0.35, 5a5944d) [中性: +0.113]
   └─▶ ★★ GM-5 (gdnm5: GDN + 带标签双头EST, 去线性MEM, 继承自 dye2 + GDN, e324e0c) [首次三全超越: LM-0.97%, 召回+0.444]
-  └─▶ ★★★ GM-6 (gdnm6: 纯GDN + 输出端上下文连击直通指针 EST-PTR, 1e464af → 2f09576) [R2,R5] [全仓综合第一: LM-2.45%, 长度-1.64%, 召回+0.961, 135ms]
+  └─▶ ★★★ GM-6 / GM-6R (gdnm6: 纯GDN + 输出端上下文连击直通指针 EST-PTR, 1e464af → 2f09576 / 复现见最新) [R2,R5] [两种子铁证: LM-2.29%, 长度-1.59%, L2048=5.99, 召回+0.969(差0.016), 134ms]
 
 [独立上游算子线] OpenASH ① 通道衰减最大值扫描 ─▶ FLA PR #1706 (fla/ops/decay_max_scan/, [R1,R11])
   └─▶ 上游提交 bc187bf0 → e39a757 → 9e1d72f → 13ff1e0 (H100 CI 22/22 success, 归档 6854522 / a0623b0)
@@ -181,7 +181,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **★ GM-3 / GM-3R (`gdnm3`)** | `gdnm2` | `[R1,R2,R3]` | 强制 MEM 键中身份段占 50% 能量（`identity_share=0.5`）+ 复现种子 2025；附融合键加速 `gdn_mem_fast.py` | 106.01M (99.7%) | 预注册 `e81152a` → 判读 `da3a94c`；复现 `0e2e244`→`ab6cb7d`；融合 `2e86812` | **成立（小幅领先）**：LM 持平 GDN（−2.08% / −1.13%）；召回种子 1 **+0.146**、种子 2 +0.087，合并 **+0.117（10/10 为正）**；150–155 ms/步 | `baseline_gdn_mem.py`, `gdn_mem_fast.py`, `verdict_gm3.out`, `verdict_gm3s.out` |
 | **GM-4 (`gdnm4`)** | `gdnm3` | `[R1,R2,R3]` | 身份段能量占比 0.5 → 0.35（按预注册扫描规则选定） | 106.01M | 预注册 `12d644f` → 判读 `5a5944d` / `78dc08c` | **中性（成立未改良）**：召回 +0.113（5/5）与 GM-3 持平，LM 差约 2% | `verdict_gm4.out`, `verdict_gm4_extra.out` |
 | **★★ GM-5 (`gdnm5`)** | FAIR-1 GDN + `v53dye2` | `[R1,R2,R5,R12]` | **去掉线性 MEM 旁路**（省 7.9M 参数与 +22 ms），改接 `v53dye2` 同款带标签 2g+3g EST（复用 GDN 词嵌入 → 逐层 `768→96→768`；保留 95.3% FFN） | **106.29M (100.00%)** | 预注册 `530ec0b` → 判读 `e324e0c` (2026-12-13) | **里程碑（首次三全超越 GDN）**：`verdict_fair` 三条全成立——**LM −0.97%**（bench `@384` **6.83** vs 6.84）、**长度 +0.69%**、**召回 +0.444（5/5，gap 384 +0.689）**；超 GM-3 **+0.327（近 4 倍）**；**141 ms/步**；状态仅 +384 KB；机制读数暴露 96 维瓶颈 | `baseline_gdn_mem.py`, `verdict_gm5.out`, `verdict_gm5_extra.out`, `diag_gm5.out` |
-| **★★ GM-6 (`gdnm6`)** | FAIR-1 GDN + `GM-5` 诊断 | `[R1,R2,R5,R12]` | **纯官方 GDN 主干零层内改动**（保留 98.4% FFN）+ **输出端直通词表指针 `EST-PTR`**（仅 24,898 参数：看 `[h_t, hit2/3, agree, gap2/3, 因果四步连击分 streak2/3]` 直接 `scatter_add` 到最多 2 个命中 logit） | **105.95M (99.68%)** | 预注册 `1e464af` → 判读 `2f09576` (2026-12-13) | **全仓库综合第一名**：`verdict_fair` 三条全大胜——**LM 末 7 点 −2.45%**、**长度 −1.64%**（bench `@1024` **6.17**、`@2048` **6.01**，远端赢 9/10 桶）、**召回 +0.961（5/5，gap 384 +1.498）**；超 GM-5 **+0.517** 并反超 `dye2`；**135 ms/步**；独立因果审计 10/10 逐位零泄露 PASS（注：160k 末点单点回弹致 bench `@64/@128` 略高 +3.8%/+2.9%） | `baseline_gdn_mem.py`, `est_table.py`, `verdict_gm6.out`, `verdict_gm6_extra.out`, `diag_gm6.out`, `audit_gm6_causality.out` |
+| **★★★ GM-6 / GM-6R (`gdnm6`)** | FAIR-1 GDN + `GM-5` 诊断 | `[R1,R2,R5,R12]` | **纯官方 GDN 主干零层内改动**（保留 98.4% FFN）+ **输出端直通词表指针 `EST-PTR`**（仅 24,898 参数：看 `[h_t, hit2/3, agree, gap2/3, 因果四步连击分 streak2/3]` 直接 `scatter_add` 到最多 2 个命中 logit）；两种子（2024 / 2025）复现 | **105.95M (99.68%)** | 预注册 `1e464af` → 种子 1 `2f09576`；复现 `c7d0066` → 判读见最新提交 (2026-12-13) | **全仓库综合第一（两种子铁证）**：两种子合并 **LM 末 7 点 −2.29%**（−2.45% / −2.12%）、**长度 −1.59%**（种子 2 bench `@2048` **5.99** 破 6.0、远端赢 **10/10** 桶）、**召回 +0.969（10/10，+0.961 / +0.977，种子差仅 0.016，gap 384 +1.515）**；**134–135 ms/步**；因果审计 10/10 逐位 PASS；真实权衡：`@64/@128` 短窗略高 +2.5%–3.8%，`@512..@2048` 全线反超 | `baseline_gdn_mem.py`, `est_table.py`, `verdict_gm6.out`, `verdict_gm6s.out`, `verdict_gm6s_extra.out`, `diag_gm6.out`, `audit_gm6_causality.out` |
 
 ### 4.7 独立上游开源算子贡献（FLA PR #1706）
 
@@ -268,7 +268,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
   version      = {GM-6 / gdnm6 (impl 1e464af; verdict 2f09576)},
   howpublished = {GitHub repository},
   url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/2f09576},
-  note         = {Builds on FLA GatedDeltaNet (Yang et al., 2025). 105.95M params (99.68\% of GDN); 24,898-param pointer gate; 384 KB state; LM -2.45\%, length -1.64\%, recall +0.961 (5/5 gaps; gap-384 +1.498) over fair-recipe GDN; 135 ms/step; 10/10 bitwise causality audit passed.}
+  note         = {Builds on FLA GatedDeltaNet (Yang et al., 2025). 105.95M params (99.68\% of GDN); 24,898-param pointer gate; 384 KB state; 2-seed mean (seeds 2024/2025): LM -2.29\%, length -1.59\%, L=2048 ppl 6.00 (seed-2 5.99, 10/10 far buckets), recall +0.969 (10/10 gaps, seed diff 0.016, gap-384 +1.515) over fair-recipe GDN; 134-135 ms/step; 10/10 bitwise causality audit passed.}
 }
 ```
 

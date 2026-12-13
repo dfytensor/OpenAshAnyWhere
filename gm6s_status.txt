@@ -1,0 +1,28 @@
+gm6s supervisor: chain not running and not finished -> relaunch 2026-12-13 11:50:40
+gm6s chain start 2026-12-13 11:50:40
+gm6s go marker present 2026-12-13 11:50:40
+gm6s supervisor: chain alive after relaunch 2026-12-13 11:50:44
+gm6s source integrity gate passed (tracked .py/.sh content == HEAD c7d0066) 2026-12-13 11:51:03
+gm6s E: free 169293592 KB（一条臂约 1.7 GB）2026-12-13 11:51:03
+gm6s SMOKE start 2026-12-13 11:51:03
+gm6s SMOKE exit=0 2026-12-13 11:53:16
+gm6s 40k gate line: 8.526 2026-12-13 11:53:16
+gm6s gm6s attempt 1 start 2026-12-13 11:53:30 resume=none
+gm6s gm6s passed the 40k gate: val ppl 7.90 (line 8.526) 2026-12-13 13:25:31
+gm6s gm6s attempt 1 exit=0 last_step=160000 2026-12-13 17:53:30
+gm6s gm6s done (attempt 1) 2026-12-13 17:53:30
+gm6s result rc=0 (0 done / 3 killed at 40k / 1 failed) 2026-12-13 17:53:30
+gm6s bench BENCH_KEYS=full_gdnm6_s2_160k,full_gdnm6_160k,full_gdn_bs32_160k,full_v53dye3_80k,full_gdnm5_160k
+gm6s BENCH start 2026-12-13 17:53:30
+gm6s BENCH exit=1 2026-12-13 17:55:16
+gm6s chain FAILED at B-bench 2026-12-13 17:55:16
+gm6s resume from B: bench without full_gdnm6_160k (seed-1 model.pt failed the CRC gate at 17:55; its rows are read from the archive) 2026-12-13 18:00:37
+gm6s BENCH start 2026-12-13 18:00:37
+gm6s BENCH exit=0 2026-12-13 18:02:53
+gm6s POS2048 start 2026-12-13 18:02:53
+gm6s POS2048 exit=0 2026-12-13 18:04:34
+gm6s pos2048 archived 2026-12-13 18:04:34
+gm6s VERDICT start 2026-12-13 18:04:34
+gm6s VERDICT exit=0 2026-12-13 18:04:34
+gm6s VERDICT_EXTRA exit=0 2026-12-13 18:04:35
+gm6s chain DONE 2026-12-13 18:04:35
