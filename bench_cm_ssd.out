@@ -1,0 +1,10 @@
+1) 纯 GM-6 (106M 全显存基线)                |  16.62 ms/tok ( 60.2 tok/s) | VRAM 0.65 GB
+2a) [ext4_nvme] CM-MoE 64专家 710M (1.2GB 同步) |  19.09 ms/tok (+14.9%) | VRAM 0.73 GB | O_DIRECT
+2b) [ext4_nvme] CM-MoE 64专家 710M (1.2GB 异步) |  19.07 ms/tok (+14.8%) | VRAM 0.73 GB | O_DIRECT
+3a) [ext4_nvme] CM-MoE 512专家 4.94B (9.7GB 同步)|  19.09 ms/tok (+14.9%) | VRAM 0.76 GB | O_DIRECT
+3b) [ext4_nvme] CM-MoE 512专家 4.94B (9.7GB 异步)|  19.09 ms/tok (+14.9%) | VRAM 0.76 GB | O_DIRECT
+2a) [win_virtiofs] CM-MoE 64专家 710M (1.2GB 同步) |  20.94 ms/tok (+26.0%) | VRAM 0.76 GB | O_DIRECT
+2b) [win_virtiofs] CM-MoE 64专家 710M (1.2GB 异步) |  19.06 ms/tok (+14.7%) | VRAM 0.76 GB | O_DIRECT
+3a) [win_virtiofs] CM-MoE 512专家 4.94B (9.7GB 同步)|  21.87 ms/tok (+31.6%) | VRAM 0.76 GB | O_DIRECT
+3b) [win_virtiofs] CM-MoE 512专家 4.94B (9.7GB 异步)|  19.65 ms/tok (+18.3%) | VRAM 0.76 GB | O_DIRECT
+CM SSD STREAMING BENCH DONE

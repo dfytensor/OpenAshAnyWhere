@@ -1,0 +1,19 @@
+cm supervisor: chain not running and not finished -> relaunch 2026-12-14 00:12:59
+cm chain start 2026-12-14 00:12:59
+cm go marker present 2026-12-14 00:12:59
+cm supervisor: chain alive after relaunch 2026-12-14 00:13:03
+cm source integrity gate passed (HEAD a469836) 2026-12-14 00:13:27
+cm E: free 165252932 KB 2026-12-14 00:13:27
+cm cm_0 start (E=0) 2026-12-14 00:13:27
+cm cm_0 exit=0 2026-12-14 01:15:15
+cm cm_4 start (E=4) 2026-12-14 01:15:15
+cm cm_4 exit=0 2026-12-14 02:29:48
+cm cm_16 start (E=16) 2026-12-14 02:29:48
+cm cm_16 exit=0 2026-12-14 03:56:15
+cm cm_64 start (E=64) 2026-12-14 03:56:15
+cm cm_64 exit=0 2026-12-14 06:15:09
+cm SSD_BENCH start 2026-12-14 06:15:09
+cm SSD_BENCH exit=0 2026-12-14 06:18:49
+cm VERDICT start 2026-12-14 06:18:49
+cm VERDICT exit=1 2026-12-14 06:18:49
+cm chain DONE 2026-12-14 06:18:49
