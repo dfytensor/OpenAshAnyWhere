@@ -91,8 +91,9 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
                     │                                                                 ├─▶ v53dz/zc (SM-1) & v53dw/zd (SM-2) [负, 6a3b92b / 4242522]
                     │                                                                 ├─▶ v53dyi [中性: MEM身份占比0.5, 67da290]
                     │                                                                 ├─▶ v53dy4 [中性: MEM 3→4头, 1bfe707]
-                    │                                                                 └─▶ ★ v53dye (EST v1: 2g 4096槽, e553194) [R5]
-                    │                                                                       └─▶ ★★ v53dye2 (带标签 2g+3g 16384槽, 384KB状态, 7f1ed71) [R5]
+                    │                                                                 ├─▶ ★ v53dye (EST v1: 2g 4096槽, e553194) [R5]
+                    │                                                                 │     └─▶ ★★ v53dye2 (带标签 2g+3g 16384槽, 384KB状态, 7f1ed71) [R5]
+                    │                                                                 └─▶ ★★★ v53dye3 (dy + 输出端 EST-PTR 直通指针, fa9c291 → 判读) [R5] [全仓召回第一: +1.246, 长度-0.45%, 141ms]
 
 [独立公平基线] FAIR-1: full_gdn_bs32_160k (官方 FLA GDN [R1,R2], 106.29M, bs32×160k, 906c212)
   └─▶ GM-1 (gdnm: GDN + MEM旁路, 0598112) [负]
@@ -100,7 +101,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
               └─▶ ★ GM-3 / GM-3R (gdnm3: + MEM身份占比0.5, da3a94c / ab6cb7d) [成立: 两种子+0.117]
                     └─▶ GM-4 (gdnm4: 身份占比0.35, 5a5944d) [中性: +0.113]
   └─▶ ★★ GM-5 (gdnm5: GDN + 带标签双头EST, 去线性MEM, 继承自 dye2 + GDN, e324e0c) [首次三全超越: LM-0.97%, 召回+0.444]
-  └─▶ ★★ GM-6 (gdnm6: 纯GDN + 输出端上下文连击直通指针 EST-PTR, 1e464af → 判读) [R2,R5] [全仓综合第一: LM-2.45%, 长度-1.64%, 召回+0.961, 135ms]
+  └─▶ ★★★ GM-6 (gdnm6: 纯GDN + 输出端上下文连击直通指针 EST-PTR, 1e464af → 2f09576) [R2,R5] [全仓综合第一: LM-2.45%, 长度-1.64%, 召回+0.961, 135ms]
 
 [独立上游算子线] OpenASH ① 通道衰减最大值扫描 ─▶ FLA PR #1706 (fla/ops/decay_max_scan/, [R1,R11])
   └─▶ 上游提交 bc187bf0 → e39a757 → 9e1d72f → 13ff1e0 (H100 CI 22/22 success, 归档 6854522 / a0623b0)
@@ -169,6 +170,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **召回瓶颈诊断** | `v53dy` | — | 只读诊断：剥离键漂移 vs 线性叠加冲淡 + 理想读出反事实 | 105.49M | `5a5944d` / `78dc08c` (2026-12-12) | **关键定位**：键漂移可忽略，瓶颈是线性叠加冲淡；理想读出可将 gap 384 从 +0.34 抬到 +2.43 | `diag_dy_recall.py`, `diag_dy_oracle.py` |
 | **★ v53dye (EST v1)** | `v53dy` | `[R1,R2,R5,R12]` | 每层加精确槽位转移表（`est_head=4096`：2-gram 哈希 → 96 维身份码 → 零初始化 `est_W` 进残差） | 105.86M (99.6%) | 草案 `c91bb44` → 预注册 `0365564` → 判读 `e553194` | **大胜（两条主判据全成立）**：对 GDN 召回 **+0.629（5/5，gap 384 +0.929）**，对 dy **+0.344**（近 4 倍噪声）；150 ms/步；不伤 LM；机制读数暴露 12%–18% 非重复误报瓶颈 | `est_table.py`, `verdict_dye.out`, `diag_est.out` |
 | **★★ v53dye2 (EST v2)** | `v53dye` | `[R1,R2,R5,R12]` | **带精确 64 位标签校验的双头 EST（`est_tagged=(16384,(2,3))`：2g+3g，全网共享只存 `tag+token_id`，状态 384 KB）** | 106.23M (99.94%) | 预注册 `14e0263` → 判读 `7f1ed71` | **压倒性突破**：对 GDN 召回 **+0.935（5/5，gap 128/256/384 全超 +1.00，gap 384 达 1.413 超 GDN 在 gap 32 的 1.374）**；超 `dye` **+0.306**（3.5 倍噪声）；156 ms/步；3-gram 误报压低 10 倍至 1.8% | `est_table.py`, `verdict_dye2.out`, `diag_est2.out` |
+| **★★★ v53dye3 (OpenASH+PTR)** | `v53dy` + `GM-6` `EST-PTR` | `[R1,R2,R5,R12]` | **把输出端直通词表指针 `EST-PTR`（24,898 参数，384 KB 状态，零层内开销，全 O(1) 增量解码）搬回 `dy`** | **105.52M (99.27%)** | 预注册 `fa9c291` → 判读见最新提交 (2026-12-13) | **全仓库最高召回纪录**：对 GDN 召回 **+1.246（5/5，gap 384 +1.899，top-1 74.4%）**；对 `dy` **+0.961**（11 倍噪声）；超 `dye2` **+0.311**、超 GM-6 **+0.285**；训练期 LM 优 `dy` **−4.90%**，长度外推首次反超 GDN（**−0.45%**），**141 ms/步**快于原版 `dy`；独立因果审计 10/10 逐位 PASS | `open_ash_v3.py`, `verdict_dye3.out`, `diag_est3.out`, `audit_dye3_causality.out` |
 
 ### 4.6 Gen 5：GM 线——GDN 主干 + OpenASH 记忆 / EST / 直通词表指针（`GM-1` → `GM-6`）
 
@@ -179,7 +181,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **★ GM-3 / GM-3R (`gdnm3`)** | `gdnm2` | `[R1,R2,R3]` | 强制 MEM 键中身份段占 50% 能量（`identity_share=0.5`）+ 复现种子 2025；附融合键加速 `gdn_mem_fast.py` | 106.01M (99.7%) | 预注册 `e81152a` → 判读 `da3a94c`；复现 `0e2e244`→`ab6cb7d`；融合 `2e86812` | **成立（小幅领先）**：LM 持平 GDN（−2.08% / −1.13%）；召回种子 1 **+0.146**、种子 2 +0.087，合并 **+0.117（10/10 为正）**；150–155 ms/步 | `baseline_gdn_mem.py`, `gdn_mem_fast.py`, `verdict_gm3.out`, `verdict_gm3s.out` |
 | **GM-4 (`gdnm4`)** | `gdnm3` | `[R1,R2,R3]` | 身份段能量占比 0.5 → 0.35（按预注册扫描规则选定） | 106.01M | 预注册 `12d644f` → 判读 `5a5944d` / `78dc08c` | **中性（成立未改良）**：召回 +0.113（5/5）与 GM-3 持平，LM 差约 2% | `verdict_gm4.out`, `verdict_gm4_extra.out` |
 | **★★ GM-5 (`gdnm5`)** | FAIR-1 GDN + `v53dye2` | `[R1,R2,R5,R12]` | **去掉线性 MEM 旁路**（省 7.9M 参数与 +22 ms），改接 `v53dye2` 同款带标签 2g+3g EST（复用 GDN 词嵌入 → 逐层 `768→96→768`；保留 95.3% FFN） | **106.29M (100.00%)** | 预注册 `530ec0b` → 判读 `e324e0c` (2026-12-13) | **里程碑（首次三全超越 GDN）**：`verdict_fair` 三条全成立——**LM −0.97%**（bench `@384` **6.83** vs 6.84）、**长度 +0.69%**、**召回 +0.444（5/5，gap 384 +0.689）**；超 GM-3 **+0.327（近 4 倍）**；**141 ms/步**；状态仅 +384 KB；机制读数暴露 96 维瓶颈 | `baseline_gdn_mem.py`, `verdict_gm5.out`, `verdict_gm5_extra.out`, `diag_gm5.out` |
-| **★★ GM-6 (`gdnm6`)** | FAIR-1 GDN + `GM-5` 诊断 | `[R1,R2,R5,R12]` | **纯官方 GDN 主干零层内改动**（保留 98.4% FFN）+ **输出端直通词表指针 `EST-PTR`**（仅 24,898 参数：看 `[h_t, hit2/3, agree, gap2/3, 因果四步连击分 streak2/3]` 直接 `scatter_add` 到最多 2 个命中 logit） | **105.95M (99.68%)** | 预注册 `1e464af` → 判读见最新提交 (2026-12-13) | **全仓库综合第一名**：`verdict_fair` 三条全大胜——**LM 末 7 点 −2.45%**、**长度 −1.64%**（bench `@1024` **6.17**、`@2048` **6.01**，远端赢 9/10 桶）、**召回 +0.961（5/5，gap 384 +1.498）**；超 GM-5 **+0.517** 并反超 `dye2`；**135 ms/步**；独立因果审计 10/10 逐位零泄露 PASS（注：160k 末点单点回弹致 bench `@64/@128` 略高 +3.8%/+2.9%） | `baseline_gdn_mem.py`, `est_table.py`, `verdict_gm6.out`, `verdict_gm6_extra.out`, `diag_gm6.out`, `audit_gm6_causality.out` |
+| **★★ GM-6 (`gdnm6`)** | FAIR-1 GDN + `GM-5` 诊断 | `[R1,R2,R5,R12]` | **纯官方 GDN 主干零层内改动**（保留 98.4% FFN）+ **输出端直通词表指针 `EST-PTR`**（仅 24,898 参数：看 `[h_t, hit2/3, agree, gap2/3, 因果四步连击分 streak2/3]` 直接 `scatter_add` 到最多 2 个命中 logit） | **105.95M (99.68%)** | 预注册 `1e464af` → 判读 `2f09576` (2026-12-13) | **全仓库综合第一名**：`verdict_fair` 三条全大胜——**LM 末 7 点 −2.45%**、**长度 −1.64%**（bench `@1024` **6.17**、`@2048` **6.01**，远端赢 9/10 桶）、**召回 +0.961（5/5，gap 384 +1.498）**；超 GM-5 **+0.517** 并反超 `dye2`；**135 ms/步**；独立因果审计 10/10 逐位零泄露 PASS（注：160k 末点单点回弹致 bench `@64/@128` 略高 +3.8%/+2.9%） | `baseline_gdn_mem.py`, `est_table.py`, `verdict_gm6.out`, `verdict_gm6_extra.out`, `diag_gm6.out`, `audit_gm6_causality.out` |
 
 ### 4.7 独立上游开源算子贡献（FLA PR #1706）
 
@@ -263,10 +265,23 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
   author       = {dfytensor},
   title        = {OpenASH GM-6 (gdnm6): Gated DeltaNet with Output-Stage Context- and Streak-Gated Exact Slot Pointer Copy (EST-PTR)},
   year         = {2026},
-  version      = {GM-6 / gdnm6 (impl 1e464af; verdict archived 2026-12-13)},
+  version      = {GM-6 / gdnm6 (impl 1e464af; verdict 2f09576)},
   howpublished = {GitHub repository},
-  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/1e464af},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/2f09576},
   note         = {Builds on FLA GatedDeltaNet (Yang et al., 2025). 105.95M params (99.68\% of GDN); 24,898-param pointer gate; 384 KB state; LM -2.45\%, length -1.64\%, recall +0.961 (5/5 gaps; gap-384 +1.498) over fair-recipe GDN; 135 ms/step; 10/10 bitwise causality audit passed.}
+}
+```
+
+### 5.6b 引用 `v53dye3`（OpenASH `dy` + 输出端 `EST-PTR`，全仓库最高召回纪录 `+1.246` 对 GDN）
+```bibtex
+@misc{dfytensor2026openash_dye3,
+  author       = {dfytensor},
+  title        = {OpenASH v53dye3: Lean Dual-Memory Backbone with Output-Stage Exact Slot Pointer Copy (EST-PTR)},
+  year         = {2026},
+  version      = {v53dye3 (impl fa9c291; verdict archived 2026-12-13)},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/fa9c291},
+  note         = {105.52M params (99.27\% of GDN); 384 KB state; recall +1.246 mean gain (5/5 gaps; gap-384 +1.899) over fair-recipe GDN; length -0.45\%; 141 ms/step; 10/10 bitwise causality audit passed.}
 }
 ```
 
