@@ -1,0 +1,7 @@
+PASS 1) 等活跃参数量（与 E 无关） | cm2_0 105,949,310 | cm2_4 active 106,251,134 (tot 134,562,686) | cm2_64 active 106,297,214 (tot 700,839,806)
+PASS 2) Sigmoid 路由门控尺度与 E 无关（消除 1/E 扼杀） | E=4 mean_gate=0.608 | E=64 mean_gate=0.786 (v1 E=64 仅 ~0.02)
+PASS 3) 跨块严格因果性 | fp32 |Δ|max 4.04e-04
+PASS 4) 第 1 步 router/down_w 即获真实 LM 梯度 + 无 aux_loss 偏置均衡更新 | loss=10.2157 router_nz=True dw_nz=True bias_moved=True bad=0
+PASS 5) 裸盘 O_DIRECT 双缓冲与显存专家计算一致（bf16 1-ULP 内） | |Δ|max 4.88e-04
+PASS 6) E=64 (701M, 活跃 106.4M) 完整训练步稳跑 24 GB | VRAM 19.00 GB | 254.3 ms/step
+CM-MOE V2 TEST PASS
