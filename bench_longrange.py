@@ -112,6 +112,7 @@ def load_model(key):
                      # GM-5（2026-12-12）：GDN 主干 + 带精确标签校验的双头 EST（arch gdnm5），160k。同样必须排在 full_gdn 前缀分支之前
                      ('full_gdnm5_160k', 'gdnm5'),
                      # GM-6（2026-12-13）：GDN 主干 + 输出端上下文与连击门控直通词表指针 EST-PTR（arch gdnm6），160k
+                     ('full_gdnm6_s2_160k', 'gdnm6'),
                      ('full_gdnm6_160k', 'gdnm6'),
                     ('full_v53dml_40k', 'v53dml'), ('full_v53dmq_40k', 'v53dmq'),
                     ('full_v53dml_80k', 'v53dml'), ('full_v53dmq_80k', 'v53dmq'),

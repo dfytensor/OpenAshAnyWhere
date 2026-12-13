@@ -93,7 +93,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
                     │                                                                 ├─▶ v53dy4 [中性: MEM 3→4头, 1bfe707]
                     │                                                                 ├─▶ ★ v53dye (EST v1: 2g 4096槽, e553194) [R5]
                     │                                                                 │     └─▶ ★★ v53dye2 (带标签 2g+3g 16384槽, 384KB状态, 7f1ed71) [R5]
-                    │                                                                 └─▶ ★★★ v53dye3 (dy + 输出端 EST-PTR 直通指针, fa9c291 → 判读) [R5] [全仓召回第一: +1.246, 长度-0.45%, 141ms]
+                    │                                                                 └─▶ ★★★ v53dye3 (dy + 输出端 EST-PTR 直通指针, fa9c291 → fa800bb) [R5] [全仓召回第一: +1.246, 长度-0.45%, 141ms]
 
 [独立公平基线] FAIR-1: full_gdn_bs32_160k (官方 FLA GDN [R1,R2], 106.29M, bs32×160k, 906c212)
   └─▶ GM-1 (gdnm: GDN + MEM旁路, 0598112) [负]
@@ -170,7 +170,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **召回瓶颈诊断** | `v53dy` | — | 只读诊断：剥离键漂移 vs 线性叠加冲淡 + 理想读出反事实 | 105.49M | `5a5944d` / `78dc08c` (2026-12-12) | **关键定位**：键漂移可忽略，瓶颈是线性叠加冲淡；理想读出可将 gap 384 从 +0.34 抬到 +2.43 | `diag_dy_recall.py`, `diag_dy_oracle.py` |
 | **★ v53dye (EST v1)** | `v53dy` | `[R1,R2,R5,R12]` | 每层加精确槽位转移表（`est_head=4096`：2-gram 哈希 → 96 维身份码 → 零初始化 `est_W` 进残差） | 105.86M (99.6%) | 草案 `c91bb44` → 预注册 `0365564` → 判读 `e553194` | **大胜（两条主判据全成立）**：对 GDN 召回 **+0.629（5/5，gap 384 +0.929）**，对 dy **+0.344**（近 4 倍噪声）；150 ms/步；不伤 LM；机制读数暴露 12%–18% 非重复误报瓶颈 | `est_table.py`, `verdict_dye.out`, `diag_est.out` |
 | **★★ v53dye2 (EST v2)** | `v53dye` | `[R1,R2,R5,R12]` | **带精确 64 位标签校验的双头 EST（`est_tagged=(16384,(2,3))`：2g+3g，全网共享只存 `tag+token_id`，状态 384 KB）** | 106.23M (99.94%) | 预注册 `14e0263` → 判读 `7f1ed71` | **压倒性突破**：对 GDN 召回 **+0.935（5/5，gap 128/256/384 全超 +1.00，gap 384 达 1.413 超 GDN 在 gap 32 的 1.374）**；超 `dye` **+0.306**（3.5 倍噪声）；156 ms/步；3-gram 误报压低 10 倍至 1.8% | `est_table.py`, `verdict_dye2.out`, `diag_est2.out` |
-| **★★★ v53dye3 (OpenASH+PTR)** | `v53dy` + `GM-6` `EST-PTR` | `[R1,R2,R5,R12]` | **把输出端直通词表指针 `EST-PTR`（24,898 参数，384 KB 状态，零层内开销，全 O(1) 增量解码）搬回 `dy`** | **105.52M (99.27%)** | 预注册 `fa9c291` → 判读见最新提交 (2026-12-13) | **全仓库最高召回纪录**：对 GDN 召回 **+1.246（5/5，gap 384 +1.899，top-1 74.4%）**；对 `dy` **+0.961**（11 倍噪声）；超 `dye2` **+0.311**、超 GM-6 **+0.285**；训练期 LM 优 `dy` **−4.90%**，长度外推首次反超 GDN（**−0.45%**），**141 ms/步**快于原版 `dy`；独立因果审计 10/10 逐位 PASS | `open_ash_v3.py`, `verdict_dye3.out`, `diag_est3.out`, `audit_dye3_causality.out` |
+| **★★★ v53dye3 (OpenASH+PTR)** | `v53dy` + `GM-6` `EST-PTR` | `[R1,R2,R5,R12]` | **把输出端直通词表指针 `EST-PTR`（24,898 参数，384 KB 状态，零层内开销，全 O(1) 增量解码）搬回 `dy`** | **105.52M (99.27%)** | 预注册 `fa9c291` → 判读 `fa800bb` (2026-12-13) | **全仓库最高召回纪录**：对 GDN 召回 **+1.246（5/5，gap 384 +1.899，top-1 74.4%）**；对 `dy` **+0.961**（11 倍噪声）；超 `dye2` **+0.311**、超 GM-6 **+0.285**；训练期 LM 优 `dy` **−4.90%**，长度外推首次反超 GDN（**−0.45%**），**141 ms/步**快于原版 `dy`；独立因果审计 10/10 逐位 PASS | `open_ash_v3.py`, `verdict_dye3.out`, `diag_est3.out`, `audit_dye3_causality.out` |
 
 ### 4.6 Gen 5：GM 线——GDN 主干 + OpenASH 记忆 / EST / 直通词表指针（`GM-1` → `GM-6`）
 
@@ -278,9 +278,9 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
   author       = {dfytensor},
   title        = {OpenASH v53dye3: Lean Dual-Memory Backbone with Output-Stage Exact Slot Pointer Copy (EST-PTR)},
   year         = {2026},
-  version      = {v53dye3 (impl fa9c291; verdict archived 2026-12-13)},
+  version      = {v53dye3 (impl fa9c291; verdict fa800bb)},
   howpublished = {GitHub repository},
-  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/fa9c291},
+  url          = {https://github.com/dfytensor/OpenAshAnyWhere/tree/fa800bb},
   note         = {105.52M params (99.27\% of GDN); 384 KB state; recall +1.246 mean gain (5/5 gaps; gap-384 +1.899) over fair-recipe GDN; length -0.45\%; 141 ms/step; 10/10 bitwise causality audit passed.}
 }
 ```
