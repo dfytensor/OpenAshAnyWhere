@@ -1,0 +1,11 @@
+cm2 supervisor: chain not running and not finished -> relaunch 2026-12-14 06:34:13
+cm2 chain start 2026-12-14 06:34:13
+cm2 go marker present 2026-12-14 06:34:13
+cm2 supervisor: chain alive after relaunch 2026-12-14 06:34:17
+cm2 source integrity gate passed (HEAD 418ada1) 2026-12-14 06:34:37
+cm2 E: free 158906720 KB 2026-12-14 06:34:37
+cm2 cm2_0 already complete - skipping 2026-12-14 06:34:37
+cm2 cm2_4 start (E=4) 2026-12-14 06:34:37
+cm2 cm2_4 exit=0 2026-12-14 07:50:37
+cm2 cm2_16 start (E=16) 2026-12-14 07:50:37
+cm2 chain FAILED at cm2_16 (operator stop 2026-12-14 08:52:38: cm2_4 finished at +3.76% vs cm2_0 with gate 0.029; cm2_16 worse than cm2_0 at all 4 validation points with gate 0.004 - criterion 1 no longer reachable; no kill gate was pre-registered for this chain, recorded as a deviation)
