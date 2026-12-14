@@ -1,0 +1,21 @@
+{
+ "/mnt/e/OpenASH_loom/full_gdn_bs32_160k/model.pt": {
+  "nll": 1673396.0872192383,
+  "tokens": 403644,
+  "bpb": 1.8715078702814554,
+  "nats_per_token": 4.145722684393273
+ },
+ "/mnt/e/OpenASH_loom/full_gdnm6_s2_160k/model.pt": {
+  "nll": 1649492.4821472168,
+  "tokens": 403644,
+  "bpb": 1.8447743399702141,
+  "nats_per_token": 4.086503161566174
+ },
+ "MiniCPM5-1B-Base": {
+  "nll": 921324.7368774414,
+  "tokens": 306187,
+  "bpb": 1.0303995027360306,
+  "nats_per_token": 3.0090263037863836,
+  "info": "transformers 5.22.2 | llama | L=24 H=1536 | vocab 130560 | bos 0 | tokens for this set 306187"
+ }
+}

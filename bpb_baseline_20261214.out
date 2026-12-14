@@ -1,0 +1,5 @@
+BPB set: 512 docs | 1289976 bytes | 404156 tokens with our tokenizer
+/mnt/e/OpenASH_loom/full_gdn_bs32_160k/model.pt            tokens  403644 | nats/token 4.1457 | BPB 1.8715
+/mnt/e/OpenASH_loom/full_gdnm6_s2_160k/model.pt            tokens  403644 | nats/token 4.0865 | BPB 1.8448
+transformers 5.22.2 | llama | L=24 H=1536 | vocab 130560 | bos 0 | tokens for this set 306187
+MiniCPM5-1B-Base                                           tokens  306187 | nats/token 3.0090 | BPB 1.0304

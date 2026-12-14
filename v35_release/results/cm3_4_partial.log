@@ -1,0 +1,169 @@
+[fastdata] loaded flat cache in 24s (sha256 12s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[cm3_4] E=4 | total: 134,562,686 | active: 106,251,134 | 1 expert=18.87 MB bf16 | disjoint 1-ep windows: 896000
+[cm3_4] step     1 | loss 10.201 | gate 1.117 | lr 3.75e-07 | 3513 ms/step
+[cm3_4] step   200 | loss 5.494 | gate 0.971 | lr 7.50e-05 | 175 ms/step
+[cm3_4] step   400 | loss 3.997 | gate 0.810 | lr 1.50e-04 | 167 ms/step
+[cm3_4] step   600 | loss 3.831 | gate 0.789 | lr 2.25e-04 | 164 ms/step
+[cm3_4] step   800 | loss 3.456 | gate 0.784 | lr 3.00e-04 | 163 ms/step
+[cm3_4] step  1000 | loss 3.050 | gate 0.782 | lr 3.00e-04 | 162 ms/step
+[cm3_4] step  1200 | loss 3.055 | gate 0.779 | lr 3.00e-04 | 162 ms/step
+[cm3_4] step  1400 | loss 2.978 | gate 0.777 | lr 3.00e-04 | 161 ms/step
+[cm3_4] step  1600 | loss 2.863 | gate 0.778 | lr 2.99e-04 | 161 ms/step
+[cm3_4] step  1800 | loss 2.765 | gate 0.778 | lr 2.99e-04 | 161 ms/step
+[cm3_4] step  2000 | loss 2.869 | gate 0.777 | lr 2.99e-04 | 161 ms/step
+[cm3_4] step  2200 | loss 2.939 | gate 0.778 | lr 2.98e-04 | 160 ms/step
+[cm3_4] step  2400 | loss 2.808 | gate 0.779 | lr 2.98e-04 | 160 ms/step
+[cm3_4] step  2600 | loss 2.594 | gate 0.780 | lr 2.97e-04 | 160 ms/step
+[cm3_4] step  2800 | loss 2.789 | gate 0.780 | lr 2.96e-04 | 160 ms/step
+[cm3_4] step  3000 | loss 2.778 | gate 0.778 | lr 2.96e-04 | 160 ms/step
+[cm3_4] step  3200 | loss 2.622 | gate 0.783 | lr 2.95e-04 | 161 ms/step
+[cm3_4] step  3400 | loss 2.630 | gate 0.783 | lr 2.94e-04 | 161 ms/step
+[cm3_4] step  3600 | loss 2.570 | gate 0.782 | lr 2.93e-04 | 161 ms/step
+[cm3_4] step  3800 | loss 2.515 | gate 0.782 | lr 2.92e-04 | 162 ms/step
+[cm3_4] step  4000 | loss 2.579 | gate 0.782 | lr 2.91e-04 | 162 ms/step
+[cm3_4]   >> val @384 2.4240 (ppl 11.29) | @1024 2.3427 (ppl 10.41) | @2048 2.3108 (ppl 10.08) | active 4/4 ent=0.975 max=0.321 gate=0.792
+[cm3_4] step  4200 | loss 2.504 | gate 0.782 | lr 2.90e-04 | 163 ms/step
+[cm3_4] step  4400 | loss 2.555 | gate 0.783 | lr 2.88e-04 | 163 ms/step
+[cm3_4] step  4600 | loss 2.605 | gate 0.782 | lr 2.87e-04 | 163 ms/step
+[cm3_4] step  4800 | loss 2.609 | gate 0.783 | lr 2.86e-04 | 164 ms/step
+[cm3_4] step  5000 | loss 2.593 | gate 0.787 | lr 2.84e-04 | 164 ms/step
+[cm3_4] step  5200 | loss 2.469 | gate 0.788 | lr 2.83e-04 | 164 ms/step
+[cm3_4] step  5400 | loss 2.335 | gate 0.783 | lr 2.81e-04 | 164 ms/step
+[cm3_4] step  5600 | loss 2.404 | gate 0.782 | lr 2.80e-04 | 164 ms/step
+[cm3_4] step  5800 | loss 2.291 | gate 0.792 | lr 2.78e-04 | 164 ms/step
+[cm3_4] step  6000 | loss 2.492 | gate 0.794 | lr 2.76e-04 | 164 ms/step
+[cm3_4] step  6200 | loss 2.261 | gate 0.789 | lr 2.75e-04 | 164 ms/step
+[cm3_4] step  6400 | loss 2.411 | gate 0.790 | lr 2.73e-04 | 164 ms/step
+[cm3_4] step  6600 | loss 2.348 | gate 0.794 | lr 2.71e-04 | 165 ms/step
+[cm3_4] step  6800 | loss 2.201 | gate 0.793 | lr 2.69e-04 | 165 ms/step
+[cm3_4] step  7000 | loss 2.424 | gate 0.792 | lr 2.67e-04 | 165 ms/step
+[cm3_4] step  7200 | loss 2.322 | gate 0.792 | lr 2.65e-04 | 165 ms/step
+[cm3_4] step  7400 | loss 2.287 | gate 0.792 | lr 2.63e-04 | 165 ms/step
+[cm3_4] step  7600 | loss 2.264 | gate 0.791 | lr 2.60e-04 | 165 ms/step
+[cm3_4] step  7800 | loss 2.526 | gate 0.798 | lr 2.58e-04 | 165 ms/step
+[cm3_4] step  8000 | loss 2.373 | gate 0.795 | lr 2.56e-04 | 165 ms/step
+[cm3_4]   >> val @384 2.3087 (ppl 10.06) | @1024 2.2171 (ppl 9.18) | @2048 2.1825 (ppl 8.87) | active 4/4 ent=0.958 max=0.329 gate=0.799
+[cm3_4] step  8200 | loss 2.566 | gate 0.791 | lr 2.54e-04 | 166 ms/step
+[cm3_4] step  8400 | loss 2.420 | gate 0.802 | lr 2.51e-04 | 166 ms/step
+[cm3_4] step  8600 | loss 2.339 | gate 0.787 | lr 2.49e-04 | 166 ms/step
+[cm3_4] step  8800 | loss 2.164 | gate 0.798 | lr 2.46e-04 | 166 ms/step
+[cm3_4] step  9000 | loss 2.215 | gate 0.798 | lr 2.44e-04 | 166 ms/step
+[cm3_4] step  9200 | loss 2.259 | gate 0.794 | lr 2.41e-04 | 166 ms/step
+[cm3_4] step  9400 | loss 2.210 | gate 0.798 | lr 2.39e-04 | 166 ms/step
+[cm3_4] step  9600 | loss 2.225 | gate 0.794 | lr 2.36e-04 | 166 ms/step
+[cm3_4] step  9800 | loss 2.279 | gate 0.799 | lr 2.33e-04 | 166 ms/step
+[cm3_4] step 10000 | loss 2.360 | gate 0.793 | lr 2.31e-04 | 166 ms/step
+[cm3_4] step 10200 | loss 2.226 | gate 0.800 | lr 2.28e-04 | 166 ms/step
+[cm3_4] step 10400 | loss 2.069 | gate 0.796 | lr 2.25e-04 | 166 ms/step
+[cm3_4] step 10600 | loss 2.322 | gate 0.795 | lr 2.22e-04 | 166 ms/step
+[cm3_4] step 10800 | loss 2.056 | gate 0.801 | lr 2.20e-04 | 166 ms/step
+[cm3_4] step 11000 | loss 2.085 | gate 0.794 | lr 2.17e-04 | 166 ms/step
+[cm3_4] step 11200 | loss 2.105 | gate 0.795 | lr 2.14e-04 | 166 ms/step
+[cm3_4] step 11400 | loss 2.294 | gate 0.797 | lr 2.11e-04 | 166 ms/step
+[cm3_4] step 11600 | loss 2.393 | gate 0.798 | lr 2.08e-04 | 166 ms/step
+[cm3_4] step 11800 | loss 1.989 | gate 0.800 | lr 2.05e-04 | 166 ms/step
+[cm3_4] step 12000 | loss 2.049 | gate 0.799 | lr 2.02e-04 | 166 ms/step
+[cm3_4]   >> val @384 2.2224 (ppl 9.23) | @1024 2.1300 (ppl 8.41) | @2048 2.0961 (ppl 8.13) | active 4/4 ent=0.944 max=0.425 gate=0.823
+[cm3_4] step 12200 | loss 2.182 | gate 0.794 | lr 1.99e-04 | 166 ms/step
+[cm3_4] step 12400 | loss 2.240 | gate 0.802 | lr 1.96e-04 | 166 ms/step
+[cm3_4] step 12600 | loss 2.337 | gate 0.799 | lr 1.93e-04 | 166 ms/step
+[cm3_4] step 12800 | loss 2.064 | gate 0.796 | lr 1.90e-04 | 166 ms/step
+[cm3_4] step 13000 | loss 2.025 | gate 0.798 | lr 1.87e-04 | 166 ms/step
+[cm3_4] step 13200 | loss 1.914 | gate 0.805 | lr 1.84e-04 | 166 ms/step
+[cm3_4] step 13400 | loss 2.299 | gate 0.799 | lr 1.81e-04 | 166 ms/step
+[cm3_4] step 13600 | loss 2.352 | gate 0.801 | lr 1.77e-04 | 166 ms/step
+[cm3_4] step 13800 | loss 2.135 | gate 0.800 | lr 1.74e-04 | 166 ms/step
+[cm3_4] step 14000 | loss 2.197 | gate 0.804 | lr 1.71e-04 | 166 ms/step
+[cm3_4] step 14200 | loss 1.990 | gate 0.810 | lr 1.68e-04 | 166 ms/step
+[cm3_4] step 14400 | loss 2.131 | gate 0.800 | lr 1.65e-04 | 166 ms/step
+[cm3_4] step 14600 | loss 2.199 | gate 0.801 | lr 1.62e-04 | 166 ms/step
+[cm3_4] step 14800 | loss 2.211 | gate 0.803 | lr 1.59e-04 | 166 ms/step
+[cm3_4] step 15000 | loss 2.147 | gate 0.798 | lr 1.56e-04 | 166 ms/step
+[cm3_4] step 15200 | loss 2.112 | gate 0.804 | lr 1.53e-04 | 166 ms/step
+[cm3_4] step 15400 | loss 2.119 | gate 0.798 | lr 1.49e-04 | 166 ms/step
+[cm3_4] step 15600 | loss 2.048 | gate 0.803 | lr 1.46e-04 | 166 ms/step
+[cm3_4] step 15800 | loss 2.000 | gate 0.807 | lr 1.43e-04 | 166 ms/step
+[cm3_4] step 16000 | loss 2.221 | gate 0.801 | lr 1.40e-04 | 166 ms/step
+[cm3_4]   >> val @384 2.1520 (ppl 8.60) | @1024 2.0605 (ppl 7.85) | @2048 2.0261 (ppl 7.58) | active 4/4 ent=0.929 max=0.452 gate=0.835
+[cm3_4] step 16200 | loss 1.855 | gate 0.799 | lr 1.37e-04 | 167 ms/step
+[cm3_4] step 16400 | loss 2.014 | gate 0.799 | lr 1.34e-04 | 167 ms/step
+[cm3_4] step 16600 | loss 2.066 | gate 0.806 | lr 1.31e-04 | 167 ms/step
+[cm3_4] step 16800 | loss 2.136 | gate 0.808 | lr 1.28e-04 | 167 ms/step
+[cm3_4] step 17000 | loss 2.216 | gate 0.799 | lr 1.25e-04 | 167 ms/step
+[cm3_4] step 17200 | loss 2.253 | gate 0.805 | lr 1.22e-04 | 166 ms/step
+[cm3_4] step 17400 | loss 1.891 | gate 0.804 | lr 1.19e-04 | 166 ms/step
+[cm3_4] step 17600 | loss 1.980 | gate 0.804 | lr 1.16e-04 | 166 ms/step
+[cm3_4] step 17800 | loss 2.162 | gate 0.802 | lr 1.13e-04 | 166 ms/step
+[cm3_4] step 18000 | loss 2.002 | gate 0.795 | lr 1.10e-04 | 166 ms/step
+[cm3_4] step 18200 | loss 2.181 | gate 0.807 | lr 1.08e-04 | 166 ms/step
+[cm3_4] step 18400 | loss 2.046 | gate 0.808 | lr 1.05e-04 | 166 ms/step
+[cm3_4] step 18600 | loss 2.055 | gate 0.805 | lr 1.02e-04 | 166 ms/step
+[cm3_4] step 18800 | loss 2.135 | gate 0.813 | lr 9.93e-05 | 166 ms/step
+[cm3_4] step 19000 | loss 1.928 | gate 0.807 | lr 9.66e-05 | 166 ms/step
+[cm3_4] step 19200 | loss 2.060 | gate 0.796 | lr 9.39e-05 | 166 ms/step
+[cm3_4] step 19400 | loss 2.236 | gate 0.807 | lr 9.13e-05 | 166 ms/step
+[cm3_4] step 19600 | loss 1.828 | gate 0.815 | lr 8.87e-05 | 166 ms/step
+[cm3_4] step 19800 | loss 2.005 | gate 0.818 | lr 8.62e-05 | 166 ms/step
+[cm3_4] step 20000 | loss 2.100 | gate 0.815 | lr 8.36e-05 | 166 ms/step
+[cm3_4]   >> val @384 2.0827 (ppl 8.03) | @1024 1.9880 (ppl 7.30) | @2048 1.9533 (ppl 7.05) | active 4/4 ent=0.787 max=0.569 gate=0.881
+[cm3_4] step 20200 | loss 1.898 | gate 0.808 | lr 8.12e-05 | 166 ms/step
+[cm3_4] step 20400 | loss 1.994 | gate 0.813 | lr 7.88e-05 | 166 ms/step
+[cm3_4] step 20600 | loss 2.013 | gate 0.812 | lr 7.64e-05 | 166 ms/step
+[cm3_4] step 20800 | loss 2.130 | gate 0.814 | lr 7.41e-05 | 166 ms/step
+[cm3_4] step 21000 | loss 2.082 | gate 0.825 | lr 7.18e-05 | 166 ms/step
+[cm3_4] step 21200 | loss 2.096 | gate 0.829 | lr 6.95e-05 | 165 ms/step
+[cm3_4] step 21400 | loss 1.609 | gate 0.819 | lr 6.74e-05 | 165 ms/step
+[cm3_4] step 21600 | loss 1.933 | gate 0.806 | lr 6.52e-05 | 165 ms/step
+[cm3_4] step 21800 | loss 2.043 | gate 0.821 | lr 6.32e-05 | 165 ms/step
+[cm3_4] step 22000 | loss 1.875 | gate 0.799 | lr 6.11e-05 | 165 ms/step
+[cm3_4] step 22200 | loss 2.089 | gate 0.824 | lr 5.92e-05 | 165 ms/step
+[cm3_4] step 22400 | loss 1.932 | gate 0.805 | lr 5.73e-05 | 165 ms/step
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [96,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [97,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [98,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [99,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [100,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernelUtils.cu:16: vectorized_gather_kernel: block: [11666,0,0], thread: [101,0,0] Assertion `ind >=0 && ind < ind_dim_size && "vectorized gather kernel index out of bounds"` failed.
+... (378 additional identical vectorized_gather_kernel assertion lines omitted; unique blocks: 11661 and 11666, 192 threads each) ...
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/train_cm_moe_v3.py", line 232, in <module>
+    main()
+  File "/mnt/f/OpenASH2605/train_cm_moe_v3.py", line 153, in main
+    loss, _ = model.forward_loss(x, y)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/cm_moe_v3.py", line 186, in forward_loss
+    out = self.model(input_ids=ids, labels=labels, mem_ids=ids)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/baseline_gdn_mem.py", line 351, in forward
+    outputs = self.model(
+              ^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/models/modeling_utils.py", line 195, in forward
+    hidden_states, attentions, past_key_values, attnres_states = layer(
+                                                                 ^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/cm_moe_v3.py", line 54, in forward
+    h_r = self.router_norm(h[:, r_pos, :])
+                           ~^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: device-side assert triggered
+Search for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

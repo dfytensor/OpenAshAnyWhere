@@ -1,0 +1,16 @@
+PASS 1. product-key top-k (biased sel) == brute force max|dp|=0.00e+00
+PASS 1b. bitwise causality (train mode, prefix |d|==0) max|d|=0.00e+00
+PASS 1b. bitwise causality (eval mode, prefix |d|==0) max|d|=0.00e+00
+PASS 2a. sparse backward == dense index_select      max|dg|=0.00e+00
+PASS 2b. sparse row-wise Adam == torch.optim.Adam   max|dV|=1.49e-08 steps=(7:3,3:2,5:0)
+PASS 3a. zero-init W_o => step 0 output == 0        max|y0|=0.00e+00
+PASS 3b. step 1 W_o + step 2 all params & V grad > 0 step1 W_o=1.073e+00 | step2 min_g=1.440e-03 | V_hits=54
+/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+PASS 4a. active_params <= GDN 106.27M & total ~643M active=105,986,182 | total=642,857,094 (6.07x GM-6)
+PASS 4b. data-dependent key init => unit RMS keys   rms in [1.00000, 1.00000]
+PASS 4c. stats reporting across all 4 layers        L1 active_k1=338/512 ent=0.888 uniq=1022/1024
+PASS 4d. table state save/load roundtrip            
+PASS 5. SSD reader (direct=False) == V.bfloat16()   bytes=262144
+PASS 5. SSD reader (direct=True ) == V.bfloat16()   bytes=262144
+SPM UNIT TEST PASS

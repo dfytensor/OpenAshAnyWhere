@@ -1,0 +1,11 @@
+cm3 supervisor: chain not running and not finished -> relaunch 2026-12-14 09:08:28
+cm3 chain start 2026-12-14 09:08:28
+cm3 go marker present 2026-12-14 09:08:28
+cm3 supervisor: chain alive after relaunch 2026-12-14 09:08:32
+cm3 source integrity gate passed (HEAD 26e73ba) 2026-12-14 09:08:53
+cm3 E: free 157967056 KB 2026-12-14 09:08:53
+cm3 cm3_16 start (E=16) 2026-12-14 09:08:53
+cm3 cm3_16 exit=0 2026-12-14 10:33:54
+cm3 cm3_4 start (E=4) 2026-12-14 10:33:54
+cm3 cm3_4 exit=1 2026-12-14 11:37:00
+cm3 chain FAILED at train-cm3_4 2026-12-14 11:37:00
