@@ -1,0 +1,16 @@
+ufw_a supervisor: chain not running and not finished -> relaunch 2026-12-14 20:34:08
+ufw_a chain start 2026-12-14 20:34:08
+ufw_a go marker present 2026-12-14 20:34:08
+ufw_a source integrity gate passed (HEAD 3a393d3) 2026-12-14 20:34:08
+ufw_a E: free 156998836 KB 2026-12-14 20:34:08
+ufw_a SMOKE start 2026-12-14 20:34:08
+ufw_a supervisor: chain alive after relaunch 2026-12-14 20:34:12
+ufw_a SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-14 20:38:35
+ufw_a attempt 1 start 2026-12-14 20:38:50
+ufw_a attempt 1 exit=137 2026-12-14 22:51:17
+ufw_a attempt 2 start 2026-12-14 22:52:31
+ufw_a attempt 2 exit=0 2026-12-15 04:16:35
+ufw_a BPB start 2026-12-15 04:16:35
+ufw_a BPB exit=0 2026-12-15 04:18:17
+ufw_a summary exit=0 2026-12-15 04:18:17
+ufw_a chain DONE 2026-12-15 04:18:17
