@@ -56,7 +56,10 @@ def eval_ufw_dir(out_dir, docs):
     recs = [json.loads(l_) for l_ in open(os.path.join(out_dir, 'log.jsonl'), encoding='utf-8') if l_.strip()]
     mdl = next(r for r in recs if r.get('msg') == 'model')
     kind = mdl['model']
-    if kind == 'gm6':
+    if kind == 'gm6' and mdl.get('ffn_inter'):
+        from train_dense_ctrl import DenseCtrl
+        m = DenseCtrl(int(mdl['ffn_inter'])).cuda()            # 正对照：加宽稠密 FFN
+    elif kind == 'gm6':
         from baseline_gdn_mem import FlaMemWrapper, build_gdn_ptr
         m = FlaMemWrapper(build_gdn_ptr()).cuda()
     elif kind == 'pkm':

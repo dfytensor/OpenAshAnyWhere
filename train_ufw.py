@@ -34,6 +34,10 @@ from diag_dy_recall import KS, build_batches                      # noqa: E402
 
 def build_model(a, dev='cuda'):
     if a.model == 'gm6':
+        if getattr(a, 'ffn_inter', 0):
+            # 正对照（不是候选臂）：把稠密 FFN 加宽，活跃参数与 FLOPs 都超过 GM-6。只用来把稀疏臂的领先幅度换算成算力口径。
+            from train_dense_ctrl import DenseCtrl
+            return DenseCtrl(a.ffn_inter, init_seed=a.init_seed)
         from baseline_gdn_mem import FlaMemWrapper, build_gdn_ptr
         torch.manual_seed(a.init_seed)
         return FlaMemWrapper(build_gdn_ptr())
@@ -79,6 +83,9 @@ def main():
     ap.add_argument('--sest_rows', type=int, default=0)
     ap.add_argument('--lr_sest', type=float, default=3e-3)
     ap.add_argument('--num_experts', type=int, default=0)
+    ap.add_argument('--ffn_inter', type=int, default=0,
+                    help='model gm6 only: FFN intermediate width (0 = 2016, bit-identical to the default). > 2016 is a positive control '
+                         'that exceeds GM-6 in active params and FLOPs - never a candidate arm.')
     ap.add_argument('--pkm_layers', default='1,2,3,4')
     ap.add_argument('--pkm_side', type=int, default=512)
     ap.add_argument('--pkm_dv', type=int, default=512)
@@ -151,7 +158,7 @@ def main():
     n_tot = getattr(model, 'total_params', n_par)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.01, fused=(not DRY))
     log({'msg': 'model', 'model': a.model, 'gpu_params': n_par, 'total_params': n_tot,
-         'sest_rows': a.sest_rows, 'num_experts': a.num_experts,
+         'sest_rows': a.sest_rows, 'num_experts': a.num_experts, 'ffn_inter': a.ffn_inter,
          'pkm_cfg': (model.cfg if a.model == 'pkm' else None)})
 
     rpath = os.path.join(a.out, 'resume.pt')

@@ -18,7 +18,7 @@ fail() { echo "$NAME chain FAILED at $1 $(date '+%F %T')" >> "$ST"; exit 1; }
 
 until [ -f "$GO" ]; do sleep 120; done
 echo "$NAME go marker present $(date '+%F %T')" >> "$ST"
-if pgrep -f "[t]rain_ab.py|[t]rain_gdn160k.py|[t]rain_sest_scale.py|[t]rain_cm_moe|[t]rain_ufw.py" > /dev/null; then
+if pgrep -f "[t]rain_ab.py|[t]rain_gdn160k.py|[t]rain_sest_scale.py|[t]rain_cm_moe|[t]rain_ufw.py|[t]rain_dense_ctrl.py" > /dev/null; then
   echo "$NAME: another training process is alive - refusing" >> "$ST"; fail 0-precondition
 fi
 if ! git -c core.autocrlf=true -c core.filemode=false diff --quiet --ignore-cr-at-eol HEAD -- '*.py' '*.sh' 2>/dev/null; then
