@@ -1,0 +1,14 @@
+ufw_c supervisor: chain not running and not finished -> relaunch 2026-12-15 04:18:49
+ufw_c chain start 2026-12-15 04:18:49
+ufw_c go marker present 2026-12-15 04:18:49
+ufw_c supervisor: chain alive after relaunch 2026-12-15 04:18:53
+ufw_c source integrity gate passed (HEAD f15ef83) 2026-12-15 04:19:14
+ufw_c E: free 150375824 KB 2026-12-15 04:19:14
+ufw_c SMOKE start 2026-12-15 04:19:14
+ufw_c SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-15 04:26:43
+ufw_c attempt 1 start 2026-12-15 04:26:59
+ufw_c attempt 1 exit=0 2026-12-15 15:14:05
+ufw_c BPB start 2026-12-15 15:14:05
+ufw_c BPB exit=0 2026-12-15 15:16:52
+ufw_c summary exit=0 2026-12-15 15:16:52
+ufw_c chain DONE 2026-12-15 15:16:52

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "OpenASH: Softmax-Free Linear Attention, Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), and Context-Gated Pointer Copy (EST-PTR)"
+title: "OpenASH: Softmax-Free Linear Attention, Dual-Memory Delta Architecture (DMDA), Exact Slot Transition Tables (EST), Context-Gated Pointer Copy (EST-PTR), and SSD-Resident Product-Key Memory (OpenASH-SSD)"
 message: "If you use or build upon OpenASH (or any specific architecture version, operator, or experimental verdict in this repository), please cite the repository and specify the exact version ID and commit SHA as documented in VERSION_LINEAGE.md."
 type: software
 authors:
@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/dfytensor/OpenAshAnyWhere"
 url: "https://github.com/dfytensor/OpenAshAnyWhere"
 license: MIT
-date-released: "2026-12-13"
-version: "2026.12-est-gm6"
+date-released: "2026-12-15"
+version: "2026.12-ssd-pkm"
 keywords:
   - linear-attention
   - gated-deltanet
@@ -19,6 +19,12 @@ keywords:
   - pointer-network
   - language-modeling
   - flash-linear-attention
+  - product-key-memory
+  - memory-layer
+  - sparse-memory
+  - mixture-of-experts
+  - ssd-offloading
+  - ultra-fineweb
 references:
   - type: software
     title: "FLA: A Triton-Based Library for Hardware-Efficient Implementations of Linear Attention Mechanisms"
@@ -162,3 +168,48 @@ references:
         given-names: "David"
     year: 2019
     journal: "MAPL 2019"
+  - type: article
+    title: "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation"
+    authors:
+      - family-names: "Ansel"
+        given-names: "Jason"
+    year: 2024
+    journal: "ASPLOS 2024"
+  - type: article
+    title: "Large Memory Layers with Product Keys"
+    authors:
+      - family-names: "Lample"
+        given-names: "Guillaume"
+      - family-names: "Sablayrolles"
+        given-names: "Alexandre"
+      - family-names: "Ranzato"
+        given-names: "Marc'Aurelio"
+      - family-names: "Denoyer"
+        given-names: "Ludovic"
+      - family-names: "Jégou"
+        given-names: "Hervé"
+    year: 2019
+    journal: "NeurIPS 2019 (arXiv:1907.05242)"
+  - type: article
+    title: "Memory Layers at Scale"
+    authors:
+      - family-names: "Berges"
+        given-names: "Vincent-Pierre"
+      - family-names: "Oğuz"
+        given-names: "Barlas"
+      - family-names: "Haziza"
+        given-names: "Daniel"
+      - family-names: "Yih"
+        given-names: "Wen-tau"
+      - family-names: "Zettlemoyer"
+        given-names: "Luke"
+      - family-names: "Ghosh"
+        given-names: "Gargi"
+    year: 2025
+    journal: "ICML 2025 (arXiv:2412.09764)"
+  - type: software
+    title: "Ultra-FineWeb (OpenBMB/Ultra-FineWeb, Chinese subset ultrafineweb_zh) and MiniCPM5-1B-Base (OpenBMB/MiniCPM5-1B-Base)"
+    authors:
+      - affiliation: "OpenBMB"
+    year: 2026
+    repository-code: "https://www.modelscope.cn/organization/OpenBMB"
