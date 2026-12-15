@@ -1,0 +1,156 @@
+[fastdata] loaded flat cache in 23s (sha256 11s, file + loaded-tensor hashes verified): /mnt/e/OpenASH_loom/fastdata/stream_c25cb8320d35846f.pt (357442165 tokens)
+[ctrl_4096] FFN inter=4096 | params: 129,910,910 (122.62% of GM-6) | FFN MACs/token 47.19M (203.17% of GM-6) | disjoint 1-ep windows: 896000
+[ctrl_4096] step     1 | loss 10.21575 | lr 3.75e-07 | 42006 ms/step
+[ctrl_4096] step   200 | loss 5.36326 | lr 7.50e-05 | 349 ms/step
+[ctrl_4096] step   400 | loss 3.94033 | lr 1.50e-04 | 245 ms/step
+[ctrl_4096] step   600 | loss 3.78053 | lr 2.25e-04 | 210 ms/step
+[ctrl_4096] step   800 | loss 3.41027 | lr 3.00e-04 | 193 ms/step
+[ctrl_4096] step  1000 | loss 3.02064 | lr 3.00e-04 | 183 ms/step
+[ctrl_4096] step  1200 | loss 3.02225 | lr 3.00e-04 | 176 ms/step
+[ctrl_4096] step  1400 | loss 2.95305 | lr 3.00e-04 | 171 ms/step
+[ctrl_4096] step  1600 | loss 2.83663 | lr 2.99e-04 | 167 ms/step
+[ctrl_4096] step  1800 | loss 2.74345 | lr 2.99e-04 | 164 ms/step
+[ctrl_4096] step  2000 | loss 2.85068 | lr 2.99e-04 | 162 ms/step
+[ctrl_4096] step  2200 | loss 2.92303 | lr 2.98e-04 | 160 ms/step
+[ctrl_4096] step  2400 | loss 2.78017 | lr 2.98e-04 | 158 ms/step
+[ctrl_4096] step  2600 | loss 2.58114 | lr 2.97e-04 | 157 ms/step
+[ctrl_4096] step  2800 | loss 2.76382 | lr 2.96e-04 | 156 ms/step
+[ctrl_4096] step  3000 | loss 2.74903 | lr 2.96e-04 | 155 ms/step
+[ctrl_4096] step  3200 | loss 2.59168 | lr 2.95e-04 | 154 ms/step
+[ctrl_4096] step  3400 | loss 2.58798 | lr 2.94e-04 | 153 ms/step
+[ctrl_4096] step  3600 | loss 2.54246 | lr 2.93e-04 | 153 ms/step
+[ctrl_4096] step  3800 | loss 2.49825 | lr 2.92e-04 | 152 ms/step
+[ctrl_4096] step  4000 | loss 2.53971 | lr 2.91e-04 | 152 ms/step
+[ctrl_4096]   >> val @384 2.4436 (ppl 11.51) | @1024 2.3625 (ppl 10.62) | @2048 2.3301 (ppl 10.28)
+[ctrl_4096] step  4200 | loss 2.46319 | lr 2.90e-04 | 152 ms/step
+[ctrl_4096] step  4400 | loss 2.52614 | lr 2.88e-04 | 151 ms/step
+[ctrl_4096] step  4600 | loss 2.55496 | lr 2.87e-04 | 151 ms/step
+[ctrl_4096] step  4800 | loss 2.57319 | lr 2.86e-04 | 151 ms/step
+[ctrl_4096] step  5000 | loss 2.56994 | lr 2.84e-04 | 150 ms/step
+[ctrl_4096] step  5200 | loss 2.43194 | lr 2.83e-04 | 150 ms/step
+[ctrl_4096] step  5400 | loss 2.30180 | lr 2.81e-04 | 149 ms/step
+[ctrl_4096] step  5600 | loss 2.37535 | lr 2.80e-04 | 149 ms/step
+[ctrl_4096] step  5800 | loss 2.27779 | lr 2.78e-04 | 149 ms/step
+[ctrl_4096] step  6000 | loss 2.46617 | lr 2.76e-04 | 149 ms/step
+[ctrl_4096] step  6200 | loss 2.23582 | lr 2.75e-04 | 148 ms/step
+[ctrl_4096] step  6400 | loss 2.39924 | lr 2.73e-04 | 148 ms/step
+[ctrl_4096] step  6600 | loss 2.30746 | lr 2.71e-04 | 148 ms/step
+[ctrl_4096] step  6800 | loss 2.17295 | lr 2.69e-04 | 148 ms/step
+[ctrl_4096] step  7000 | loss 2.38120 | lr 2.67e-04 | 148 ms/step
+[ctrl_4096] step  7200 | loss 2.29290 | lr 2.65e-04 | 147 ms/step
+[ctrl_4096] step  7400 | loss 2.24631 | lr 2.63e-04 | 147 ms/step
+[ctrl_4096] step  7600 | loss 2.20304 | lr 2.60e-04 | 147 ms/step
+[ctrl_4096] step  7800 | loss 2.47242 | lr 2.58e-04 | 147 ms/step
+[ctrl_4096] step  8000 | loss 2.33209 | lr 2.56e-04 | 147 ms/step
+[ctrl_4096]   >> val @384 2.2904 (ppl 9.88) | @1024 2.1971 (ppl 9.00) | @2048 2.1617 (ppl 8.69)
+[ctrl_4096] step  8200 | loss 2.51670 | lr 2.54e-04 | 147 ms/step
+[ctrl_4096] step  8400 | loss 2.37069 | lr 2.51e-04 | 147 ms/step
+[ctrl_4096] step  8600 | loss 2.29663 | lr 2.49e-04 | 147 ms/step
+[ctrl_4096] step  8800 | loss 2.12867 | lr 2.46e-04 | 147 ms/step
+[ctrl_4096] step  9000 | loss 2.17455 | lr 2.44e-04 | 146 ms/step
+[ctrl_4096] step  9200 | loss 2.21988 | lr 2.41e-04 | 146 ms/step
+[ctrl_4096] step  9400 | loss 2.17719 | lr 2.39e-04 | 146 ms/step
+[ctrl_4096] step  9600 | loss 2.18384 | lr 2.36e-04 | 146 ms/step
+[ctrl_4096] step  9800 | loss 2.23217 | lr 2.33e-04 | 146 ms/step
+[ctrl_4096] step 10000 | loss 2.31373 | lr 2.31e-04 | 146 ms/step
+[ctrl_4096] step 10200 | loss 2.18152 | lr 2.28e-04 | 146 ms/step
+[ctrl_4096] step 10400 | loss 2.02396 | lr 2.25e-04 | 146 ms/step
+[ctrl_4096] step 10600 | loss 2.27085 | lr 2.22e-04 | 146 ms/step
+[ctrl_4096] step 10800 | loss 2.02100 | lr 2.20e-04 | 146 ms/step
+[ctrl_4096] step 11000 | loss 2.05061 | lr 2.17e-04 | 145 ms/step
+[ctrl_4096] step 11200 | loss 2.06881 | lr 2.14e-04 | 145 ms/step
+[ctrl_4096] step 11400 | loss 2.25364 | lr 2.11e-04 | 145 ms/step
+[ctrl_4096] step 11600 | loss 2.34140 | lr 2.08e-04 | 145 ms/step
+[ctrl_4096] step 11800 | loss 1.95821 | lr 2.05e-04 | 145 ms/step
+[ctrl_4096] step 12000 | loss 2.01779 | lr 2.02e-04 | 145 ms/step
+[ctrl_4096]   >> val @384 2.2032 (ppl 9.05) | @1024 2.1082 (ppl 8.23) | @2048 2.0737 (ppl 7.95)
+[ctrl_4096] step 12200 | loss 2.14030 | lr 1.99e-04 | 145 ms/step
+[ctrl_4096] step 12400 | loss 2.19047 | lr 1.96e-04 | 145 ms/step
+[ctrl_4096] step 12600 | loss 2.29011 | lr 1.93e-04 | 145 ms/step
+[ctrl_4096] step 12800 | loss 2.01513 | lr 1.90e-04 | 145 ms/step
+[ctrl_4096] step 13000 | loss 1.98135 | lr 1.87e-04 | 145 ms/step
+[ctrl_4096] step 13200 | loss 1.87498 | lr 1.84e-04 | 145 ms/step
+[ctrl_4096] step 13400 | loss 2.24217 | lr 1.81e-04 | 145 ms/step
+[ctrl_4096] step 13600 | loss 2.30632 | lr 1.77e-04 | 145 ms/step
+[ctrl_4096] step 13800 | loss 2.10286 | lr 1.74e-04 | 145 ms/step
+[ctrl_4096] step 14000 | loss 2.14936 | lr 1.71e-04 | 145 ms/step
+[ctrl_4096] step 14200 | loss 1.94611 | lr 1.68e-04 | 145 ms/step
+[ctrl_4096] step 14400 | loss 2.09289 | lr 1.65e-04 | 145 ms/step
+[ctrl_4096] step 14600 | loss 2.15279 | lr 1.62e-04 | 145 ms/step
+[ctrl_4096] step 14800 | loss 2.17272 | lr 1.59e-04 | 145 ms/step
+[ctrl_4096] step 15000 | loss 2.10054 | lr 1.56e-04 | 145 ms/step
+[ctrl_4096] step 15200 | loss 2.06573 | lr 1.53e-04 | 145 ms/step
+[ctrl_4096] step 15400 | loss 2.06877 | lr 1.49e-04 | 145 ms/step
+[ctrl_4096] step 15600 | loss 2.00729 | lr 1.46e-04 | 144 ms/step
+[ctrl_4096] step 15800 | loss 1.96502 | lr 1.43e-04 | 144 ms/step
+[ctrl_4096] step 16000 | loss 2.17334 | lr 1.40e-04 | 144 ms/step
+[ctrl_4096]   >> val @384 2.0885 (ppl 8.07) | @1024 1.9986 (ppl 7.38) | @2048 1.9636 (ppl 7.13)
+[ctrl_4096] step 16200 | loss 1.81624 | lr 1.37e-04 | 145 ms/step
+[ctrl_4096] step 16400 | loss 1.96168 | lr 1.34e-04 | 145 ms/step
+[ctrl_4096] step 16600 | loss 2.03647 | lr 1.31e-04 | 145 ms/step
+[ctrl_4096] step 16800 | loss 2.08986 | lr 1.28e-04 | 144 ms/step
+[ctrl_4096] step 17000 | loss 2.16132 | lr 1.25e-04 | 144 ms/step
+[ctrl_4096] step 17200 | loss 2.20485 | lr 1.22e-04 | 144 ms/step
+[ctrl_4096] step 17400 | loss 1.84093 | lr 1.19e-04 | 144 ms/step
+[ctrl_4096] step 17600 | loss 1.93090 | lr 1.16e-04 | 144 ms/step
+[ctrl_4096] step 17800 | loss 2.09921 | lr 1.13e-04 | 144 ms/step
+[ctrl_4096] step 18000 | loss 1.96227 | lr 1.10e-04 | 144 ms/step
+[ctrl_4096] step 18200 | loss 2.12790 | lr 1.08e-04 | 144 ms/step
+[ctrl_4096] step 18400 | loss 2.00225 | lr 1.05e-04 | 144 ms/step
+[ctrl_4096] step 18600 | loss 2.00977 | lr 1.02e-04 | 144 ms/step
+[ctrl_4096] step 18800 | loss 2.07429 | lr 9.93e-05 | 144 ms/step
+[ctrl_4096] step 19000 | loss 1.87869 | lr 9.66e-05 | 144 ms/step
+[ctrl_4096] step 19200 | loss 2.01718 | lr 9.39e-05 | 144 ms/step
+[ctrl_4096] step 19400 | loss 2.18022 | lr 9.13e-05 | 144 ms/step
+[ctrl_4096] step 19600 | loss 1.76810 | lr 8.87e-05 | 144 ms/step
+[ctrl_4096] step 19800 | loss 1.96157 | lr 8.62e-05 | 144 ms/step
+[ctrl_4096] step 20000 | loss 2.05755 | lr 8.36e-05 | 144 ms/step
+[ctrl_4096]   >> val @384 2.0146 (ppl 7.50) | @1024 1.9213 (ppl 6.83) | @2048 1.8871 (ppl 6.60)
+[ctrl_4096] step 20200 | loss 1.85616 | lr 8.12e-05 | 144 ms/step
+[ctrl_4096] step 20400 | loss 1.95360 | lr 7.88e-05 | 144 ms/step
+[ctrl_4096] step 20600 | loss 1.95157 | lr 7.64e-05 | 144 ms/step
+[ctrl_4096] step 20800 | loss 2.07641 | lr 7.41e-05 | 144 ms/step
+[ctrl_4096] step 21000 | loss 2.03751 | lr 7.18e-05 | 144 ms/step
+[ctrl_4096] step 21200 | loss 2.03578 | lr 6.95e-05 | 144 ms/step
+[ctrl_4096] step 21400 | loss 1.55977 | lr 6.74e-05 | 144 ms/step
+[ctrl_4096] step 21600 | loss 1.89187 | lr 6.52e-05 | 144 ms/step
+[ctrl_4096] step 21800 | loss 1.99149 | lr 6.32e-05 | 144 ms/step
+[ctrl_4096] step 22000 | loss 1.83136 | lr 6.11e-05 | 144 ms/step
+[ctrl_4096] step 22200 | loss 2.03801 | lr 5.92e-05 | 144 ms/step
+[ctrl_4096] step 22400 | loss 1.89015 | lr 5.73e-05 | 144 ms/step
+[ctrl_4096] step 22600 | loss 2.01955 | lr 5.54e-05 | 144 ms/step
+[ctrl_4096] step 22800 | loss 1.95842 | lr 5.36e-05 | 144 ms/step
+[ctrl_4096] step 23000 | loss 2.00303 | lr 5.19e-05 | 144 ms/step
+[ctrl_4096] step 23200 | loss 1.81909 | lr 5.02e-05 | 144 ms/step
+[ctrl_4096] step 23400 | loss 1.83014 | lr 4.86e-05 | 144 ms/step
+[ctrl_4096] step 23600 | loss 1.85334 | lr 4.71e-05 | 144 ms/step
+[ctrl_4096] step 23800 | loss 1.84511 | lr 4.56e-05 | 144 ms/step
+[ctrl_4096] step 24000 | loss 1.93100 | lr 4.42e-05 | 144 ms/step
+[ctrl_4096]   >> val @384 1.9873 (ppl 7.30) | @1024 1.8961 (ppl 6.66) | @2048 1.8615 (ppl 6.43)
+[ctrl_4096] step 24200 | loss 2.07359 | lr 4.28e-05 | 144 ms/step
+[ctrl_4096] step 24400 | loss 1.93708 | lr 4.15e-05 | 144 ms/step
+[ctrl_4096] step 24600 | loss 1.93669 | lr 4.03e-05 | 144 ms/step
+[ctrl_4096] step 24800 | loss 1.94267 | lr 3.91e-05 | 144 ms/step
+[ctrl_4096] step 25000 | loss 1.97297 | lr 3.80e-05 | 144 ms/step
+[ctrl_4096] step 25200 | loss 2.02723 | lr 3.70e-05 | 144 ms/step
+[ctrl_4096] step 25400 | loss 2.18706 | lr 3.60e-05 | 144 ms/step
+[ctrl_4096] step 25600 | loss 1.87645 | lr 3.52e-05 | 144 ms/step
+[ctrl_4096] step 25800 | loss 2.09479 | lr 3.43e-05 | 144 ms/step
+[ctrl_4096] step 26000 | loss 1.93618 | lr 3.36e-05 | 144 ms/step
+[ctrl_4096] step 26200 | loss 2.10257 | lr 3.29e-05 | 144 ms/step
+[ctrl_4096] step 26400 | loss 2.05875 | lr 3.23e-05 | 143 ms/step
+[ctrl_4096] step 26600 | loss 2.12716 | lr 3.18e-05 | 143 ms/step
+[ctrl_4096] step 26800 | loss 1.79420 | lr 3.13e-05 | 143 ms/step
+[ctrl_4096] step 27000 | loss 2.09235 | lr 3.09e-05 | 143 ms/step
+[ctrl_4096] step 27200 | loss 1.99805 | lr 3.06e-05 | 143 ms/step
+[ctrl_4096] step 27400 | loss 1.98254 | lr 3.03e-05 | 143 ms/step
+[ctrl_4096] step 27600 | loss 1.77166 | lr 3.01e-05 | 143 ms/step
+[ctrl_4096] step 27800 | loss 1.81310 | lr 3.00e-05 | 143 ms/step
+[ctrl_4096] step 28000 | loss 2.01484 | lr 3.00e-05 | 143 ms/step
+[ctrl_4096]   >> val @384 1.9806 (ppl 7.25) | @1024 1.8885 (ppl 6.61) | @2048 1.8531 (ppl 6.38)
+[ctrl_4096]   >> recall gap= 32 | rep 1.104 / fresh 3.175 -> gain +2.072
+[ctrl_4096]   >> recall gap= 64 | rep 1.163 / fresh 3.258 -> gain +2.096
+[ctrl_4096]   >> recall gap=128 | rep 1.257 / fresh 3.210 -> gain +1.952
+[ctrl_4096]   >> recall gap=256 | rep 1.467 / fresh 3.271 -> gain +1.804
+[ctrl_4096]   >> recall gap=384 | rep 1.542 / fresh 3.198 -> gain +1.656
+[ctrl_4096] DONE | peak VRAM 8.96 GB | 143.5 ms/step | final ppl 7.25 / 6.61 / 6.38 | recall +1.916

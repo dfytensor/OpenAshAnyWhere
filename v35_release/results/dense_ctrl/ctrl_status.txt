@@ -1,0 +1,16 @@
+ctrl chain start 2026-12-15 15:18:15
+ctrl go marker present 2026-12-15 15:18:15
+ctrl source integrity gate passed (HEAD d99b78c) 2026-12-15 15:19:11
+ctrl E: free 119624908 KB 2026-12-15 15:19:11
+ctrl ctrl_2016_sanity attempt 1 start (FFN inter=2016) 2026-12-15 15:19:11
+ctrl ctrl_2016_sanity attempt 1 exit=0 2026-12-15 15:21:34
+PASS reproduction step 1: cm_0 10.21271 | ctrl_2016 10.21271 | |d| = 0.00e+00
+PASS reproduction step 200: cm_0 5.44491 | ctrl_2016 5.44491 | |d| = 0.00e+00
+REPRODUCTION GATE PASS
+ctrl ctrl_3072 attempt 1 start (FFN inter=3072) 2026-12-15 15:21:35
+ctrl ctrl_3072 attempt 1 exit=0 2026-12-15 16:26:36
+ctrl ctrl_4096 attempt 1 start (FFN inter=4096) 2026-12-15 16:26:36
+ctrl ctrl_4096 attempt 1 exit=0 2026-12-15 17:34:52
+ctrl VERDICT start 2026-12-15 17:34:52
+ctrl VERDICT exit=0 2026-12-15 17:34:52
+ctrl chain DONE 2026-12-15 17:34:52
