@@ -1,0 +1,32 @@
+=== UFW-1 Mechanical Verdict (A: GM-6 dense vs C: GM-6 + equal-FLOPs PKM 643M) ===
+A: active=105,949,310 total=105,949,310 | full points=9
+C: active=105,986,182 total=642,857,094 | full points=9 | killed=None
+
+=== Final Full Eval (step 208,176, 2.56B tokens) ===
+  A (gm6): ppl 21.5932 / 19.5005 / 19.2694 | recall +3.5257
+  C (pkm): ppl 20.4738 / 18.4693 / 18.2968 | recall +3.4510
+  Delta  : -5.18% / -5.29% / -5.05% (mean -5.17%) | recall -0.0748
+
+=== Scaling Trend Along Data (C / A - 1 at common full steps) ===
+  step  25,000 (0.31B): A 32.878 / C 32.673 | d384  -0.62% | d1024  -0.58% | d2048  -0.58%
+  step  50,000 (0.61B): A 28.620 / C 28.165 | d384  -1.59% | d1024  -1.91% | d2048  -1.80%
+  step  75,000 (0.92B): A 26.506 / C 25.698 | d384  -3.05% | d1024  -3.17% | d2048  -2.95%
+  step 100,000 (1.23B): A 25.022 / C 24.077 | d384  -3.78% | d1024  -3.73% | d2048  -3.56%
+  step 125,000 (1.54B): A 23.753 / C 22.737 | d384  -4.28% | d1024  -4.38% | d2048  -4.24%
+  step 150,000 (1.84B): A 22.746 / C 21.726 | d384  -4.48% | d1024  -4.53% | d2048  -4.39%
+  step 175,000 (2.15B): A 22.026 / C 20.975 | d384  -4.77% | d1024  -4.98% | d2048  -4.75%
+  step 200,000 (2.46B): A 21.660 / C 20.574 | d384  -5.01% | d1024  -5.24% | d2048  -4.92%
+  step 208,176 (2.56B): A 21.593 / C 20.474 | d384  -5.18% | d1024  -5.29% | d2048  -5.05%
+
+=== Final PKM Key Health ===
+  L1: active_k 512/512 (ent 0.999/0.999) | uniq 173774/3145728 max_row 0.0004 | out/h 0.2392 | ||Wo|| 46.611
+  L2: active_k 512/512 (ent 0.999/0.999) | uniq 207722/3145728 max_row 0.0003 | out/h 0.2828 | ||Wo|| 49.042
+  L3: active_k 512/512 (ent 0.999/0.999) | uniq 226458/3145728 max_row 0.0004 | out/h 0.2806 | ||Wo|| 52.339
+  L4: active_k 512/512 (ent 0.997/0.996) | uniq 240109/3145728 max_row 0.0004 | out/h 0.1413 | ||Wo|| 56.232
+
+=== Criteria ===
+  [1] Quality (d384 <= -2.0% & dmean <= -1.5%): PASS (d384=-5.18%, dmean=-5.17%)
+  [2] Recall  (drec >= -0.05)                 : FAIL (drec=-0.0748)
+  [3] Key health (act >= 50% & ent >= 0.65)  : PASS (act=100.0%, ent=0.998)
+
+OVERALL VERDICT: FAIL
