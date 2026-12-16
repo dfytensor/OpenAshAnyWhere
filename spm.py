@@ -29,13 +29,18 @@ import torch.nn.functional as F
 
 
 class GpuSparseTable:
-    """常驻 GPU（或 CPU）的稀疏更新值表 + 精确的逐行 Adam（只更新被取到的行；逐行步数做偏差校正）。"""
+    """常驻 GPU（或 CPU）的稀疏更新值表 + 精确的逐行 Adam（只更新被取到的行；逐行步数做偏差校正）。
 
-    def __init__(self, num_rows, row_dim, init_std=0.02, device='cuda', seed=2024):
+    state_dtype：一阶 / 二阶矩的存储精度。'fp32'（默认）每个值参数占 12 GB/十亿；'bf16' 占 8 GB/十亿，
+    用于把更大的表装进显存。V 始终保持 fp32（微小更新必须精确累加）；矩在参与计算时升回 fp32，写回时才降精度。
+    """
+
+    def __init__(self, num_rows, row_dim, init_std=0.02, device='cuda', seed=2024, state_dtype='fp32'):
         g = torch.Generator(device='cpu').manual_seed(seed)
+        self.state_dtype = torch.bfloat16 if str(state_dtype) == 'bf16' else torch.float32
         self.V = (torch.randn(num_rows, row_dim, generator=g) * init_std).to(device)
-        self.m = torch.zeros_like(self.V)
-        self.v = torch.zeros_like(self.V)
+        self.m = torch.zeros(num_rows, row_dim, dtype=self.state_dtype, device=device)
+        self.v = torch.zeros(num_rows, row_dim, dtype=self.state_dtype, device=device)
         self.row_step = torch.zeros(num_rows, dtype=torch.int32, device=device)
         self._pending = []
         self._anchor = torch.zeros(1, device=device, requires_grad=True)
@@ -79,12 +84,12 @@ class GpuSparseTable:
             n_ = g.norm(dim=1, keepdim=True)
             g = torch.where(n_ > grad_clip, g * (grad_clip / n_.clamp(min=1e-12)), g)
         t = (self.row_step.index_select(0, u) + 1).float().unsqueeze(1)
-        m = self.m.index_select(0, u).mul_(beta1).add_(g, alpha=1.0 - beta1)
-        v = self.v.index_select(0, u).mul_(beta2).addcmul_(g, g, value=1.0 - beta2)
+        m = self.m.index_select(0, u).float().mul_(beta1).add_(g, alpha=1.0 - beta1)
+        v = self.v.index_select(0, u).float().mul_(beta2).addcmul_(g, g, value=1.0 - beta2)
         upd = (m / (1.0 - beta1 ** t)) / ((v / (1.0 - beta2 ** t)).sqrt_().add_(eps))
         self.V.index_add_(0, u, upd, alpha=-lr)
-        self.m.index_copy_(0, u, m)
-        self.v.index_copy_(0, u, v)
+        self.m.index_copy_(0, u, m.to(self.state_dtype))
+        self.v.index_copy_(0, u, v.to(self.state_dtype))
         self.row_step.index_add_(0, u, torch.ones_like(u, dtype=torch.int32))
         return int(u.numel())
 
@@ -94,10 +99,10 @@ class GpuSparseTable:
 
     def load_state(self, st):
         with torch.no_grad():
-            self.V.copy_(st['V'].to(self.V.device))
-            self.m.copy_(st['m'].to(self.V.device))
-            self.v.copy_(st['v'].to(self.V.device))
-            self.row_step.copy_(st['row_step'].to(self.V.device))
+            self.V.copy_(st['V'].to(device=self.V.device, dtype=self.V.dtype))
+            self.m.copy_(st['m'].to(device=self.V.device, dtype=self.m.dtype))
+            self.v.copy_(st['v'].to(device=self.V.device, dtype=self.v.dtype))
+            self.row_step.copy_(st['row_step'].to(device=self.V.device, dtype=self.row_step.dtype))
 
     def export_ssd_bin(self, path):
         """bf16 裸文件，每行 row_dim × 2 字节，连续存放（供推理期按页异步预取）。"""
@@ -148,7 +153,7 @@ class ProductKeyMemory(nn.Module):
       y = W_o(silu(W_g(hn)) ⊙ Σ p_j V[row_j])，W_o 零初始化（第 0 步恒等）。
     """
 
-    def __init__(self, hidden_size=768, n_side=512, d_half=128, d_v=512, k=8, device='cuda', seed=2024):
+    def __init__(self, hidden_size=768, n_side=512, d_half=128, d_v=512, k=8, device='cuda', seed=2024, state_dtype='fp32'):
         super().__init__()
         self.n_side, self.d_half, self.d_v, self.k = int(n_side), int(d_half), int(d_v), int(k)
         self.norm = RMSNorm(hidden_size)
@@ -169,7 +174,7 @@ class ProductKeyMemory(nn.Module):
         nn.init.normal_(self.W_g.weight, mean=0.0, std=hidden_size ** -0.5)
         self.W_o = nn.Linear(self.d_v, hidden_size, bias=False)
         nn.init.zeros_(self.W_o.weight)
-        self.table = GpuSparseTable(self.n_side * self.n_side, self.d_v, device=device, seed=seed)
+        self.table = GpuSparseTable(self.n_side * self.n_side, self.d_v, device=device, seed=seed, state_dtype=state_dtype)
         self._qbuf = None
         self._stat_buf = None                                          # 打开时收集评估期利用率统计
         self._last_batch_stat = None                                   # 训练前向暂存本批统计，步后更新 buffer
@@ -295,14 +300,14 @@ class GDNPKMWrapper(nn.Module):
     """
 
     def __init__(self, layers=(1, 2, 3, 4), n_side=512, d_half=128, d_v=512, k=8,
-                 shrink_ffn=1536, init_seed=2024, device='cuda'):
+                 shrink_ffn=1536, init_seed=2024, device='cuda', opt_dtype='fp32'):
         super().__init__()
         from baseline_gdn_mem import build_gdn_ptr
         from cm_moe_v2 import _shrink_layer_mlp_to
         torch.manual_seed(init_seed)
         self.model = build_gdn_ptr()
         self.cfg = {'layers': list(layers), 'n_side': int(n_side), 'd_half': int(d_half),
-                    'd_v': int(d_v), 'k': int(k), 'shrink_ffn': int(shrink_ffn)}
+                    'd_v': int(d_v), 'k': int(k), 'shrink_ffn': int(shrink_ffn), 'opt_dtype': str(opt_dtype)}
         self.mems = []
         self.wraps = []
         blocks = self.model.model.layers
@@ -311,7 +316,8 @@ class GDNPKMWrapper(nn.Module):
                 _shrink_layer_mlp_to(blocks[li], shrink_ffn, init_seed + 5003 + n_)
             with torch.random.fork_rng():
                 torch.manual_seed(init_seed + 6007 + n_)
-                mem = ProductKeyMemory(768, n_side, d_half, d_v, k, device=device, seed=init_seed + 7001 + n_)
+                mem = ProductKeyMemory(768, n_side, d_half, d_v, k, device=device, seed=init_seed + 7001 + n_,
+                                       state_dtype=opt_dtype)
             w = _LayerWithPKM(blocks[li], mem)
             blocks[li] = w
             self.mems.append(mem)

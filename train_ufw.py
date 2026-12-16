@@ -51,7 +51,8 @@ def build_model(a, dev='cuda'):
         from spm import GDNPKMWrapper
         layers = tuple(int(x) for x in a.pkm_layers.split(',') if x.strip())
         return GDNPKMWrapper(layers=layers, n_side=a.pkm_side, d_half=128, d_v=a.pkm_dv, k=a.pkm_k,
-                             shrink_ffn=a.pkm_shrink, init_seed=a.init_seed, device=dev)
+                             shrink_ffn=a.pkm_shrink, init_seed=a.init_seed, device=dev,
+                             opt_dtype=getattr(a, 'pkm_opt_dtype', 'fp32'))
     raise ValueError(a.model)
 
 
@@ -91,6 +92,8 @@ def main():
     ap.add_argument('--pkm_dv', type=int, default=512)
     ap.add_argument('--pkm_k', type=int, default=8)
     ap.add_argument('--pkm_shrink', type=int, default=1536)
+    ap.add_argument('--pkm_opt_dtype', choices=['fp32', 'bf16'], default='fp32',
+                    help='storage precision of the table Adam moments (V stays fp32); bf16 = 8 GB per 1e9 values instead of 12')
     ap.add_argument('--lr_pkm', type=float, default=1e-3)
     ap.add_argument('--token_dir', default='/mnt/f/OpenASH_data/ufw_zh_tokens')
     ap.add_argument('--train_parts', default='1-9')

@@ -13,4 +13,7 @@ PASS 4c. stats reporting across all 4 layers        L1 active_k1=338/512 ent=0.8
 PASS 4d. table state save/load roundtrip            
 PASS 5. SSD reader (direct=False) == V.bfloat16()   bytes=262144
 PASS 5. SSD reader (direct=True ) == V.bfloat16()   bytes=262144
+PASS 6a. bf16 moments vs fp32 moments (400 steps)   rel err of learned updates 3.13e-03
+PASS 6b. bf16 state roundtrip -> next steps bitwise equal 
+PASS 6c. fp32 -> bf16 resume (200 + 200 steps) vs all-fp32 rel err 2.02e-03
 SPM UNIT TEST PASS

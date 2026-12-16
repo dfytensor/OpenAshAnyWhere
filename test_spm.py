@@ -180,5 +180,46 @@ with tempfile.TemporaryDirectory(dir='/tmp') as td:
         finally:
             rd.close()
 
+# 6. 矩存储精度：bf16 矩 vs fp32 矩——同一串稀疏梯度、400 步逐行 Adam 后，学到的更新量相对偏差；
+#    以及跨精度的续训往返（保存 / 加载后下一步逐位相同）
+torch.manual_seed(4321)
+N_STEPS, ROWS_, DIM_ = 400, 512, 64
+_g = torch.Generator().manual_seed(99)
+sched = []
+for s_ in range(N_STEPS):
+    sched.append((torch.randint(0, ROWS_, (96,), generator=_g),
+                  torch.randn(96, DIM_, generator=_g) * 0.05 * (0.3 + 0.7 * s_ / N_STEPS)))
+
+
+def _run_tbl(state_dtype, lo, hi, tbl=None):
+    tbl = GpuSparseTable(ROWS_, DIM_, init_std=0.05, device='cpu', seed=7, state_dtype=state_dtype) if tbl is None else tbl
+    for idx, grad in sched[lo:hi]:
+        tbl.zero_grad()
+        (tbl.gather(idx) * grad).sum().backward()
+        tbl.step(lr=1e-2)
+    return tbl
+
+
+V0 = GpuSparseTable(ROWS_, DIM_, init_std=0.05, device='cpu', seed=7, state_dtype='fp32').V
+t32 = _run_tbl('fp32', 0, N_STEPS)
+t16 = _run_tbl('bf16', 0, N_STEPS)
+learned32 = t32.V - V0
+rel = float((t16.V - t32.V).norm() / learned32.norm())
+check('6a. bf16 moments vs fp32 moments (400 steps)', rel <= 0.03 and t16.m.dtype == torch.bfloat16 and t16.V.dtype == torch.float32,
+      'rel err of learned updates %.2e' % rel)
+half16 = _run_tbl('bf16', 0, 200)
+clone = GpuSparseTable(ROWS_, DIM_, init_std=0.05, device='cpu', seed=1, state_dtype='bf16')
+clone.load_state(half16.state())
+a_ = _run_tbl('bf16', 200, 260, tbl=half16)
+b_ = _run_tbl('bf16', 200, 260, tbl=clone)
+check('6b. bf16 state roundtrip -> next steps bitwise equal', torch.equal(a_.V, b_.V) and torch.equal(a_.m, b_.m))
+half32 = _run_tbl('fp32', 0, 200)
+mix = GpuSparseTable(ROWS_, DIM_, init_std=0.05, device='cpu', seed=1, state_dtype='bf16')
+mix.load_state(half32.state())
+mix = _run_tbl('bf16', 200, N_STEPS, tbl=mix)
+rel_mix = float((mix.V - t32.V).norm() / learned32.norm())
+check('6c. fp32 -> bf16 resume (200 + 200 steps) vs all-fp32', rel_mix <= 0.03 and mix.m.dtype == torch.bfloat16,
+      'rel err %.2e' % rel_mix)
+
 print('SPM UNIT TEST %s' % ('PASS' if ok else 'FAIL'))
 sys.exit(0 if ok else 1)
