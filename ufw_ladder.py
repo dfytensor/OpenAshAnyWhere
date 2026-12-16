@@ -123,8 +123,14 @@ def main():
         p('=== log-linear fit over finished PKM arms: gain384 = a + b * log2(values) ===')
         p('  points: ' + ', '.join('%s(%.0fM: %+.2f%%)' % (n_, v / 1e6, g) for v, g, n_ in sp))
         p('  slope b = %+.2f percentage points of ppl per doubling of table size' % b)
-        mono = all(sp[i][1] >= sp[i + 1][1] for i in range(len(sp) - 1))
-        p('  monotone (more values -> gain not smaller): %s' % ('YES' if mono else 'NO'))
+        by_size = {}
+        for v, g, _n in pts:
+            by_size.setdefault(v, []).append(g)
+        sizes = sorted(by_size)
+        mean_g = {v: sum(by_size[v]) / len(by_size[v]) for v in sizes}
+        mono = all(mean_g[sizes[i]] >= mean_g[sizes[i + 1]] for i in range(len(sizes) - 1))
+        p('  per size (mean over seeds): ' + ', '.join('%.0fM: %+.2f%%' % (v / 1e6, mean_g[v]) for v in sizes))
+        p('  monotone across sizes (more values -> gain not smaller): %s' % ('YES' if mono else 'NO'))
     txt = '\n'.join(lines)
     print(txt)
     if a.out:
