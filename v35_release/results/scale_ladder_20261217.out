@@ -1,0 +1,20 @@
+=== SSD-capacity scaling ladder (all gains vs dense GM-6 "A", paired on the same steps / data order) ===
+A (ufw_a): 105,949,310 params | final step 208,176 | ppl 21.593 / 19.500 / 19.269 | recall mean +3.526
+
+run       |     values |    x_C | moments |            status | gain384   g1024   g2048 |   gmean | d_recall | BPB
+ufw_s256  | 134,217,728 |   0.25 | fp32    |             final |   -3.46%   -3.29%   -3.28% |   -3.34% |   -0.025 | 1.3035
+ufw_c     | 536,870,912 |   1.00 | fp32    |             final |   -6.10%   -6.19%   -6.03% |   -6.11% |   -0.067 | 1.2891
+ufw_c2    | 536,870,912 |   1.00 | fp32    |             final |   -5.18%   -5.29%   -5.05% |   -5.17% |   -0.075 | 1.2942
+ufw_b640  | 838,860,800 |   1.56 | fp32    |             final |   -7.08%   -7.29%   -6.99% |   -7.12% |   -0.043 | 1.2851
+ufw_b800  | (no log yet)
+
+=== pre-registered step criteria (final-step gains only; gain = signed ppl change, negative = better) ===
+  S256: D = improvement(C) - improvement(S256) >= 1.5 PASS  (D = 2.64 -> table size matters (not saturated))
+  UFW_B640: E = gain(UFW_B640) - gain(C) <= -0.4 PASS  (E = -0.97 -> bigger table is better)
+  UFW_B800: pending
+
+=== log-linear fit over finished PKM arms: gain384 = a + b * log2(values) ===
+  points: ufw_s256(134M: -3.46%), ufw_c(537M: -6.10%), ufw_c2(537M: -5.18%), ufw_b640(839M: -7.08%)
+  slope b = -1.27 percentage points of ppl per doubling of table size
+  per size (mean over seeds): 134M: -3.46%, 537M: -5.64%, 839M: -7.08%
+  monotone across sizes (more values -> gain not smaller): YES
