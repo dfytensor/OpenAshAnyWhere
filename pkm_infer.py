@@ -39,6 +39,8 @@ class StatefulDecoder:
 
     def _head(self, h, ids, ptr_state):
         lg = self.core.lm_head(h)
+        if getattr(self.core, 'ptr_off', False):
+            return lg, ptr_state
         return self.core.est_ptr(h, lg, ids, ptr_state=ptr_state, need_state=True)
 
     @torch.no_grad()
@@ -139,6 +141,9 @@ def main():
     ap.add_argument('--warmup', type=int, default=32)
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--fp32', action='store_true', help='no bf16 autocast (numerics reference for --check)')
+    ap.add_argument('--no_pkm', action='store_true', help='--check diagnostics: switch the PKM layers off')
+    ap.add_argument('--no_ptr', action='store_true', help='--check diagnostics: switch the EST-PTR pointer head off')
     ap.add_argument('--tag', default='')
     a = ap.parse_args()
 
@@ -150,7 +155,12 @@ def main():
     io_stats = [] if a.source == 'ssd' else None
     model, cfg, readers = build_for_inference(a.run, a.source, ssd_dir=a.ssd_dir, workers=a.workers,
                                               direct=(not a.no_direct), io_stats=io_stats)
-    dec = StatefulDecoder(model)
+    if a.no_pkm:
+        for w_ in model.wraps:
+            w_.mem_off = True
+    if a.no_ptr:
+        model.model.ptr_off = True
+    dec = StatefulDecoder(model, autocast=(not a.fp32))
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
 
@@ -181,6 +191,7 @@ def main():
     step_logits = torch.stack(steps, dim=1)                        # [1, gen, V]
 
     res = {'run': os.path.basename(a.run.rstrip('/')), 'source': a.source, 'direct': (a.source != 'ssd') or (not a.no_direct),
+           'autocast_bf16': (not a.fp32), 'no_pkm': a.no_pkm, 'no_ptr': a.no_ptr,
            'pkm_cfg': cfg,
            'total_params': 105_691_270 + 0, 'prompt_len': a.prompt_len, 'gen': a.gen,
            'prefill_s': round(t_prefill, 4), 'prefill_tok_per_s': round(a.prompt_len / t_prefill, 1),
@@ -201,6 +212,8 @@ def main():
         d = (step_logits - ref).abs()
         res['check_max_abs'] = float(d.max())
         res['check_mean_abs'] = float(d.mean())
+        res['check_frac_gt'] = {'0.5': round(float((d > 0.5).float().mean()), 5), '1': round(float((d > 1.0).float().mean()), 5),
+                                '2': round(float((d > 2.0).float().mean()), 5)}
         res['check_argmax_agree'] = '%d/%d' % (int((step_logits.argmax(-1) == ref.argmax(-1)).sum()), a.gen)
         res['gen_sha8'] = hashlib.sha256(torch.tensor(gen, dtype=torch.int64).numpy().tobytes()).hexdigest()[:8]
 

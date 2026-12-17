@@ -43,7 +43,8 @@ def build_model(a, dev='cuda'):
         return FlaMemWrapper(build_gdn_ptr())
     if a.model == 'sest':
         from gdn_sest import GDNSESTWrapper
-        return GDNSESTWrapper(sest_rows=a.sest_rows, row_dim=128, inject_layer=1, init_seed=a.init_seed)
+        return GDNSESTWrapper(sest_rows=a.sest_rows, row_dim=128, inject_layer=1, init_seed=a.init_seed,
+                              shrink_ffn=getattr(a, 'sest_shrink', 0))
     if a.model == 'cm3':
         from cm_moe_v3 import GDNCMMoEV3Wrapper
         return GDNCMMoEV3Wrapper(num_experts=a.num_experts, shared_inter=1024, expert_inter=1024, init_seed=a.init_seed)
@@ -82,6 +83,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', choices=['gm6', 'sest', 'cm3', 'pkm'], required=True)
     ap.add_argument('--sest_rows', type=int, default=0)
+    ap.add_argument('--sest_shrink', type=int, default=0,
+                    help='model sest: shrink the layer-1 FFN from 2016 to this width so that active params stay <= GM-6 (0 = no shrink)')
     ap.add_argument('--lr_sest', type=float, default=3e-3)
     ap.add_argument('--num_experts', type=int, default=0)
     ap.add_argument('--ffn_inter', type=int, default=0,
@@ -161,7 +164,7 @@ def main():
     n_tot = getattr(model, 'total_params', n_par)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.01, fused=(not DRY))
     log({'msg': 'model', 'model': a.model, 'gpu_params': n_par, 'total_params': n_tot,
-         'sest_rows': a.sest_rows, 'num_experts': a.num_experts, 'ffn_inter': a.ffn_inter,
+         'sest_rows': a.sest_rows, 'sest_shrink': a.sest_shrink, 'num_experts': a.num_experts, 'ffn_inter': a.ffn_inter,
          'pkm_cfg': (model.cfg if a.model == 'pkm' else None)})
 
     rpath = os.path.join(a.out, 'resume.pt')

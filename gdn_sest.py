@@ -46,10 +46,15 @@ class GDNSESTWrapper(nn.Module):
 
     def __init__(self, sest_rows: int = 0, row_dim: int = 128, inject_layer: int = 1,
                  init_seed: int = 2024, sest_dropout: float = 0.0, storage_dtype=torch.bfloat16,
-                 alloc_table: bool = True):
+                 alloc_table: bool = True, shrink_ffn: int = 0):
         super().__init__()
         torch.manual_seed(init_seed)
         self.model = build_gdn_ptr()
+        self.shrink_ffn = int(shrink_ffn)
+        if self.shrink_ffn > 0:
+            # 把第 1 层的 FFN 从 2016 缩到 shrink_ffn，抵掉融合块多出的激活参数，使总激活参数 <= GM-6（0 = 不缩，阶段一原样）
+            from cm_moe_v2 import _shrink_layer_mlp_to
+            _shrink_layer_mlp_to(self.model.model.layers[1], self.shrink_ffn, init_seed + 1301)
         self.sest_rows = int(sest_rows)
         self.row_dim = int(row_dim)
         self.inject_layer = int(inject_layer)

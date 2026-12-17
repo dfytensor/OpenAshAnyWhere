@@ -77,7 +77,8 @@ def eval_ufw_dir(out_dir, docs):
         m = GDNCMMoEV3Wrapper(num_experts=mdl['num_experts'], shared_inter=1024, expert_inter=1024).cuda()
     elif kind == 'sest':
         from gdn_sest import GDNSESTWrapper
-        m = GDNSESTWrapper(sest_rows=mdl['sest_rows'], row_dim=128, inject_layer=1).cuda()
+        m = GDNSESTWrapper(sest_rows=mdl['sest_rows'], row_dim=128, inject_layer=1,
+                           shrink_ffn=int(mdl.get('sest_shrink') or 0)).cuda()
         st = torch.load(os.path.join(out_dir, 'resume.pt'), map_location='cpu', weights_only=True)
         m.sest_table.weight.copy_(st['sest_table'][0])
     else:
