@@ -1,0 +1,99 @@
+=== ufw_e16 : go marker set 10:29:32 ===
+tick 1  10:29:32
+tick 2  10:31:39
+tick 3  10:33:39
+tick 4  10:35:39
+tick 5  10:37:39
+tick 6  10:39:39
+tick 7  10:41:39
+tick 8  10:43:39
+tick 9  10:45:40
+tick 10  10:47:40
+tick 11  10:49:40
+tick 12  10:51:40
+tick 13  10:53:40
+tick 14  10:55:40
+tick 15  10:57:41
+tick 16  10:59:41
+tick 17  11:01:41
+tick 18  11:03:41
+tick 19  11:05:41
+tick 20  11:07:42
+tick 21  11:09:42
+tick 22  11:11:43
+tick 23  11:13:43
+tick 24  11:15:43
+tick 25  11:17:43
+tick 26  11:19:43
+tick 27  11:21:43
+tick 28  11:23:44
+tick 29  11:25:44
+tick 30  11:27:44
+tick 31  11:29:44
+tick 32  11:31:44
+tick 33  11:33:44
+tick 34  11:35:45
+tick 35  11:37:45
+tick 36  11:39:45
+tick 37  11:41:45
+tick 38  11:43:45
+tick 39  11:45:45
+tick 40  11:47:46
+tick 41  11:49:46
+tick 42  11:51:46
+=== ufw_e16 status (tail) 11:53:46 ===
+ufw_e16 supervisor: chain not running and not finished -> relaunch 2026-12-17 10:29:35
+ufw_e16 chain start 2026-12-17 10:29:35
+ufw_e16 go marker present 2026-12-17 10:29:35
+ufw_e16 supervisor: chain alive after relaunch 2026-12-17 10:29:39
+ufw_e16 source integrity gate passed (HEAD 0011003) 2026-12-17 10:30:03
+ufw_e16 E: free 64138204 KB 2026-12-17 10:30:03
+ufw_e16 SMOKE start 2026-12-17 10:30:03
+ufw_e16 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-17 10:36:50
+ufw_e16 attempt 1 start 2026-12-17 10:37:05
+ufw_e16 attempt 1 exit=0 2026-12-17 11:52:35
+ufw_e16 BPB start 2026-12-17 11:52:35
+ufw_e16 BPB exit=1 2026-12-17 11:53:37
+ufw_e16 summary exit=0 2026-12-17 11:53:37
+ufw_e16 chain DONE 2026-12-17 11:53:37
+=== ufw_e16 summary ===
+run ufw_e16 | model pkm | gpu params 105,986,182 | total params 642,857,094
+data: train parts [1, 2, 3, 4, 5, 6, 7, 8, 9] = 5,129,477,934 tokens (13,323,315 windows) | val part 10 | steps 208176
+progress: step 25,000 / 208,176 (12.0%) | 175 ms/step | 70k tok/s | since first record 1.2 h | remaining 8.9 h
+
+=== full evaluations (held-out part 10) ===
+     step      tokens |  ppl@384    @1024    @2048 |  recall | gaps 32/64/128/256/384
+
+=== quick @384 ppl along the run (every 5000 steps) ===
+  step    5,000   54.31  12-17 10:53
+  step   10,000   41.46  12-17 11:07
+  step   15,000   36.91  12-17 11:22
+  step   20,000   34.34  12-17 11:37
+  step   25,000   32.55  12-17 11:51
+
+=== last PKM stats (step 25,000) ===
+  L1 | active_k 512/512 ent 0.999/0.999 | uniq 144453/3145728 max_row 0.0006 | scale [1.219, 1.252] | out/h 0.1009 | ||Wo|| 29.587
+  L2 | active_k 512/512 ent 0.999/0.999 | uniq 191379/3145728 max_row 0.0004 | scale [1.356, 1.342] | out/h 0.1468 | ||Wo|| 34.542
+  L3 | active_k 512/512 ent 0.999/0.998 | uniq 210618/3145728 max_row 0.0011 | scale [1.377, 1.367] | out/h 0.1419 | ||Wo|| 36.906
+  L4 | active_k 512/512 ent 0.998/0.998 | uniq 235387/3145728 max_row 0.0006 | scale [1.094, 1.103] | out/h 0.0360 | ||Wo|| 37.082
+=== ufw_e16 BPB ===
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 151, in <module>
+    main()
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 135, in main
+    nll, nt, kind = eval_ufw_dir(udir, docs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 71, in eval_ufw_dir
+    tb = torch.load(tb_p, map_location='cpu', weights_only=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 1530, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/e/OpenASH_loom/ufw_e16/pkm_tables.pt'
+=== queue end 11:53:46 ===

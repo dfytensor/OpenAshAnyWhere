@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 151, in <module>
+    main()
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 135, in main
+    nll, nt, kind = eval_ufw_dir(udir, docs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/eval_bpb.py", line 71, in eval_ufw_dir
+    tb = torch.load(tb_p, map_location='cpu', weights_only=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 1530, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/e/OpenASH_loom/ufw_e16/pkm_tables.pt'
