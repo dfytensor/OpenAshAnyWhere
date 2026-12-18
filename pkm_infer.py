@@ -30,12 +30,22 @@ from ufw_data import UFWCorpus                                     # noqa: E402
 
 
 class StatefulDecoder:
-    """预填充 + 逐步解码。每步：主干（带 Cache）→ lm_head → EST-PTR（带指针状态）。"""
+    """预填充 + 逐步解码。每步：主干（带 Cache）→ lm_head → EST-PTR（带指针状态）。
+    n-gram 表模型（GDNSESTWrapper）额外处理：哈希要用「前两个 token + 当前 token」的上下文来算，
+    所以逐步解码时把 3 个 token 交给查表、只把当前 token 喂给主干，并只取最后一个位置的行。"""
 
     def __init__(self, wrapper, autocast=True):
         self.w = wrapper
         self.core = wrapper.model                      # GatedDeltaNetPtrForCausalLM
         self.ac = torch.autocast('cuda', dtype=torch.bfloat16) if autocast else nullcontext()
+        self.sest = hasattr(wrapper, '_prepare_sest')
+        self.hist = None                               # 最近两个 token [1, 2]
+        self.adapters = []
+        if self.sest:
+            if getattr(wrapper, 'sest_table', None) is not None:
+                self.adapters.append(wrapper.sest_table)
+            if getattr(wrapper, 'ssd_reader', None) is not None:
+                self.adapters.append(wrapper.ssd_reader)
 
     def _head(self, h, ids, ptr_state):
         lg = self.core.lm_head(h)
@@ -45,25 +55,150 @@ class StatefulDecoder:
 
     @torch.no_grad()
     def prefill(self, ids):
-        with self.ac:
-            out = self.core.model(input_ids=ids, use_cache=True)
-        h = out[0]
-        cache = out[1] if isinstance(out, tuple) else out.past_key_values
-        lg, pst = self._head(h, ids, None)
-        return cache, pst, lg[:, -1]
+        for ad in self.adapters:
+            ad.keep_last = False
+        if self.sest:
+            self.hist = ids[:, -2:].clone()
+            self.w._prepare_sest(ids)                   # n-gram 表：整段提示的哈希，开算前发起预取
+        try:
+            with self.ac:
+                out = self.core.model(input_ids=ids, use_cache=True)
+            h = out[0]
+            cache = out[1] if isinstance(out, tuple) else out.past_key_values
+            lg, pst = self._head(h, ids, None)
+            return cache, pst, lg[:, -1]
+        finally:
+            if self.sest:
+                self.w._clear_sest()
+
+    def _sest_step_prep(self, ctx3):
+        """逐步解码的 n-gram 查表：用 3 个 token 的上下文算哈希（每位置 4 行，共 12 行），只把最后一个位置的 4 行交给融合块。"""
+        from s_est_table import sest_hashes
+        w = self.w
+        flat = sest_hashes(ctx3, w.sest_rows).reshape(-1)
+        rd = w._sest_ctx.get('ssd_reader')
+        if rd is not None:
+            for ad in self.adapters:
+                ad.keep_last = True                       # 读取器只取最后 4 行（异步，开算前提交）
+            w._sest_ctx['async_handle'] = rd.prefetch_async(flat.detach().cpu())
+            w._sest_ctx['rows_4'] = None
+        else:
+            rows = w.sest_table.gather(flat)              # 同步：12 行，切出最后一个位置
+            w._sest_ctx['rows_4'] = rows.view(1, 3, 4, w.row_dim)[:, -1:]
+            w._sest_ctx['async_handle'] = None
+        w._sest_ctx['active'] = True
 
     @torch.no_grad()
     def step(self, tok, cache, pst):
-        with self.ac:
-            out = self.core.model(input_ids=tok, past_key_values=cache, use_cache=True)
-        h = out[0]
-        lg, pst = self._head(h, tok, pst)
-        return lg[:, -1], pst
+        if self.sest:
+            self._sest_step_prep(torch.cat([self.hist, tok], dim=1))
+            self.hist = torch.cat([self.hist[:, 1:], tok], dim=1)
+        try:
+            with self.ac:
+                out = self.core.model(input_ids=tok, past_key_values=cache, use_cache=True)
+            h = out[0]
+            lg, pst = self._head(h, tok, pst)
+            return lg[:, -1], pst
+        finally:
+            if self.sest:
+                self.w._clear_sest()
+
+
+class SimpleSESTTable:
+    """推理用的 n-gram 表最小实现：gather(flat_idx) 返回按 flat_idx 排好序的行（计算设备上）。
+    keep_last=True 时只返回最后一个位置的 4 行（逐步解码用：传入 3 个 token 的上下文算哈希，但只要最后一行组）。"""
+
+    def __init__(self, weight, mode):
+        self.weight = weight                                  # bf16 [rows, row_dim]
+        self.mode = mode
+        self.keep_last = False
+
+    def gather(self, flat):
+        flat = flat.reshape(-1)
+        if self.keep_last:
+            flat = flat[-4:]
+        if self.mode == 'vram':
+            return self.weight.index_select(0, flat)
+        return self.weight.index_select(0, flat.to('cpu')).to('cuda', non_blocking=True)
+
+
+class DirectSESTReader:
+    """把 O_DIRECT 行读取器适配成 GDNSESTWrapper 需要的「异步预取 → 取回」接口（绕过页缓存，保证真盘读）。"""
+
+    def __init__(self, path, num_rows, row_dim, workers=8, direct=True, io_stats=None):
+        from concurrent.futures import ThreadPoolExecutor
+        self.rd = AsyncSSDPKMReader(path, num_rows, row_dim, workers=workers, direct=direct)
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.io_stats = io_stats
+        self.keep_last = False
+
+    def prefetch_async(self, flat_idx_cpu):
+        flat_idx_cpu = flat_idx_cpu.reshape(-1)
+        if self.keep_last:
+            flat_idx_cpu = flat_idx_cpu[-4:]
+        uniq, inv = torch.unique(flat_idx_cpu, return_inverse=True)
+        fut = self.pool.submit(lambda: self.rd.read_parallel(uniq, device='cpu'))
+        return fut, inv
+
+    def finish(self, handle, device='cuda'):
+        fut, inv = handle
+        t_ = time.perf_counter()
+        rows = fut.result().to(device, non_blocking=True)
+        if self.io_stats is not None:
+            torch.cuda.synchronize()
+            self.io_stats.append(time.perf_counter() - t_)
+        return rows.index_select(0, inv.to(device))
+
+    def close(self):
+        self.pool.shutdown(wait=True)
+        self.rd.close()
+
+
+def _load_bin_bf16(path, num_rows, row_dim):
+    import numpy as np
+    raw = np.fromfile(path, dtype=np.uint8)
+    assert raw.size == num_rows * row_dim * 2, 'unexpected bin size %d vs %d' % (raw.size, num_rows * row_dim * 2)
+    return torch.frombuffer(raw, dtype=torch.uint8).view(torch.bfloat16).view(num_rows, row_dim).clone()
+
+
+def build_sest_for_inference(run_dir, source, ssd_dir=None, workers=8, direct=True, io_stats=None):
+    from gdn_sest import GDNSESTWrapper
+    recs = [json.loads(l_) for l_ in open(os.path.join(run_dir, 'log.jsonl'), encoding='utf-8') if l_.strip()]
+    mdl = next(r for r in recs if r.get('msg') == 'model')
+    rows, row_dim = int(mdl['sest_rows']), 128
+    bins = sorted([f_ for f_ in os.listdir(ssd_dir or run_dir) if f_.startswith('sest_step') and f_.endswith('.bin')],
+                  key=lambda s: int(s[len('sest_step'):-len('.bin')]))
+    assert bins, 'no sest_step*.bin found'
+    path = os.path.join(ssd_dir or run_dir, bins[-1])
+    model = GDNSESTWrapper(sest_rows=rows, row_dim=row_dim, inject_layer=1, shrink_ffn=int(mdl.get('sest_shrink') or 0),
+                           alloc_table=False)
+    model.load_state_dict(torch.load(os.path.join(run_dir, 'model.pt'), map_location='cpu', weights_only=True), strict=True)
+    model.model.to('cuda')
+    model.eval()
+    readers = []
+    if source in ('vram', 'ram'):
+        w_ = _load_bin_bf16(path, rows, row_dim)
+        if source == 'vram':
+            w_ = w_.to('cuda')
+        else:
+            w_ = w_.pin_memory()
+        model.sest_table = SimpleSESTTable(w_, source)
+    elif source == 'ssd':
+        rd = DirectSESTReader(path, rows, row_dim, workers=workers, direct=direct, io_stats=io_stats)
+        readers.append(rd)
+        model.ssd_reader = rd                                  # _prepare_sest sees the reader and prefetches before layer 0
+        model._sest_ctx['ssd_reader'] = rd
+    else:
+        raise ValueError(source)
+    cfg = {'kind': 'sest', 'sest_rows': rows, 'row_dim': row_dim, 'sest_shrink': int(mdl.get('sest_shrink') or 0), 'bin': bins[-1]}
+    return model, cfg, readers
 
 
 def build_for_inference(run_dir, source, ssd_dir=None, workers=8, direct=True, io_stats=None):
     recs = [json.loads(l_) for l_ in open(os.path.join(run_dir, 'log.jsonl'), encoding='utf-8') if l_.strip()]
     mdl = next(r for r in recs if r.get('msg') == 'model')
+    if mdl.get('model') == 'sest':
+        return build_sest_for_inference(run_dir, source, ssd_dir=ssd_dir, workers=workers, direct=direct, io_stats=io_stats)
     cfg = mdl['pkm_cfg']
 
     def light_init(self, num_rows, row_dim, init_std=0.02, device='cuda', seed=2024, state_dtype='fp32'):
@@ -156,7 +291,7 @@ def main():
     model, cfg, readers = build_for_inference(a.run, a.source, ssd_dir=a.ssd_dir, workers=a.workers,
                                               direct=(not a.no_direct), io_stats=io_stats)
     if a.no_pkm:
-        for w_ in model.wraps:
+        for w_ in getattr(model, 'wraps', []):
             w_.mem_off = True
     if a.no_ptr:
         model.model.ptr_off = True
@@ -192,12 +327,16 @@ def main():
 
     res = {'run': os.path.basename(a.run.rstrip('/')), 'source': a.source, 'direct': (a.source != 'ssd') or (not a.no_direct),
            'autocast_bf16': (not a.fp32), 'no_pkm': a.no_pkm, 'no_ptr': a.no_ptr,
-           'pkm_cfg': cfg,
-           'total_params': 105_691_270 + 0, 'prompt_len': a.prompt_len, 'gen': a.gen,
+           'cfg': cfg,
+           'prompt_len': a.prompt_len, 'gen': a.gen,
            'prefill_s': round(t_prefill, 4), 'prefill_tok_per_s': round(a.prompt_len / t_prefill, 1),
            'decode_ms_per_tok': round(t_decode / a.gen * 1e3, 3), 'decode_tok_per_s': round(a.gen / t_decode, 2),
            'peak_vram_gb': round(peak_gb, 3)}
-    res['total_params'] = int(sum(p.numel() for p in model.parameters()) + sum(m_.table.V.numel() if m_.table.V is not None else cfg['n_side'] ** 2 * cfg['d_v'] for m_ in model.mems))
+    if hasattr(model, 'mems'):
+        res['total_params'] = int(sum(p.numel() for p in model.parameters())
+                                  + sum(m_.table.V.numel() if m_.table.V is not None else cfg['n_side'] ** 2 * cfg['d_v'] for m_ in model.mems))
+    else:
+        res['total_params'] = int(sum(p.numel() for p in model.parameters()) + cfg['sest_rows'] * cfg['row_dim'])
     if io_stats is not None and io_stats:
         s = torch.tensor(io_stats)
         res['ssd_io_ms_per_lookup'] = {'mean': round(float(s.mean()) * 1e3, 4), 'p50': round(float(s.median()) * 1e3, 4),
@@ -205,6 +344,8 @@ def main():
         res['ssd_io_ms_per_tok_est'] = round(float(s.sum()) / a.gen * 1e3, 3)
 
     if a.check:
+        for ad in dec.adapters:
+            ad.keep_last = False                           # 整段前向：每个位置都要
         seq = torch.cat([ids_prompt, torch.tensor(gen, dtype=torch.long, device='cuda').unsqueeze(0)], dim=1)
         with torch.no_grad(), dec.ac:
             full, _ = model(seq)                                    # 无状态整段前向（同一种值表来源）

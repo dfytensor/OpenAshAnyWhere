@@ -38,10 +38,11 @@ class DenseCtrl(nn.Module):
         super().__init__()
         torch.manual_seed(init_seed)
         self.inter = int(inter)
-        if self.inter == BASE_INTER:
+        if self.inter == BASE_INTER and int(layers) == 5:
             self.model = build_gdn_ptr()
         else:
-            cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=layers,
+            # 非 5 层 / 非 2016：直接构造（build_gdn_ptr 的等规模搜索会为了压到 GDN 参数量而把 FFN 缩得很窄，不适用于这里）
+            cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=int(layers),
                                       intermediate_size=self.inter)
             self.model = GatedDeltaNetPtrForCausalLM(cfg, est_slots=est_slots, gate_hidden=gate_hidden)
 
