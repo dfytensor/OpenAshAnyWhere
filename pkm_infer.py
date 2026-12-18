@@ -214,7 +214,8 @@ def build_for_inference(run_dir, source, ssd_dir=None, workers=8, direct=True, i
     spm.GpuSparseTable.__init__ = light_init
     try:
         model = spm.GDNPKMWrapper(layers=tuple(cfg['layers']), n_side=cfg['n_side'], d_half=cfg['d_half'], d_v=cfg['d_v'],
-                                  k=cfg['k'], shrink_ffn=cfg['shrink_ffn'], init_seed=2024, device='cpu')
+                                  k=cfg['k'], shrink_ffn=cfg['shrink_ffn'], init_seed=2024, device='cpu',
+                                  num_layers=int(cfg.get('num_layers') or 5))
     finally:
         spm.GpuSparseTable.__init__ = orig
     sd = torch.load(os.path.join(run_dir, 'model.pt'), map_location='cpu', weights_only=True)

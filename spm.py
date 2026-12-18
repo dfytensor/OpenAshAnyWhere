@@ -300,14 +300,21 @@ class GDNPKMWrapper(nn.Module):
     """
 
     def __init__(self, layers=(1, 2, 3, 4), n_side=512, d_half=128, d_v=512, k=8,
-                 shrink_ffn=1536, init_seed=2024, device='cuda', opt_dtype='fp32'):
+                 shrink_ffn=1536, init_seed=2024, device='cuda', opt_dtype='fp32', num_layers=5):
         super().__init__()
         from baseline_gdn_mem import build_gdn_ptr
         from cm_moe_v2 import _shrink_layer_mlp_to
         torch.manual_seed(init_seed)
-        self.model = build_gdn_ptr()
+        if int(num_layers) == 5:
+            self.model = build_gdn_ptr()                # 默认路径：与此前所有 5 层实验逐位相同
+        else:
+            # 骨干缩放实验：直接构造（与 train_dense_ctrl.DenseCtrl 的同种子构造逐位相同，保证与稠密参照臂的初始化配对）
+            from baseline_gdn_mem import GatedDeltaNetPtrForCausalLM, GatedDeltaNetConfig, VOC
+            cfg_ = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=int(num_layers), intermediate_size=2016)
+            self.model = GatedDeltaNetPtrForCausalLM(cfg_, est_slots=16384, gate_hidden=32)
         self.cfg = {'layers': list(layers), 'n_side': int(n_side), 'd_half': int(d_half),
-                    'd_v': int(d_v), 'k': int(k), 'shrink_ffn': int(shrink_ffn), 'opt_dtype': str(opt_dtype)}
+                    'd_v': int(d_v), 'k': int(k), 'shrink_ffn': int(shrink_ffn), 'opt_dtype': str(opt_dtype),
+                    'num_layers': int(num_layers)}
         self.mems = []
         self.wraps = []
         blocks = self.model.model.layers

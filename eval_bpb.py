@@ -66,7 +66,8 @@ def eval_ufw_dir(out_dir, docs):
         from spm import GDNPKMWrapper
         cfg = mdl['pkm_cfg']
         m = GDNPKMWrapper(layers=tuple(cfg['layers']), n_side=cfg['n_side'], d_half=cfg['d_half'],
-                          d_v=cfg['d_v'], k=cfg['k'], shrink_ffn=cfg['shrink_ffn'], device='cuda').cuda()
+                          d_v=cfg['d_v'], k=cfg['k'], shrink_ffn=cfg['shrink_ffn'], device='cuda',
+                          num_layers=int(cfg.get('num_layers') or 5)).cuda()
         tb_p = os.path.join(out_dir, 'pkm_tables.pt')
         tb = torch.load(tb_p, map_location='cpu', weights_only=True)
         with torch.no_grad():

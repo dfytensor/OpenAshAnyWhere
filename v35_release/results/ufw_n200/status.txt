@@ -1,0 +1,14 @@
+ufw_n200 supervisor: chain not running and not finished -> relaunch 2026-12-18 00:09:13
+ufw_n200 chain start 2026-12-18 00:09:13
+ufw_n200 go marker present 2026-12-18 00:09:13
+ufw_n200 supervisor: chain alive after relaunch 2026-12-18 00:09:17
+ufw_n200 source integrity gate passed (HEAD 50d06af) 2026-12-18 00:09:42
+ufw_n200 E: free 54002728 KB 2026-12-18 00:09:42
+ufw_n200 SMOKE start 2026-12-18 00:09:42
+ufw_n200 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-18 00:15:49
+ufw_n200 attempt 1 start 2026-12-18 00:16:03
+ufw_n200 attempt 1 exit=0 2026-12-18 10:13:56
+ufw_n200 BPB start 2026-12-18 10:13:56
+ufw_n200 BPB exit=0 2026-12-18 10:15:58
+ufw_n200 summary exit=0 2026-12-18 10:15:59
+ufw_n200 chain DONE 2026-12-18 10:15:59

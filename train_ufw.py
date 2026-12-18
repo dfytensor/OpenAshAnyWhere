@@ -53,7 +53,7 @@ def build_model(a, dev='cuda'):
         layers = tuple(int(x) for x in a.pkm_layers.split(',') if x.strip())
         return GDNPKMWrapper(layers=layers, n_side=a.pkm_side, d_half=128, d_v=a.pkm_dv, k=a.pkm_k,
                              shrink_ffn=a.pkm_shrink, init_seed=a.init_seed, device=dev,
-                             opt_dtype=getattr(a, 'pkm_opt_dtype', 'fp32'))
+                             opt_dtype=getattr(a, 'pkm_opt_dtype', 'fp32'), num_layers=getattr(a, 'num_layers', 5))
     raise ValueError(a.model)
 
 
