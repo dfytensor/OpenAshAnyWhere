@@ -155,15 +155,33 @@ profile：`v6400`（6,400，MiniMind 同规模）、`legacy23k`（23,005，与�
 
 | 环节 | 措施 |
 |---|---|
-| 切分 | rjieba（Rust）：单核 7–30 M 字符/s，是 jieba 的 20–40 倍；`add_word` 不降速；实例初始化 0.06 s |
-| 短语回并 | trie：只有首 token 命中索引才继续，每一级一次哈希已缓存的 dict 查找 + 一次列表下标，不拼字符串 |
-| 映射 | 单张 dict：头部 → int，热区尾部 → 预先算好的 id 元组；`encode` 主循环只有一次 `dict.get` |
+| 切分 | rjieba（Rust）：单核 7–30 M 字符/s，是 jieba 的 20–40 倍；`add_word` 不降速 |
+| 成词 + 贴空格 | 先用一次 C 级的正则搜索判断文本里有没有需要成词的字母，没有就跳过逐 token 循环；空格用 `list.index` 直接跳到下一个 |
+| 短语回并 | trie：只有首 token 命中索引才继续，每一级一次 dict 查找 + 一次列表下标，不拼字符串 |
+| 映射 | 单张 dict：头部 → int，热区尾部 → 预先算好的 id 元组；`encode` 主循环只有一次 `dict.get`。热区默认 80 万条（`DEFAULT_HOT_K`），比产物里记的 40 万多占 40–80 MB/进程，但留出集全文编码快 20–40% |
+| 未命中单元 | 结果按单元缓存（`_ucache`）：冷区 2/3 码、子词拆分、按字符兜底都只算一次，第二次出现是一次 dict 查找 + `list.extend` |
 | 子词路线 | 只对未登录的词触发；便宜子词表在加载时一次算好；结果按词缓存 |
-| 尾部词典 | UTF-8 字节 + 偏移 `array`（不整体 decode 成 str）；前 40 万条进热区 dict；其余用 blake2b 64 位哈希 + `bisect` 的冷区查找（命中/未命中都有缓存） |
+| 尾部词典 | UTF-8 字节 + 偏移 `array`（不整体 decode 成 str）；其余用 blake2b 64 位哈希 + 二分的冷区查找（命中/未命中都有缓存） |
 | 码点 | 1.1M 项的 `array` 直接索引：码点 → 尾部下标 |
 | 解码 | 纯状态机 + 切片，无字符串替换；`IncrementalDecoder` 逐 id 流式解码 |
 | 产物 | `tail.bin`（UTF-8 连续存放）+ `tail_len.npy`（字节长度），不经过 JSON 解析 |
 | 并行 | Rust 段释放 GIL，但瓶颈在 Python str 对象创建 → 线程最多 1.6×；**用多进程**，每个 worker 自己加载产物；生产落盘按 row group 并行，文本不经过父进程 |
+
+### 7.1 可选的 C 扩展（`openashvoc2/_fast.c`）
+
+纯 Python 的热点是四个逐 token 的循环（成词 + 贴空格、短语回并、单元 → id、解码）。`_fast.c` 用 CPython C API 重写了它们，
+`scripts/build_fast.py` 现场编译（Windows 用 MSVC Build Tools，其它平台用 `cc`），产物带 ABI 标签（`_fast.cp313-win_amd64.pyd`）。
+`import` 失败时自动退回纯 Python，**两条路径的结果逐 id 相同**（`tests/test_fast.py` 在留出集和对抗输入上逐项比对）。
+
+| 函数 | 做什么 | 相对纯 Python |
+|---|---|---|
+| `group_attach` | 非 CJK 字母串成词 + 前导空格贴词（字母表用位图） | — |
+| `merge` | 短语回并。回并集合另存一份 CSR 布局的**整数 trie**：token → 整数 id 后，子节点按 id 升序连续存放，二分查找；比 25 万个零散的 dict 对象对缓存友好得多 | 2.5×（中文） |
+| `map_ids` | 单元 → id；不在热区的单元先查单元缓存，再回调 Python 的 `_slow(unit, out)` | — |
+| `cold_lookup` | 冷区二分 + 按字节核对（不再 decode） | — |
+| `decode` | 与 Python 版相同的状态机，输出按 UTF-8 字节累积后一次解码 | 3.7–5.4× |
+
+整体：单进程编码快 1.6–2.0×，解码快 3.7–5.4×（§04 的第 8 节）。代价是加载时多建一份 CSR trie（约 0.4–0.5 s）。
 
 ## 8. 产物与兼容性
 
@@ -176,6 +194,11 @@ profile：`v6400`（6,400，MiniMind 同规模）、`legacy23k`（23,005，与�
 所以 `len(voc.token_to_id) + 1 == vocab_size + 1`，初代训练脚本里求 vocab_size 的写法照旧成立）、`ts0`（数位起点）、
 `vocab_size`、`decoder()`（逐 id 流式解码）。special token 的 id 不变。
 编码只用内部表 `_enc`（不含数位名字），正文里出现 `ts1` 这样的串不会被误当成数位。
+
+热区（预先算好 id 的尾部条数）是加载参数而不是产物属性：`load(name, hot_k=None)` 取默认的 80 万（`tokenizer.DEFAULT_HOT_K`），
+`hot_k=400000` 省内存、`1200000` 更快。产物里的 `meta.hot_k = 400000` 是冷区哈希表的起点，所以热区最小就是 40 万条
+（传更小的值会被抬到 40 万）；不小于它时，热区取多大都不影响编码结果，只影响速度和内存。
+C 扩展（§7.1）是可选项：`import openashvoc2` 时能加载就用，不能就退回纯 Python，两种情况下 `encode` / `decode` 的结果相同。
 
 `scripts/tokenize_corpus2.py` 与仓库的 `tokenize_corpus.py` 产物格式相同（`part-XXX.u16.npy` + `off.npy` + `manifest.json`），
 manifest 里记录词表 `meta.json` 的 SHA-256，防止不同词表的产物混在一个目录。

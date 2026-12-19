@@ -127,8 +127,15 @@ def main():
             n += len(v.encode(d))
         dt = time.time() - t0
         ch = sum(len(d) for d in docs)
-        res['encode_voc2'][s] = {'Mchars_per_s': ch / dt / 1e6, 'Mtokens_per_s': n / dt / 1e6, 'chars_per_token': ch / n}
-        print('  voc2     %-10s %.2f M字/s  %.2f M token/s' % (s, ch / dt / 1e6, n / dt / 1e6), flush=True)
+        t0 = time.time()
+        for d in docs[:max(1, len(docs) // 4)]:          # 再跑四分之一（缓存已热），作为"重复编码"速度
+            v.encode(d)
+        dt_w = time.time() - t0
+        ch_w = sum(len(d) for d in docs[:max(1, len(docs) // 4)])
+        res['encode_voc2'][s] = {'Mchars_per_s': ch / dt / 1e6, 'Mtokens_per_s': n / dt / 1e6, 'chars_per_token': ch / n,
+                                 'Mchars_per_s_warm': ch_w / dt_w / 1e6}
+        print('  voc2     %-10s %.2f M字/s  %.2f M token/s  （缓存热了以后 %.2f M字/s）' % (
+            s, ch / dt / 1e6, n / dt / 1e6, ch_w / dt_w / 1e6), flush=True)
     t0 = time.time()
     ids_zh = [v.encode(d) for d in zh]
     print('  (voc2 zh_ufw 编码 %.2fs)' % (time.time() - t0), flush=True)
@@ -171,7 +178,7 @@ def main():
     # 4b. 热区大小的影响（冷区查找次数 / 编码速度）
     print('\n== 4b. 热区 hot_k 的影响（冷区查找次数与编码速度）==', flush=True)
     res['hot_k'] = {}
-    for hk in (200000, 400000, 800000):
+    for hk in (400000, 800000, 1200000):
         vk = OpenASHVoc2(path, hot_k=hk)
         r = {}
         for s in ('zh_ufw', 'en_ufw', 'code_repo', 'zh_sft'):
@@ -197,6 +204,7 @@ def main():
         t0 = time.time()
         with Pool(w, initializer=_init, initargs=(path,)) as pool:
             pool.map(_warm, range(w * 4))            # 每个 worker 都加载好产物并预热 rjieba
+            pool.map(_enc, batches[:w * 3])          # 再预热几批（首次冷区 / 子词查找不摊进计时）
             t1 = time.time()
             tot = pool.map(_enc, batches)
             dt = time.time() - t1

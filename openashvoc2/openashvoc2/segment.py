@@ -21,6 +21,11 @@ import re
 import threading
 import unicodedata
 
+try:
+    from . import _fast                      # 可选的 C 加速（回并循环）；没有也能跑，结果完全相同
+except ImportError:                          # pragma: no cover
+    _fast = None
+
 MAX_N = 4                 # 普通短语最多 4 个 rjieba token
 MAX_WS = 8                # 纯空白串短语最多 8 个 token（'\n    ' 是 5 个：换行 + 4 个空格）
 _SUR_SPLIT = re.compile('([\ud800-\udfff]+)')
@@ -50,6 +55,10 @@ _LAT_SCAN = re.compile('[\x80-\u2e7f]')     # 非 ASCII 且在 CJK 部首扩展�
 
 
 _LAT_LETTERS = frozenset(c for c in map(chr, range(0x80, 0x2E80)) if unicodedata.category(c).startswith('L'))   # 约 1,900 个字符
+_LAT_BITMAP = bytearray((0x2E80 + 7) // 8)       # 同一张表的位图形式（给 C 扩展用）
+for _c in _LAT_LETTERS:
+    _LAT_BITMAP[ord(_c) >> 3] |= 1 << (ord(_c) & 7)
+_LAT_BITMAP = bytes(_LAT_BITMAP)
 
 
 def _group_letters(toks):
@@ -84,7 +93,10 @@ def group_letters(toks, attach=False, text=None):
     """rjieba 把非 ASCII 字母逐个切开（café → 'caf','é'；Привет → 6 个字符）。
     这里把连续的"非 CJK 单字符字母"连同相邻的 ASCII 字母数字串合并成一个词单元。
     attach=True 时再把一个前导空格贴到后面的词上（见 attach_space）。
-    传入 text 时先用一次 C 级的正则搜索判断有没有需要成词的字母，没有就跳过逐 token 的循环（纯中文 / 纯 ASCII 文本的快路径）。"""
+    传入 text 时先用一次 C 级的正则搜索判断有没有需要成词的字母，没有就跳过逐 token 的循环（纯中文 / 纯 ASCII 文本的快路径）。
+    有 C 扩展（_fast.group_attach）时整段交给 C。"""
+    if _fast is not None:
+        return _fast.group_attach(toks, _LAT_BITMAP, bool(attach), attachable)
     out = toks if (text is not None and _LAT_SCAN.search(text) is None) else _group_letters(toks)
     return attach_space(out) if attach else out
 
@@ -129,6 +141,40 @@ def attach_space(toks):
     return out
 
 
+def _build_csr(seqs):
+    """把回并集合（token 序列）压成 CSR 布局的整数 trie，给 C 扩展的 merge 用：
+    tok_id：token → 整数；first_child[node]、child_tok[]、child_node[]：节点 node 的子节点按 token id 升序连续存放；
+    phrases[node]：走到该节点时对应的完整短语串（没有则为 None）。与嵌套 dict 的 trie 表达的是同一棵树。"""
+    from array import array
+    tok_id = {}
+    children = [{}]
+    phrases = [None]
+    for seq in seqs:
+        node = 0
+        for t in seq:
+            ti = tok_id.get(t)
+            if ti is None:
+                ti = tok_id[t] = len(tok_id)
+            ch = children[node]
+            nid = ch.get(ti)
+            if nid is None:
+                nid = ch[ti] = len(children)
+                children.append({})
+                phrases.append(None)
+            node = nid
+        phrases[node] = ''.join(seq)
+    n_nodes = len(children)
+    first = array('i', bytes(4 * (n_nodes + 1)))
+    ctok, cnode = array('i'), array('i')
+    for node in range(n_nodes):
+        first[node] = len(ctok)
+        for ti, nid in sorted(children[node].items()):
+            ctok.append(ti)
+            cnode.append(nid)
+    first[n_nodes] = len(ctok)
+    return tok_id, first, ctok, cnode, phrases
+
+
 class Segmenter:
     """rjieba 分词 + 短语回并。进程内懒加载引擎实例；可 pickle（引擎实例不进 pickle）。"""
 
@@ -142,9 +188,10 @@ class Segmenter:
 
     # ------------------------------------------------------------------ merges
     def set_merges(self, merges):
-        """trie[t0] = [匹配串或None, {t1: [匹配串或None, {t2: [...]}]}]；每一级一次 dict 查找 + 一次列表下标。"""
+        """trie[t0] = [匹配串或None, {t1: [匹配串或None, {t2: [...]}]}]；每一级一次 dict 查找 + 一次列表下标。
+        有 C 扩展时另建一份 CSR 布局的整数 trie（_csr），回并循环走 _fast.merge。"""
         trie = {}
-        n = 0
+        seqs = []
         for seq in merges:
             seq = tuple(seq)
             if len(seq) < 2:
@@ -160,9 +207,10 @@ class Segmenter:
                     child = node[1][tok] = [None, {}]
                 node = child
             node[0] = ''.join(seq)
-            n += 1
+            seqs.append(seq)
         self._trie = trie
-        self.n_merges = n
+        self.n_merges = len(seqs)
+        self._csr = _build_csr(seqs) if _fast is not None else None
 
     # ------------------------------------------------------------------ engine
     def _engine(self):
@@ -199,7 +247,8 @@ class Segmenter:
         return out
 
     def cut(self, text):
-        """最终编码单元序列：rjieba 分词 → 非CJK字母串成词 →（前导空格贴词）→ 贪心最长短语回并。"""
+        """最终编码单元序列：rjieba 分词 → 非CJK字母串成词 →（前导空格贴词）→ 贪心最长短语回并。
+        回并循环有 C 实现（openashvoc2._fast，scripts/build_fast.py 编译）时走 C，否则走下面等价的 Python 循环。"""
         try:
             toks = self._engine().cut(text, self.hmm)
         except UnicodeEncodeError:
@@ -208,6 +257,10 @@ class Segmenter:
         trie = self._trie
         if not trie:
             return toks
+        csr = getattr(self, '_csr', None)
+        if _fast is not None and csr is not None and len(toks) >= 16:
+            tok_id, first, ctok, cnode, phrases = csr
+            return _fast.merge(toks, tok_id, first, ctok, cnode, phrases, MAX_N, MAX_WS)
         out = []
         ap = out.append
         i, n = 0, len(toks)

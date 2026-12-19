@@ -184,7 +184,8 @@ def main():
                 c = b.get('encode_voc2', {}).get(s)
                 if c:
                     rows.append(('编码 %s' % s, '%.2f M字/s' % a['Mchars_per_s'] if a else '—',
-                                 '%.2f M字/s（%.2f M token/s）' % (c['Mchars_per_s'], c['Mtokens_per_s'])))
+                                 '%.2f M字/s（%.2f M token/s；缓存热了以后 %.2f M字/s）' % (
+                                     c['Mchars_per_s'], c['Mtokens_per_s'], c.get('Mchars_per_s_warm', c['Mchars_per_s']))))
             dl = b.get('decode_legacy', {}).get('Mids_per_s')
             rows.append(('解码 zh_ufw', '%.2f M id/s' % dl if dl else '—', '%.2f M id/s' % b.get('decode_voc2', {}).get('Mids_per_s', 0)))
             print('| 项 | 初代 OpenASHVoc | OpenASHVoc2 %s |' % lv.get('artifact', ''))
