@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+results/*.pkl
+results/*.npz
+artifacts/*/
+artifacts/*.json
+# C 扩展的编译产物（scripts/build_fast.py 现场编译，不进库）
+*.pyd
+*.so
+*.o
+*.obj
+*.exp
+*.lib
+build/
+dist/

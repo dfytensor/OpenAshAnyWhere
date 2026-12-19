@@ -1,0 +1,25 @@
+[project]
+name = "openashvoc2"
+version = "2.0.0"
+description = "OpenASHVoc2: rjieba-based OpenASH agent-vocabulary tokenizer (independent upgrade directory; 65,536 ids beat o200k on all held-out sets)"
+requires-python = ">=3.10"
+# 运行期只需要 rjieba + numpy；构建/评测脚本另需 optional-dependencies.build
+dependencies = [
+    "rjieba>=0.2.2",
+    "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+# s03 统计（pyarrow 读 parquet）、s03b/s07 子词与 BPE 基线（tokenizers）、s05 的 BPE 对照（tiktoken）
+build = [
+    "pyarrow>=14",
+    "tokenizers>=0.20",
+    "tiktoken>=0.7",
+]
+# s02 的 rjieba vs jieba 差异研究、s05 的初代对照（jieba 只在初代 open_ash_voc.py 里用）
+study = [
+    "jieba>=0.42.1",
+]
+
+[tool.uv]
+package = false
