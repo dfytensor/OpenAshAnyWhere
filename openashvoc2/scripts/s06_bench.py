@@ -198,6 +198,25 @@ def main():
     chz = sum(len(d) for d in zh)
     print('\n== 5. 多进程扩展性（zh_ufw 留出集 %d 文档 / %.1f M 字）==' % (len(zh), chz / 1e6), flush=True)
     res['multiproc'] = {}
+    # 5b. 线程扩展性：Rust 单趟编码器的热循环不持有 GIL，一个进程、一份词表就能并行（多进程模式每个 worker 各占一份词表）
+    if getattr(v, '_rs', None) is not None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def enc_shared(docs):
+            return sum(len(v.encode(d)) for d in docs)
+        print('== 5b. 线程扩展性（Rust 单趟编码器，单进程、一份词表；先预热再计时）==', flush=True)
+        res['threads'] = {}
+        for w in (2, 4, 8, a.workers):
+            size = max(1, (len(zh) + w - 1) // w)
+            batches = [zh[i:i + size] for i in range(0, len(zh), size)]
+            with ThreadPoolExecutor(w) as ex:
+                list(ex.map(enc_shared, batches))        # 预热
+                t1 = time.time()
+                ns = list(ex.map(enc_shared, batches))
+                dt = time.time() - t1
+            n = sum(ns)
+            res['threads'][w] = {'seconds': dt, 'Mchars_per_s': chz / dt / 1e6, 'Mtokens_per_s': n / dt / 1e6}
+            print('  %2d 线程: encode %.2fs | %.2f M字/s | %.2f M token/s' % (w, dt, chz / dt / 1e6, n / dt / 1e6), flush=True)
     del v
     for w in (1, 4, 8, a.workers):
         batches = [zh[i:i + 50] for i in range(0, len(zh), 50)]

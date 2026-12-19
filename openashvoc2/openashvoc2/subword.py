@@ -16,7 +16,11 @@ rjieba 把 ASCII 字母数字串整体切成一个 token（`hidden_size`、`IPv4
 编码器对未登录词同时计算"整词 2/3 码"和"子词拆分"两条路的代价，取省的那条。
 统计（stats.w_units）与编码（tokenizer._word_route）用的是同一套切法（SubwordSet.split_unknown）。
 """
+import bisect
 import re
+import unicodedata
+
+from .segment import _KANA_RANGES, _cjk_like, _cjk_like_wide
 
 _PART = re.compile(r'[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]{1,3}|[^A-Za-z0-9]|.')
 _WORDLIKE = re.compile(r'[A-Za-z0-9+#&._%\-]+')
@@ -25,10 +29,42 @@ SCRIPTS = ('ascii', 'latin', 'cyr')
 # 非 ASCII 的拉丁字母：Latin-1 Supplement（À–Ö Ø–ö ø–ÿ）、Latin Extended-A/B、Latin Extended Additional、Latin Extended-D、连字
 _LATIN_RANGES = ((0x00C0, 0x00D6), (0x00D8, 0x00F6), (0x00F8, 0x024F), (0x1E00, 0x1EFF), (0xA720, 0xA7FF), (0xFB00, 0xFB06))
 
+# 宽模式（多语言版产物）按码点区间认文字：每种文字一张子词表，名字用 Unicode Script 的四位缩写
+_SCRIPT_RANGES = sorted(
+    [(0x0400, 0x052F, 'cyr'), (0x2DE0, 0x2DFF, 'cyr'), (0xA640, 0xA69F, 'cyr'),
+     (0x0530, 0x058F, 'armn'), (0xFB13, 0xFB17, 'armn'),
+     (0x0591, 0x05FF, 'hebr'), (0xFB1D, 0xFB4F, 'hebr'),
+     (0x0600, 0x06FF, 'arab'), (0x0750, 0x077F, 'arab'), (0x08A0, 0x08FF, 'arab'), (0xFB50, 0xFDFF, 'arab'), (0xFE70, 0xFEFF, 'arab'),
+     (0x0700, 0x074F, 'syrc'), (0x0780, 0x07BF, 'thaa'), (0x07C0, 0x07FF, 'nko'),
+     (0x0900, 0x097F, 'deva'), (0xA8E0, 0xA8FF, 'deva'), (0x0980, 0x09FF, 'beng'), (0x0A00, 0x0A7F, 'guru'), (0x0A80, 0x0AFF, 'gujr'),
+     (0x0B00, 0x0B7F, 'orya'), (0x0B80, 0x0BFF, 'taml'), (0x0C00, 0x0C7F, 'telu'), (0x0C80, 0x0CFF, 'knda'), (0x0D00, 0x0D7F, 'mlym'),
+     (0x0D80, 0x0DFF, 'sinh'), (0x0E00, 0x0E7F, 'thai'), (0x0E80, 0x0EFF, 'laoo'), (0x0F00, 0x0FFF, 'tibt'),
+     (0x1000, 0x109F, 'mymr'), (0xA9E0, 0xA9FF, 'mymr'), (0x10A0, 0x10FF, 'geor'), (0x2D00, 0x2D2F, 'geor'),
+     (0x1100, 0x11FF, 'hang'), (0x3130, 0x318F, 'hang'), (0xA960, 0xA97F, 'hang'), (0xAC00, 0xD7FF, 'hang'),
+     (0x1200, 0x139F, 'ethi'), (0x2D80, 0x2DDF, 'ethi'), (0x1780, 0x17FF, 'khmr'), (0x19E0, 0x19FF, 'khmr'),
+     (0x0370, 0x03FF, 'gree'), (0x1F00, 0x1FFF, 'gree')]
+    + [(lo, hi, 'kana') for lo, hi in _KANA_RANGES])
+_SCRIPT_STARTS = [lo for lo, _, _ in _SCRIPT_RANGES]
+
+
+def script_by_cp(o):
+    """码点 → 文字缩写（_SCRIPT_RANGES 里的；不在表里返回 None）。"""
+    i = bisect.bisect_right(_SCRIPT_STARTS, o) - 1
+    if i >= 0:
+        lo, hi, name = _SCRIPT_RANGES[i]
+        if lo <= o <= hi:
+            return name
+    return None
+
 
 def is_latin_ext_letter(c):
     o = ord(c)
     return 0x80 <= o <= 0xFB06 and c.isalpha() and any(lo <= o <= hi for lo, hi in _LATIN_RANGES)
+
+
+def is_mark(c):
+    """组合符号（Mn / Mc / Me）：宽模式里算作词的一部分（天城文、泰文、带音符的阿拉伯文 / 希伯来文）。"""
+    return unicodedata.category(c)[0] == 'M'
 
 
 def _cjk_like(o):
@@ -36,11 +72,13 @@ def _cjk_like(o):
             or 0x20000 <= o <= 0x3FFFF or 0x3040 <= o <= 0x30FF or 0x31C0 <= o <= 0x31EF or 0xAC00 <= o <= 0xD7AF)
 
 
-def script_of(t):
+def script_of(t, wide=False):
     """未登录词属于哪张子词表：
          'ascii'  纯 ASCII 词/标识符（或其它文字的词：按字符处理，同以前）
          'latin'  含非 ASCII 拉丁字母的词（señor、Straße、naïve）
          'cyr'    西里尔词
+         wide=True 时其余文字按 _SCRIPT_RANGES 返回各自的缩写（'arab'、'deva'、'kana'、'hang'……），
+                  组合符号也算作词的一部分；没有对应子词表的文字走 'ascii' 的按字符路线，与默认模式相同
          None     不走子词路线（单字符、含空白/标点、CJK 类文字）
     允许带一个前导空格（' the'、 ' café'）。中文词首字符是 CJK，第一轮判断就排除。"""
     if t[:1] == ' ':
@@ -49,26 +87,33 @@ def script_of(t):
         t = t[1:]
     if t.isascii():
         return 'ascii' if (len(t) >= 2 and _WORDLIKE.fullmatch(t)) else None
-    if len(t) < 2 or _cjk_like(ord(t[0])):
+    if len(t) < 2 or (_cjk_like_wide if wide else _cjk_like)(ord(t[0])):
         return None
     has_cyr = has_lat = False
+    other = None
     for c in t:
-        if not (c.isalnum() or c in _CONN):
+        if not (c.isalnum() or c in _CONN or (wide and is_mark(c))):
             return None
         o = ord(c)
-        if _cjk_like(o):
+        if (_cjk_like_wide if wide else _cjk_like)(o):
             return None
         if 0x0400 <= o <= 0x052F:
             has_cyr = True
         elif o >= 0x80 and is_latin_ext_letter(c):
             has_lat = True
+        elif wide and other is None and o >= 0x80:
+            other = script_by_cp(o)
     if has_cyr:
         return 'cyr'
-    return 'latin' if has_lat else 'ascii'
+    if has_lat:
+        return 'latin'
+    if wide and other:
+        return other
+    return 'ascii'
 
 
-def is_wordlike(t):
-    return script_of(t) is not None
+def is_wordlike(t, wide=False):
+    return script_of(t, wide) is not None
 
 
 def split_word(t):
@@ -106,11 +151,12 @@ class Subwords:
 
 
 class SubwordSet:
-    """按文字分表的子词集合：{'ascii': Subwords, 'latin': Subwords, 'cyr': Subwords}。"""
+    """按文字分表的子词集合：{'ascii': Subwords, 'latin': Subwords, 'cyr': Subwords}；宽模式可以再加别的文字（'arab'、'deva'……）。"""
 
-    def __init__(self, tables):
+    def __init__(self, tables, wide=False):
         # tables: {script: [piece, ...]} 或 {script: Subwords}
         self.t = {k: (v if isinstance(v, Subwords) else Subwords(v)) for k, v in (tables or {}).items()}
+        self.wide = bool(wide)
 
     def pieces(self):
         return {k: sorted(v.set) for k, v in self.t.items()}
@@ -122,8 +168,8 @@ class SubwordSet:
         sp = t[:1] == ' '
         if sp:
             t = t[1:]
-        sc = script_of(t)
-        if sc == 'cyr' or (sc == 'latin' and 'latin' in self.t):
+        sc = script_of(t, self.wide)
+        if sc == 'cyr' or (sc == 'latin' and 'latin' in self.t) or (self.wide and sc is not None and sc in self.t):
             sw = self.t.get(sc)
             if sw is None:
                 return ([' '] if sp else []) + list(t)

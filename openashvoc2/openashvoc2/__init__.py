@@ -10,11 +10,11 @@
 接口与初代 OpenASHVoc 兼容：encode / decode / token_to_id / id_to_token / ts0；
 模型词表大小照旧写 len(voc.token_to_id) + 1（== vocab_size + 1）。
 token id 与初代不兼容，模型需要从头训练。
+
+编码器（tokenizer 模块）是懒导入的：只用 corpus / 路径常量的脚本（取数据、统计）不会加载 numpy / rjieba / 扩展模块，
+也不会占住 _rs.pyd / _fast.pyd（Windows 上被加载的扩展文件不能覆盖，scripts/build_rs.py 重新编译时需要它没有被占用）。
 """
 import os
-
-from .segment import Segmenter  # noqa: F401
-from .tokenizer import OpenASHVoc2, IncrementalDecoder  # noqa: F401
 
 __all__ = ['OpenASHVoc2', 'IncrementalDecoder', 'Segmenter', 'load', 'ARTIFACTS']
 __version__ = '2.0.0'
@@ -25,5 +25,17 @@ def load(name='u16', hot_k=None, hmm=None):
     """加载 artifacts/<name>/ 下的词表产物。
     hot_k：热区条数（None = 默认 80 万，见 tokenizer.DEFAULT_HOT_K；hot_k=400000 省内存，1200000 更快）；
     hmm：rjieba 的 HMM 开关。
-    有 C 扩展（scripts/build_fast.py 编译）时自动启用，没有就用纯 Python，编码结果相同。"""
+    有 Rust 单趟编码器（scripts/build_rs.py）时编码整段交给它；否则有 C 扩展（scripts/build_fast.py）就用 C；都没有就用纯 Python。
+    三条路径的编码结果相同。"""
+    from .tokenizer import OpenASHVoc2
     return OpenASHVoc2(os.path.join(ARTIFACTS, name), hot_k=hot_k, hmm=hmm)
+
+
+def __getattr__(name):
+    if name in ('OpenASHVoc2', 'IncrementalDecoder'):
+        from . import tokenizer as _T
+        return getattr(_T, name)
+    if name == 'Segmenter':
+        from .segment import Segmenter
+        return Segmenter
+    raise AttributeError('module %r has no attribute %r' % (__name__, name))

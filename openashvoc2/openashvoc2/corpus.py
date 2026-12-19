@@ -90,6 +90,23 @@ WEIGHT_PRESETS = {
                      'xlang': 0.15, 'de': 0.10, 'ru': 0.045},
 }
 
+# 多语言版（_xl 产物，宽模式成词）：在 multilingual 的基础上，把 Tokka-Bench 99 种语言里除中 / 英 / 俄以外的都放进统计语料
+# （s00d_fetch_fw2.py 取样 → s01d_ml_sources.py 按文字归并成来源）。中文 / 英文 / 代码合计约占一半，
+# 其余按语言个数分给各文字：拉丁字母 51 种语言共用来源 lat 和子词表 latin，其它每种文字一个来源、一张子词表。
+_XL_SINGLE = {  # 来源名: (文字, 语言个数说明)
+    'jpn': '日文（假名 + 汉字）', 'kor': '谚文', 'tha': '泰文', 'ell': '希腊文', 'heb': '希伯来文', 'ben': '孟加拉文', 'tam': '泰米尔文',
+    'kat': '格鲁吉亚文', 'mal': '马拉雅拉姆文', 'tel': '泰卢固文', 'kan': '卡纳达文', 'mya': '缅甸文', 'guj': '古吉拉特文',
+    'khm': '高棉文', 'sin': '僧伽罗文', 'hye': '亚美尼亚文', 'pan': '旁遮普文', 'ory': '奥里亚文', 'lao': '老挝文',
+    'amh': '阿姆哈拉文', 'bod': '藏文', 'div': '迪维希文'}
+WEIGHT_PRESETS['xl'] = dict({
+    'zh_ufw': 0.17, 'zh_mm': 0.045, 'zh_sft': 0.035, 'mm_tail': 0.02, 'zh_wiki': 0.015,       # 中文 ≈ 0.285
+    'en_ufw': 0.16, 'en_mm': 0.035, 'en_gut': 0.012,                                           # 英文 ≈ 0.207
+    'code_stack': 0.12, 'code_repo': 0.03,                                                     # 代码 ≈ 0.15
+    'xlang': 0.03, 'de': 0.015, 'ru': 0.03,                                                    # 原有的其它语言来源（拉丁 / 德 / 俄）
+    'lat': 0.09, 'cyr2': 0.03, 'arab': 0.045, 'deva': 0.03,                                    # 拉丁字母 51 种、其它西里尔 11 种、阿拉伯文 8 种、天城文 4 种
+    'jpn': 0.012, 'kor': 0.012, 'ben': 0.010,                                                  # 使用人数多的几种文字单独多给一点
+}, **{k: 0.0075 for k in _XL_SINGLE})                                                           # 其余每种文字 ≈ 0.0075
+
 
 def preset_weights(name):
     return dict(DEFAULT_WEIGHTS if name == 'default' else WEIGHT_PRESETS[name])

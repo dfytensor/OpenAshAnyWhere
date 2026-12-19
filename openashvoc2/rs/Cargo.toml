@@ -1,0 +1,23 @@
+[package]
+name = "openashvoc2-rs"
+version = "2.0.0"
+edition = "2021"
+description = "OpenASHVoc2 single-pass encoder: rjieba segmentation + letter grouping + phrase merge + unit->id mapping, all in Rust"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+# 与 rjieba 0.2.2 的 Python 包锁定同一个 jieba-rs 版本：切分结果逐 token 相同
+jieba-rs = "=0.11.0"
+pyo3 = { version = "0.30.1", features = ["abi3-py39", "extension-module", "generate-import-lib"] }
+rustc-hash = "2.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false

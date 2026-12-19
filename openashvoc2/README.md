@@ -4,17 +4,20 @@
 > 按 rjieba 的真实切分**重新收集词表**，并优化分词策略、子词兜底与数位分配，使**每个 token 的字节利用率在中文、英文、代码上超过 BPE**
 > （o200k / cl100k）。映射逻辑仍然是初代那一套（少量数位 token 组合寻址百万级词典）。本目录自带虚拟环境，仓库其余部分零改动。
 >
-> 定位：**中文、英文、代码优先**。在本项目的 12 个留出集上全部超过 o200k；按公开基准 Tokka-Bench 的口径，中文和英文两项排第一，
-> 其它 97 种语言落后（见"结果速览"）。
+> 定位：两套产物。**`_ml`（中英代码优先）**：在本项目的 12 个留出集上全部超过 o200k；按公开基准 Tokka-Bench 的口径，中文和英文两项排第一，
+> 其它语言落后。**`_xl`（多语言版）**：99 种语言上 53 种排第一、几何平均比 gpt-oss（200k）高 12%，中文、英文仍是第一，代价是中英代码让出几个百分点。
+> 速度：Rust 单趟编码器，中文热了以后是 tiktoken 的 1.6 倍，一个进程 16 线程 32 M 字符/s。
+> 另做了一组小规模的 BPB 训练对照（见"结果速览"）：同预算下优于 BPE，但压缩率的优势在 4.8M 参数的模型上没有等比例变成 BPB 的优势。
 
 | 文档 | 内容 |
 |---|---|
 | [`docs/01_openashvoc_inventory.md`](docs/01_openashvoc_inventory.md) | 现有 OpenASHVoc 的全部事实：映射逻辑、产物实测、调用方接口、上一版尝试、相关研究 |
 | [`docs/02_rjieba_study.md`](docs/02_rjieba_study.md) | rjieba 调研：API、与 Python jieba 的逐 token 差异实测、速度 |
-| [`docs/03_design.md`](docs/03_design.md) | 设计：切分策略（前导空格贴词、r1/r2/r4 规则）、词表重收集、数位分配优化、子词兜底层、速度工程（含 C 扩展） |
-| [`docs/04_results.md`](docs/04_results.md) | 测定结果：压缩率、与 BPE 的等预算对照、新旧设计对照、消融、速度、公开基准、结论与不足 |
+| [`docs/03_design.md`](docs/03_design.md) | 设计：切分策略（前导空格贴词、r1/r2/r4 规则）、词表重收集、数位分配优化、子词兜底层、速度工程（C 扩展、Rust 单趟编码器）、多语言版（宽模式成词、按文字分子词表） |
+| [`docs/04_results.md`](docs/04_results.md) | 测定结果：压缩率、与 BPE 的等预算对照、新旧设计对照、消融、速度、公开基准、BPB 训练对照、结论与不足 |
 | [`results/summary.md`](results/summary.md) | 由 `summarize.py` 自动生成的全部表格 |
 | [`results/public_bench.md`](results/public_bench.md) | 公开基准逐语言结果（Tokka-Bench 口径，99 种语言对 7 个已公布的分词器） |
+| [`results/bpb_report.md`](results/bpb_report.md) | BPB 训练对照：同 token 数 / 同字节数 / 同算力三种口径的表和训练曲线 |
 | [`results/minimind_fallback.md`](results/minimind_fallback.md) | MiniMind 官方分词器（ByteLevel BPE，6,400）实测：单独压缩率、当兜底的效果 |
 
 ## 目录结构
@@ -29,15 +32,22 @@ openashvoc2/
 │   ├── stats.py           多进程统计 worker（raw 词频 / n-gram / 回并后的单元频次）
 │   ├── subword.py         子词兜底层（ascii / latin / cyr 三张表，标识符切分，带空格的首子词）
 │   ├── corpus.py          语料抽样、路径、混合权重预设（default / bilingual / multilingual）
+│   ├── corpus.py          语料抽样、路径、混合权重预设（default / bilingual / multilingual / xl）
 │   └── _fast.c            可选的 C 扩展源码（成词、回并、映射、解码的 C 实现）；编译产物不进库
+├── rs/                    可选的 Rust 单趟编码器（cargo crate，pyo3 abi3）：分词 → 成词 → 贴空格 → 回并 → 映射一趟做完，热循环不持有 GIL
+├── .venv_bpb/             BPB 训练对照专用的环境（CPU 版 torch），与上面的 .venv 分开
 ├── scripts/
 │   ├── build_fast.py      编译 _fast 扩展（Windows 用 MSVC Build Tools，其它平台用 cc）；没有它也能跑
+│   ├── build_rs.py        编译 Rust 单趟编码器（需要 Rust 工具链；Windows 上自动配 MSVC 环境）；没有它也能跑
+│   ├── make_release.py    打 Release 资产：各产物的 zip、预编译扩展、源码包、SHA256SUMS
 │   ├── s00_fetch_ext.py       抓取补充数据集（UFW-en / 中文维基 / 多语言代码）
 │   ├── s00b_fetch_ru.py       抓取俄文维基分片（统计语料 ru 来源）
 │   ├── s00c_fetch_de.py       抓取德文维基分片（统计语料 de 来源）
+│   ├── s00d_fetch_fw2.py      抓取 FineWeb-2 的 97 种语言（多语言版的统计语料；跳过公开基准用过的开头部分）
 │   ├── s01_sample_corpus.py   构建统计语料与留出评测集
 │   ├── s01b_add_xlang.py      统计语料补 xlang 来源（德/西/法/意/葡）
 │   ├── s01c_eval_ru.py        俄文留出集 eval_ru
+│   ├── s01d_ml_sources.py     把 97 种语言按文字归并成 26 个统计来源 + 各自的留出集（多语言版）
 │   ├── s02_study_diff.py      rjieba vs jieba 差异研究
 │   ├── s03_collect_stats.py   raw token 频次 + 2/3/4-gram（--rule r1|r2|r4，默认前导空格贴词）
 │   ├── s03b_learn_subwords.py 学习子词表（ascii / latin / cyr + 带前导空格的首子词）
@@ -50,7 +60,10 @@ openashvoc2/
 │   ├── s08_minimind_fallback.py  MiniMind 官方分词器剖析 + 当兜底的效果
 │   ├── s09_public_bench.py    公开基准（Tokka-Bench 口径）：取样 / 评测 / 报表
 │   ├── s09b_public_report.py  公开基准报表（results/public_bench.md）
-│   ├── remote.py              只用 HTTP Range 请求远程读 parquet（s09 取样用）
+│   ├── s10a_bpb_data.py       BPB 训练对照的数据：与统计语料、留出集都不重叠的 LM 训练池 + 各分词器的 token 流
+│   ├── s10b_bpb_train.py      BPB 训练对照的训练器（在 .venv_bpb 里跑：固定模型 / 数据 / 步数，只换分词器）
+│   ├── s10c_bpb_report.py     BPB 训练对照的报表（results/bpb_report.md）
+│   ├── remote.py              只用 HTTP Range 请求远程读 parquet（s09 / s00d 取样用）
 │   ├── summarize.py           汇总成 Markdown 表（results/summary.md）
 │   ├── compare_example.py      同一段文本在 初代 / OpenASHVoc2 / BPE 下的切分对比
 │   └── tokenize_corpus2.py     生产落盘（与仓库 tokenize_corpus.py 同格式）
@@ -58,6 +71,7 @@ openashvoc2/
 │   ├── test_tokenizer.py      布局 / 无损 / 不动点 / 流式解码 / pickle / 冷区（--real 跑真实产物）
 │   ├── test_attach.py         前导空格贴词、拉丁扩展子词表、统计与编码同一套切法
 │   ├── test_fast.py           C 扩展与纯 Python 逐 id 等价（没有扩展时跳过）
+│   ├── test_rs.py             Rust 单趟编码器与 C / 纯 Python 路径逐 id 等价 + 并发 / pickle / 代理字符回退（没有扩展时跳过）
 │   └── fuzz_roundtrip.py      随机/对抗输入的无损回灌模糊测试
 ├── artifacts/<profile>/       词表产物（见"怎么选 profile"；不进 git）
 ├── data/                      统计语料分片、留出集、补充数据集（不进 git）
@@ -70,9 +84,11 @@ openashvoc2/
 ```powershell
 cd F:\OpenASH2605\openashvoc2
 .\.venv\Scripts\python.exe scripts\build_fast.py          # 可选：编译 C 扩展（编码快 1.6–1.8 倍，解码快 4–5 倍）
+.\.venv\Scripts\python.exe scripts\build_rs.py            # 可选：编译 Rust 单趟编码器（需要 Rust 工具链）；有它时优先用它
 .\.venv\Scripts\python.exe -X utf8 tests\test_tokenizer.py --real
 .\.venv\Scripts\python.exe -X utf8 tests\test_attach.py
 .\.venv\Scripts\python.exe -X utf8 tests\test_fast.py     # 没有 C 扩展时自动跳过
+.\.venv\Scripts\python.exe -X utf8 tests\test_rs.py       # 没有 Rust 扩展时自动跳过
 .\.venv\Scripts\python.exe -X utf8 tests\fuzz_roundtrip.py u16_ml 20000
 ```
 
@@ -113,6 +129,21 @@ print(voc.vocab_size, voc.token_to_id['<|im_start|>'], voc.ts0)    # 65536 1 ...
 .\.venv\Scripts\python.exe scripts\s09_public_bench.py eval
 .\.venv\Scripts\python.exe scripts\s09_public_bench.py report
 .\.venv\Scripts\python.exe scripts\summarize.py --out results\summary.md
+# 6. 多语言版（_xl）：FineWeb-2 的 97 种语言 → 按文字归并 → 另一套统计（--tag _xl --wide-letters）→ 131k / 262k 词表
+.\.venv\Scripts\python.exe scripts\s00d_fetch_fw2.py --mb 6 --workers 2        # 经 hf-mirror，约 740 MB；被限流会自动退避重试
+.\.venv\Scripts\python.exe scripts\s01d_ml_sources.py
+.\.venv\Scripts\python.exe scripts\s03_collect_stats.py --workers 24 --rule r4 --tag _xl --wide-letters
+.\.venv\Scripts\python.exe scripts\s03b_learn_subwords.py --tag _xl --wide-letters --latin-size 10000 --cyr-size 5000 --ml-size 1200 --ml-sp 150 --ascii-exclude lat
+.\.venv\Scripts\python.exe scripts\s04_build_vocab.py --workers 24 --rule r4 --weights xl --suffix _xl --tag _xl --wide-letters --profiles 131072,262144 --force-subwords all
+.\.venv\Scripts\python.exe scripts\s05_evaluate.py --tokenizers legacy,new135k,cl100k,o200k,voc2:u16_ml,voc2:v131072_ml,voc2:u16,voc2:v131072,voc2:v131072_xl,voc2:v262144_xl
+.\.venv\Scripts\python.exe scripts\s09_public_bench.py eval --artifacts u16_ml,v131072_ml,v131072_xl,v262144_xl
+.\.venv\Scripts\python.exe scripts\s09_public_bench.py report
+# 7. BPB 训练对照（CPU 版 torch 装在 .venv_bpb：python -m venv .venv_bpb 后 pip install torch numpy psutil）
+.\.venv\Scripts\python.exe scripts\s10a_bpb_data.py                                   # 训练池 + 各分词器的 token 流（约 15 分钟）
+.\.venv_bpb\Scripts\python.exe scripts\s10b_bpb_train.py --tok voc2_u16_ml --seed 1 --steps 611 --threads 14    # 每个分词器、每个 seed 一次；6,400–65,536 id 的约 1–5 小时
+.\.venv\Scripts\python.exe scripts\s10c_bpb_report.py                                  # → results/bpb_report.md
+# 8. 打 Release 资产（词表 zip、预编译扩展、源码包、SHA256SUMS）到 dist/
+.\.venv\Scripts\python.exe scripts\make_release.py
 ```
 
 规则消融（`--rule r1|r2`）需要先各收集一份 n-gram：`s03_collect_stats.py --skip-raw --rule r1` 再 `s04_build_vocab.py --rule r1 --profiles 65536 --suffix _r1`；
@@ -123,13 +154,19 @@ tid 表按规则另存（`tid_list_r1.json`），不会影响 r4 的构建。
 ## 用新分词器给语料落盘（训练侧不用改）
 
 ```powershell
+# 多进程（每个 worker 各加载一份词表）
 .\.venv\Scripts\python.exe scripts\tokenize_corpus2.py --artifact artifacts\u16_ml ^
     --src F:\OpenASH_data\ultrafineweb_zh --prefix ultrafineweb-zh-part- --first 1 --last 12 ^
     --out F:\OpenASH_data\ufw_zh_tokens_v2 --workers 16
+# 或多线程（需要 Rust 单趟编码器：一个进程、一份词表，N 个线程并行编码）
+.\.venv\Scripts\python.exe scripts\tokenize_corpus2.py --artifact artifacts\u16_ml ^
+    --src F:\OpenASH_data\ultrafineweb_zh --prefix ultrafineweb-zh-part- --first 1 --last 12 ^
+    --out F:\OpenASH_data\ufw_zh_tokens_v2 --threads 16
 ```
 
 产物与 `tokenize_corpus.py` 相同（`part-XXX.u16.npy` + `part-XXX.off.npy` + `manifest.json`），
-manifest 记录词表 `meta.json` 的 SHA-256。默认 row-group 并行（每个 worker 独立读一个 row group）。
+manifest 记录词表 `meta.json` 的 SHA-256。`--workers` 是 row-group 并行（每个 worker 独立读一个 row group）；`--threads` 是同一个进程里
+多线程编码（Rust 编码器的热循环不持有 GIL），文档顺序与 parquet 相同，两种模式产物一致。
 **注意**：新词表的 id 与初代完全不兼容，必须从头训练，不能加载初代权重或与初代 token 文件混用
 （`critical_tokenization` 的结论：中途换词表比一开始定好更差）。
 
@@ -143,8 +180,9 @@ voc = load('u16_ml')                    # 或 'u16'（中文为主）、'v6400' 
 ```
 
 之后 `voc.encode(...)`、`voc.decode(...)`、`voc.token_to_id.get("<|im_start|>")`、`voc.ts0`、`len(voc.token_to_id) + 1`
-这些用法都和初代一致（special token 的 id 一个没变）。WSL 侧同样可用：`pip install rjieba`（manylinux abi3 wheel）；
-C 扩展在 Linux / macOS 上用同一个 `scripts/build_fast.py` 编译（需要 gcc 或 clang），不编译也能跑，结果相同。
+这些用法都和初代一致（special token 的 id 一个没变）。同一个 `voc` 可以被多个线程同时使用（Rust 编码器的热循环不持有 GIL）。
+WSL 侧同样可用：`pip install rjieba`（manylinux abi3 wheel）；Rust 编码器在 Linux / macOS 上用同一个 `scripts/build_rs.py` 编译
+（需要 Rust 工具链 + cc），C 扩展用 `scripts/build_fast.py`；都不编译也能跑，结果相同，只是慢一些。
 唯一的行为差别：新词表永不 unk，正文里出现 `<|pad|>` 这样的串不会被当成 special（和初代一样按普通文本编码）。
 
 ## 怎么选 profile
@@ -158,6 +196,8 @@ C 扩展在 Linux / macOS 上用同一个 `scripts/build_fast.py` 编译（需�
 | `v98304` / `v131072` | 98,304 / 131,072 | 中文为主 | 大模型；需要 uint32 落盘 |
 | **`u16_ml`** | 65,536 | 全语言 | **中英代码混排：12 个留出集全部超过 o200k（200,019）**，中文混合仍高 32% |
 | `v131072_ml` | 131,072 | 全语言 | 同上，余量更大（最小 +8.9%，中文混合 +45%） |
+| `v131072_xl` | 131,072 | 多语言（99 种） | 公开基准上 **53 种语言排第一**、几何平均相对 gpt-oss +12%；中文、英文仍是第一。代价：中文 / 英文 / 代码比 `_ml` 低 5%–9% |
+| `v262144_xl` | 262,144 | 多语言（99 种） | 同上，头部多一倍，中文 / 英文 / 代码不比 `_ml` 差 |
 
 ## 结果速览
 
@@ -179,11 +219,29 @@ C 扩展在 Linux / macOS 上用同一个 `scripts/build_fast.py` 编译（需�
 英文高 22%、代码高 18%、全部高 13%；`v131072_ml` 高 5% / 28% / 20% / 16%。
 
 **公开基准**（[Tokka-Bench](https://github.com/bgub/tokka-bench) 口径，99 种语言各 2 MiB，对 7 个已公布的分词器；
-详见 [`results/public_bench.md`](results/public_bench.md)）：`v131072_ml` 在中文（4.520，比 Kimi K2 的 4.156 高 8.8%）和
-英文（5.306，比 gpt-oss 的 4.585 高 15.7%）两项排第一；其它 97 种语言落后，几何平均相对 gpt-oss 低 39%（俄文 −6%、法德文 −9% 到 −12%、
-日文 −37%、阿拉伯文 −63%）。所以对外只能说是"中文、英文优先"的分词器，不是多语言通用的。
+详见 [`results/public_bench.md`](results/public_bench.md)）：
 
-**速度**（同机单进程，空闲机器，留出集全文，含 C 扩展）：`u16_ml` 首次编码中文 1.8 M 字符/s、英文 4.4 M 字符/s、代码 3.7 M 字符/s
-（缓存热了以后 2.2 / 6.7 / 5.1；初代 0.39–0.81，快 4.5–9.7 倍），解码 10–17 M id/s，16 进程并行 17–18 M 字符/s；加载 2.2 s
-（初代 9.7 s），常驻内存 +549 MB（初代 +1,295 MB）；词表大小不影响编码路径。没有 C 扩展时编码约为上面的 55%–60%，解码约为 1/4。
+| 99 种语言，每种 2 MiB | u16_ml（65,536） | v131072_ml（131,072） | **v131072_xl（131,072，多语言版）** |
+|---|---|---|---|
+| 8 个分词器里排第一 | 1 种 | 2 种 | **53 种** |
+| 赢 gpt-oss（200k） | 3 种 | 4 种 | **62 种** |
+| 中文 | 4.111 | **4.520**（第一，比 Kimi K2 高 8.8%） | 4.357（第一，高 4.8%） |
+| 英文 | 4.829 | **5.306**（第一，比 gpt-oss 高 15.7%） | 4.953（第一，高 8.0%） |
+| 几何平均：相对 gpt-oss / 相对"7 个里每种语言最好的" | −41.5% / −45.5% | −39.0% / −43.1% | **+12.0% / +4.3%** |
+
+`_ml` 是中英代码优先的词表，其它语言落后（俄文 −6%、法德文 −9% 到 −12%、日文 −37%、阿拉伯文 −63%）。`_xl` 把 97 种语言的 FineWeb-2 网页文本
+（各 4–11 MB，与基准样本零重叠）放进统计语料、给每种文字学子词表之后，日文 −13%、韩文 −2%、阿拉伯文 −4%、希腊文 +22%、泰文 −6%；
+拉丁字母的大语种（德、法、西、葡、荷）仍比 gpt-oss / Gemma 3 低 7%–16%。它的统计语料和基准同分布，所以这是"同一套设计铺到 99 种语言、
+131k 个 id 够用"的证据，不是数据完全对等的比较。
+
+**LM 训练对照**（BPB，详见 [`results/bpb_report.md`](results/bpb_report.md) 与 docs/04 第 10 节）：固定模型（主干 4.8M 参数）、数据、步数
+（10M token），只换分词器，在 CPU 上做的小规模对照。同 id 数、同语料、同预算的 BPE 被全面超过（65k：中文 −4.6%、英文 −5.2%、代码 −6.9%、
+其它语言 −21.7%；6,400 对 MiniMind 的分词器中文 −6.1%、英文 −2.1%、代码 −4.8%）。但**压缩率的优势没有等比例地变成 BPB 的优势**：
+同样 23k 个 id 换掉初代，中文打平、英文差 7.6%、代码好 3.6%；这个规模下把 id 花在大词表上不划算。仓库里的模型比它大几十倍，
+该不该换词表、用多大的词表，要在 GPU 上按同样口径再跑一轮才能回答。
+
+**速度**（同机单进程，空闲机器，留出集全文，带 Rust 单趟编码器）：`u16_ml` 首次编码中文 3.2 M 字符/s、英文 7.8 M 字符/s、代码 5.9 M 字符/s
+（缓存热了以后 5.2 / 16.7 / 11.2；初代 0.36–0.75，快 8–12 倍，热了以后 11–26 倍），解码 16 M id/s；一个进程 16 线程 32 M 字符/s
+（只占一份词表的内存），16 进程 26 M 字符/s；加载 3.7 s（初代 10.6 s），常驻内存 +639 MB（初代 +1,295 MB）；词表大小不影响编码路径。
+和 tiktoken 比：中文首次持平、热了以后是它的 1.6 倍，英文和代码首次约为一半、热了以后持平。没有任何扩展时编码约为上面的 1/3。
 详见 docs/04 第 8 节。

@@ -28,9 +28,13 @@ def check(name, cond, detail=''):
     print('  [%s] %s %s' % ('PASS' if cond else 'FAIL', name, detail), flush=True)
 
 
-def py_group(raw, text):
+def py_group(raw, text, attach=True, wide=False):
+    """纯 Python 的成词 + 贴空格。wide=True 用宽模式的字母表和 attachable（多语言版产物，meta.wide_letters）。"""
+    if wide:
+        out = SEG._group_letters(raw, SEG._WIDE_LETTERS)
+        return SEG.attach_space(out, SEG.attachable_wide) if attach else out
     out = raw if SEG._LAT_SCAN.search(text) is None else SEG._group_letters(raw)
-    return SEG.attach_space(out)
+    return SEG.attach_space(out) if attach else out
 
 
 def py_merge(trie, toks):
@@ -87,7 +91,12 @@ def adversarial():
             s = ''.join(map(chr, cps)) + s
         out.append(s)
     return out + ['', ' ', '   ', '\n', '\n\n\n', ' \xa0 ', '\u3000', '\u2003\u2003', 'a' * 5000, ' the the the', '\x1c\x1d', 'a\x1c b',
-                  'Если х=1, то y=2.', 'İstanbul ışık', 'CAFÉ café', 'x' * 15 + ' ' + 'y' * 15]
+                  'Если х=1, то y=2.', 'İstanbul ışık', 'CAFÉ café', 'x' * 15 + ' ' + 'y' * 15,
+                  # 宽模式（多语言版产物）：组合符号进词、假名 / 谚文成词并贴空格
+                  'हिन्दी भारत की जनता', '한국어 텍스트입니다. 한국의 수도는', 'のテキストです。これは日本語のテキストで', 'ภาษาไทย ตัวอย่าง',
+                  'مرحبا بكم في العالم', ' שלום עולם', 'αβγ δεζ ηθι', 'ab\u093fcd', 'क', ' क', '  क', 'cafe\u0301 bar', 'e\u0301\u0302 x',
+                  '한글Englishmix한글', '日本語English語', 'ab한국어 cd', ' न', 'भारत', '\u093f', 'a\u0301', '\ud800한국어', '한\u0000국',
+                  'テスト\\n\\n    インデント', 'क्\u200dष', 'เ\\u0e48', '  भारत  ', '\n    한국어']
 
 
 def main():
@@ -100,7 +109,7 @@ def main():
     print('  扩展：%s' % SEG._fast.__file__)
     fast = (SEG._fast, TOK._fast)
     rng = random.Random(3)
-    for art in ('u16_ml', 'u16', 'v6400'):
+    for art in ('u16_ml', 'u16', 'v6400', 'v131072_xl', 'u16_noas'):
         path = os.path.join(C.ARTIFACTS, art)
         if not os.path.exists(os.path.join(path, 'tail.bin')):
             continue
@@ -111,10 +120,13 @@ def main():
         docs += adversarial()
         bad_cut = bad_ids = 0
         for d in docs:
-            raw = v.seg._engine().cut(d, v.seg.hmm)
+            try:
+                raw = v.seg._engine().cut(d, v.seg.hmm)
+            except UnicodeEncodeError:               # 孤立代理字符：与 Segmenter.cut 相同的逐段回退
+                raw = v.seg._cut_surrogates(d)
             SEG._fast = None
             TOK._fast = None
-            ref_units = py_merge(v.seg._trie, py_group(raw, d))
+            ref_units = py_merge(v.seg._trie, py_group(raw, d, v.seg.attach, v.seg.wide))
             ref_ids = TOK.OpenASHVoc2._encode_py(v, ref_units)
             SEG._fast, TOK._fast = fast
             if v.seg.cut(d) != ref_units:

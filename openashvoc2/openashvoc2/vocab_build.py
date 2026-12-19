@@ -80,10 +80,11 @@ def legacy_specials(verify=True):
 
 def build_vocab(counts, weights, chars, legacy, special, out_dir, vmax, merge_seqs=None,
                 confirmed=3, hot_k=400_000, hmm=True, label='', verbose=True, a_step=128, head_rule='savings',
-                subwords=None, force_subwords='none', force_scripts=None, attach_space=False):
+                subwords=None, force_subwords='none', force_scripts=None, attach_space=False, wide_letters=False):
     """counts: {source: {unit: count}}（当前激活 merge 集合下的实测单元频次）
     weights: {source: 权重}；chars: {source: 字符数}；legacy: 旧词表 list[str]；merge_seqs: {短语串: token 序列}
     attach_space: 统计时是否把前导空格贴到词上（写进 meta，编码器按它初始化 Segmenter）
+    wide_letters: 统计时是否用宽模式成词（组合符号进词、假名 / 谚文成词；同样写进 meta）
     返回 dict：meta / head_units / tail_units / merges（激活的 token 序列）/ a / b。"""
     t0 = time.time()
     log = []
@@ -310,6 +311,7 @@ def build_vocab(counts, weights, chars, legacy, special, out_dir, vmax, merge_se
             'n_via': n_via, 'estimate_tokens_per_1e9_chars': T, 'estimate_chars_per_token': 1e9 / T,
             'n_subwords': {sc: len(ps) for sc, ps in sub_tables.items()}, 'n_forced': int(fo.sum()),
             'attach_space': int(bool(attach_space)), 'force_subwords': force_subwords, 'force_scripts': sorted(force_set),
+            'wide_letters': int(bool(wide_letters)),
             'estimate_breakdown': {'head': t_head, 'code2': t_code2, 'code3': t_code3, 'via_chars': t_via},
             'built': time.strftime('%Y-%m-%d %H:%M:%S'), 'seconds': round(time.time() - t0, 1), 'scan_curve': curve}
     json.dump(meta, open(os.path.join(out_dir, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

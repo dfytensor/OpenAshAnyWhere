@@ -50,25 +50,25 @@ def profile_name(vmax):
 WEIGHT_PRESETS = C.WEIGHT_PRESETS
 
 
-def known_set(counts, thr=3):
-    """已确认的 ASCII 词/标识符（上一轮频次 >= thr）：它们不拆子词，直接当单元。"""
+def known_set(counts, thr=3, wide=False):
+    """已确认的词 / 标识符（上一轮频次 >= thr）：它们不拆子词，直接当单元。"""
     ks = set()
     for s, c in counts.items():
         for u, n in c.items():
-            if n >= thr and is_wordlike(u):
+            if n >= thr and is_wordlike(u, wide):
                 ks.add(u)
     return ks
 
 
-def rule_file(name, rule):
-    """s03 按规则另存的结果文件（tid_list_r4.json）优先；没有就用通用名（早期产物）。"""
-    p = os.path.join(C.RESULTS, '%s_%s.json' % (name, rule))
-    return p if os.path.exists(p) else os.path.join(C.RESULTS, '%s.json' % name)
+def rule_file(name, rule, tag=''):
+    """s03 按规则另存的结果文件（tid_list_r4.json；带 tag 时是 tid_list_r4_xl.json）优先；没有 tag 时没有就用通用名（早期产物）。"""
+    p = os.path.join(C.RESULTS, '%s_%s%s.json' % (name, rule, tag))
+    return p if os.path.exists(p) or tag else os.path.join(C.RESULTS, '%s.json' % name)
 
 
-def load_candidates(rule='r4'):
-    z = np.load(os.path.join(C.RESULTS, 'ngrams_%s.npz' % rule))
-    tid = json.load(open(rule_file('tid_list', rule), encoding='utf-8'))
+def load_candidates(rule='r4', tag=''):
+    z = np.load(os.path.join(C.RESULTS, 'ngrams_%s%s.npz' % (rule, tag)))
+    tid = json.load(open(rule_file('tid_list', rule, tag), encoding='utf-8'))
     cand = {}
     sp = set(VB.legacy_specials())
     for n in (2, 3, 4):
@@ -85,7 +85,7 @@ def load_candidates(rule='r4'):
             if old is None or cnt > old[1]:
                 cand[p] = (seq, cnt, n)
     if 'k5' in z.files:                              # 5–8 token 的纯空白串 n-gram
-        ws_tokens = json.load(open(rule_file('ws_tokens', rule), encoding='utf-8'))
+        ws_tokens = json.load(open(rule_file('ws_tokens', rule, tag), encoding='utf-8'))
         k, c = z['k5'], z['c5']
         m = c >= MIN_COUNT
         for key, cnt in zip(k[m].tolist(), c[m].tolist()):
@@ -98,19 +98,20 @@ def load_candidates(rule='r4'):
 
 
 class Simulator:
-    def __init__(self, workers, sources, attach=True):
+    def __init__(self, workers, sources, attach=True, wide=False):
         self.W = workers
         self.tasks = [(s, p) for s in sources for p in C.stat_shards(s)]
         self.pieces = None                 # 子词表（None = 不做子词兜底）
         self.rule = 'r4'
         self.attach = attach               # 前导空格贴到词上（与 s03 的统计口径一致）
+        self.wide = wide                   # 宽模式成词（与 s03 的统计口径一致）
 
     def run(self, active, known):
         t0 = time.time()
         counts = {}
         chars = Counter()
         with Pool(self.W, initializer=ST._init,
-                  initargs=(list(active), True, None, self.rule, False, known, self.pieces, self.attach)) as pool:
+                  initargs=(list(active), True, None, self.rule, False, known, self.pieces, self.attach, self.wide)) as pool:
             for s, cnt, ch, nt in pool.imap_unordered(ST.w_units, self.tasks):
                 counts.setdefault(s, Counter()).update(cnt)
                 chars[s] += ch
@@ -134,18 +135,22 @@ def main():
                     help='允许强制的子词表，逗号分隔（如 ascii,latin,cyr）；默认 ascii，权重里有其它语言时加 latin，有俄语时加 cyr')
     ap.add_argument('--no-attach-space', action='store_true', help='关闭"前导空格贴到词上"（消融用）')
     ap.add_argument('--dump-units', action='store_true', help='把每个 profile 收敛后的单元频次存成 results/units_<name>.pkl（调权重用）')
+    ap.add_argument('--tag', default='', help='读写带后缀的统计文件（raw_unigram<tag>.pkl、ngrams_<rule><tag>.npz、subwords<tag>.json）')
+    ap.add_argument('--wide-letters', action='store_true',
+                    help='宽模式成词（多语言版；统计文件必须也是 --wide-letters 收集的）；默认强制全部子词表进头部')
     a = ap.parse_args()
     attach = not a.no_attach_space
+    wide = a.wide_letters
     profiles = sorted({int(x) for x in a.profiles.split(',') if x})
     assert DEFAULT_PROFILE in profiles or len(profiles) >= 1
     order = ([DEFAULT_PROFILE] if DEFAULT_PROFILE in profiles else [profiles[0]]) + [p for p in profiles if p != (DEFAULT_PROFILE if DEFAULT_PROFILE in profiles else profiles[0])]
     sources = C.stats_sources()
     weights = (C.preset_weights(a.weights) if (a.weights == 'default' or a.weights in WEIGHT_PRESETS)
                else json.loads(a.weights))
-    sim = Simulator(a.workers, sources, attach)
+    sim = Simulator(a.workers, sources, attach, wide)
     sim.rule = a.rule
 
-    raw = pickle.load(open(os.path.join(C.RESULTS, 'raw_unigram.pkl'), 'rb'))
+    raw = pickle.load(open(os.path.join(C.RESULTS, 'raw_unigram%s.pkl' % a.tag), 'rb'))
     special = VB.legacy_specials()
     print('special tokens: %d  %s ... %s' % (len(special), special[:3], special[-2:]), flush=True)
     t0 = time.time()
@@ -153,17 +158,19 @@ def main():
     print('legacy vocab: %d  (%.0fs)' % (len(legacy), time.time() - t0), flush=True)
     pieces = None
     if not a.no_subwords:
-        swp = os.path.join(C.RESULTS, 'subwords.json')
+        swp = os.path.join(C.RESULTS, 'subwords%s.json' % a.tag)
         if os.path.exists(swp):
             d_ = json.load(open(swp, encoding='utf-8'))
             pieces = d_.get('tables') or {'ascii': d_['pieces']}
             print('subwords: %s from %s' % ({k: len(v) for k, v in pieces.items()}, swp), flush=True)
     sim.pieces = pieces
-    # 哪些文字的子词表允许强制进头部：ASCII 总是；拉丁扩展只在权重里有其它语言语料时；西里尔只在权重里有俄语语料时
+    # 哪些文字的子词表允许强制进头部：ASCII 总是；拉丁扩展只在权重里有其它语言语料时；西里尔只在权重里有俄语语料时；
+    # 宽模式（多语言版）下全部子词表都强制（它们就是为了其它语言才学的）
     force_scripts = ([x for x in a.force_scripts.split(',') if x] if a.force_scripts else
-                     ['ascii'] + (['latin'] if (pieces and 'latin' in pieces and weights.get('xlang', 0) > 0) else [])
-                     + (['cyr'] if (pieces and 'cyr' in pieces and weights.get('ru', 0) > 0) else []))
-    cand = load_candidates(a.rule)
+                     (sorted(pieces) if (wide and pieces) else
+                      ['ascii'] + (['latin'] if (pieces and 'latin' in pieces and weights.get('xlang', 0) > 0) else [])
+                      + (['cyr'] if (pieces and 'cyr' in pieces and weights.get('ru', 0) > 0) else [])))
+    cand = load_candidates(a.rule, a.tag)
     print('phrase candidates (rule=%s, count>=%d): %d' % (a.rule, MIN_COUNT, len(cand)), flush=True)
     ranked = sorted(cand.items(), key=lambda kv: (-kv[1][1] * (kv[1][2] - 1), kv[0]))
     active = sorted(kv[1][0] for kv in ranked[:K0])
@@ -182,11 +189,11 @@ def main():
     else:
         active = sorted(top_merges)
 
-    report = {'profiles': {}, 'n_candidates': len(cand), 'M0': len(active), 'rule': a.rule, 'suffix': a.suffix,
-              'weights': weights, 'subwords': 0 if pieces is None else len(pieces),
+    report = {'profiles': {}, 'n_candidates': len(cand), 'M0': len(active), 'rule': a.rule, 'suffix': a.suffix, 'tag': a.tag,
+              'weights': weights, 'subwords': 0 if pieces is None else len(pieces), 'wide_letters': wide,
               'force_subwords': a.force_subwords, 'force_scripts': force_scripts, 'attach_space': attach}
     prev_active = active
-    known = known_set(raw['counts'])                 # 第 1 轮：raw token 频次 ≥ 3 的 ASCII 词
+    known = known_set(raw['counts'], 3, wide)        # 第 1 轮：raw token 频次 ≥ 3 的词 / 标识符
     for vmax in order:
         name = profile_name(vmax) + a.suffix
         out_dir = os.path.join(C.ARTIFACTS, name)
@@ -202,10 +209,10 @@ def main():
                 break
             seen.append(key)
             counts, chars = sim.run(active, known)
-            known = known_set(counts)
+            known = known_set(counts, 3, wide)
             res = VB.build_vocab(counts, weights, chars, legacy, special, out_dir, vmax, merge_seqs=merge_seqs,
                                  label='%s r%d' % (name, rnd), a_step=128, subwords=pieces, force_scripts=force_scripts,
-                                 force_subwords=a.force_subwords, attach_space=attach)
+                                 force_subwords=a.force_subwords, attach_space=attach, wide_letters=wide)
             new_active = sorted(tuple(m) for m in res['merges'])
             same = new_active == active
             print('[%s] round %d: merges %d -> %d %s  (%.0fs)' % (name, rnd, len(active), len(new_active), '收敛' if same else '', time.time() - T0), flush=True)
@@ -215,7 +222,7 @@ def main():
         prev_active = active
         if a.dump_units:
             pickle.dump({'counts': counts, 'chars': chars, 'merges': active, 'known': known, 'weights': weights, 'name': name,
-                         'pieces': pieces, 'attach': attach, 'force_subwords': a.force_subwords, 'force_scripts': force_scripts},
+                         'pieces': pieces, 'attach': attach, 'wide': wide, 'force_subwords': a.force_subwords, 'force_scripts': force_scripts},
                         open(os.path.join(C.RESULTS, 'units_%s.pkl' % name), 'wb'), protocol=pickle.HIGHEST_PROTOCOL)
         m = dict(res['meta'])
         m.pop('scan_curve', None)
