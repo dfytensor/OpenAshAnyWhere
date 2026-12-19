@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from multiprocessing import Pool
@@ -33,6 +34,14 @@ def _init(max_doc):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     from open_ash_voc import OpenASHVoc
     VOC = OpenASHVoc(agent_voc_path=os.path.join(REPO, 'open_ash_voc_agent.json'))
+    # 词表文件里有两条格式不合规的代理词条目（2026-12-19 在第 013 片上首次碰到，编码器会直接崩溃）：
+    #   '99705' -> '90d124r1122'（分隔符应为 t）与 '_corrupted_' -> '_fix_'。它们此前从未在任何语料里出现过，
+    #   所以剔除它们不改变任何已生成数据的编码；这两个词改为走下面的逐字符编码分支。
+    _bad = [t for t, i in VOC.agent_token_to_id.items() if not re.fullmatch(r'\d+t\d+(r\d+)?', str(i))]
+    for t in _bad:
+        del VOC.agent_token_to_id[t]
+    if _bad:
+        print('  [vocab] dropped %d malformed agent-vocab entries: %r' % (len(_bad), _bad[:8]), flush=True)
     MAX_DOC = max_doc
 
 
