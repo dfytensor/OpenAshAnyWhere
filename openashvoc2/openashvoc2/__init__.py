@@ -22,5 +22,8 @@ ARTIFACTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 
 
 def load(name='u16', hot_k=None, hmm=None):
-    """加载 artifacts/<name>/ 下的词表产物。hot_k：热区条数（默认取产物里的值）；hmm：rjieba 的 HMM 开关。"""
+    """加载 artifacts/<name>/ 下的词表产物。
+    hot_k：热区条数（None = 默认 80 万，见 tokenizer.DEFAULT_HOT_K；hot_k=400000 省内存，1200000 更快）；
+    hmm：rjieba 的 HMM 开关。
+    有 C 扩展（scripts/build_fast.py 编译）时自动启用，没有就用纯 Python，编码结果相同。"""
     return OpenASHVoc2(os.path.join(ARTIFACTS, name), hot_k=hot_k, hmm=hmm)

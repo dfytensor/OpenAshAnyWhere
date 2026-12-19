@@ -43,10 +43,14 @@ from array import array
 
 import numpy as np
 
-from .segment import Segmenter
+from .segment import Segmenter, _fast
 from .subword import Subwords, split_word, script_of
 
 UNK = '<|unk|>'
+# 热区（预先算好 id 的尾部条数）默认取 80 万，而不是产物里记的 40 万：留出集的语料配比和统计权重不同，
+# 不少常见单元排在尾部第 40–80 万名。80 万比 40 万多占约 40–80 MB/进程，留出集全文编码快 20–40%；
+# 省内存用 load(name, hot_k=400000)，要更快可以 hot_k=1200000（小于产物里的 40 万会被抬到 40 万，见 __init__）。
+DEFAULT_HOT_K = 800_000
 DIGIT_NAMES = ('ts', 'te', 'rs', 'rc', 're')
 _CONNECT = re.compile(r'([+#&._%\-]+)')
 _PIECE = re.compile(r'[A-Za-z]+|[0-9]+|[^A-Za-z0-9]')      # 字母串 / 数字串 / 其它单字符
@@ -125,8 +129,9 @@ class OpenASHVoc2:
         tbl = np.full(0x110000, -1, np.int32)
         tbl[cps] = idxs
         self._cptab = array('i', tbl.tobytes())                 # 码点 -> 尾部下标（-1 表示不存在）
-        K = int(meta['hot_k'] if hot_k is None else hot_k)
-        K = max(0, min(K, N))
+        # 热区不能小于产物里记的 hot_k：冷区哈希表是从第 meta['hot_k'] 条开始的，比它靠前的尾部条目只存在于热区
+        K = DEFAULT_HOT_K if hot_k is None else int(hot_k)
+        K = max(0, min(max(K, int(meta['hot_k'])), N))
         self.hot_k = K
         for i in range(K):
             enc[self.piece(i)] = self._ids_for_tail(i)
@@ -135,6 +140,7 @@ class OpenASHVoc2:
         self._cold_cache = {}
         self._miss = set()                 # 诊断/加速：冷区查不到的单元（负缓存）
         self._word_cache = {}              # 未登录词的子词路线缓存
+        self._ucache = {}                  # 每个未命中单元的最终 id 元组（见 _slow）
         self.n_cold = 0                     # 诊断：冷区查找次数
         sw_path = os.path.join(path, 'subwords.json')
         self._sw = {}
@@ -174,7 +180,7 @@ class OpenASHVoc2:
         return (self.rs_b + hi, self.rc_b + mid, self.re_b + lo)
 
     def _cold(self, s):
-        """冷区查找：64 位哈希 + 二分；返回 id 元组或 None。"""
+        """冷区查找：64 位哈希 + 二分 + 按字节核对；返回 id 元组或 None。二分和核对有 C 实现（_fast.cold_lookup）。"""
         v = self._cold_cache.get(s)
         if v is not None:
             return v
@@ -182,15 +188,19 @@ class OpenASHVoc2:
             return None
         self.n_cold += 1
         h = h64(s)
-        hs = self._hashes
-        i = bisect.bisect_left(hs, h)
-        if i < len(hs) and hs[i] == h:
-            idx = self._hidx[i]
-            if self.piece(idx) == s:
-                v = self._ids_for_tail(idx)
-                if len(self._cold_cache) < 300000:
-                    self._cold_cache[s] = v
-                return v
+        if _fast is not None:
+            idx = _fast.cold_lookup(h, s, self._hashes, self._hidx, self._off, self._tailb)
+        else:
+            hs = self._hashes
+            i = bisect.bisect_left(hs, h)
+            idx = -1
+            if i < len(hs) and hs[i] == h and self.piece(self._hidx[i]) == s:
+                idx = self._hidx[i]
+        if idx >= 0:
+            v = self._ids_for_tail(idx)
+            if len(self._cold_cache) < 300000:
+                self._cold_cache[s] = v
+            return v
         if len(self._miss) < 300000:
             self._miss.add(s)
         return None
@@ -313,6 +323,18 @@ class OpenASHVoc2:
         return out
 
     def _slow(self, t, ids):
+        """单元不在头部/热区时的路线（冷区 2/3 码、子词拆分、按字符兜底）。结果按单元缓存：
+        同一个单元第二次出现就只是一次 dict 查找 + 一次 list.extend。"""
+        c = self._ucache.get(t)
+        if c is None:
+            tmp = []
+            self._slow_calc(t, tmp)
+            c = tuple(tmp)
+            if len(self._ucache) < 1_000_000:
+                self._ucache[t] = c
+        ids += c
+
+    def _slow_calc(self, t, ids):
         if _SURROGATE.search(t):              # 孤立代理字符：不可 UTF-8 编码，按 <|unk|> 处理
             for c in t:
                 if '\ud800' <= c <= '\udfff':
@@ -366,6 +388,12 @@ class OpenASHVoc2:
     def encode(self, text):
         """文本 -> token id 列表（无损：decode(encode(x)) == x，孤立代理字符除外）。"""
         toks = self.seg.cut(text)
+        if _fast is None or not toks:
+            return self._encode_py(toks)
+        return _fast.map_ids(toks, self._enc, self._ucache, self._slow)
+
+    def _encode_py(self, toks):
+        """纯 Python 的映射循环（没有 C 扩展时的回退路径；与 C 版逐 id 相同）。"""
         ids = []
         enc = self._enc
         slow = self._slow
@@ -385,6 +413,8 @@ class OpenASHVoc2:
     # ------------------------------------------------------------------ decode
     def decode(self, ids):
         """token id 列表 -> 文本。非法/悬空的数位 id 会被安全跳过。"""
+        if _fast is not None:
+            return _fast.decode(ids, self._pieces, self._tailb, self._off, self.S, self.H, self.a, self.b, self.N)
         out = []
         ap = out.append
         pieces = self._pieces
@@ -438,6 +468,7 @@ class OpenASHVoc2:
         state['_cold_cache'] = {}
         state['_miss'] = set()
         state['_word_cache'] = {}
+        state['_ucache'] = {}
         return state
 
 
