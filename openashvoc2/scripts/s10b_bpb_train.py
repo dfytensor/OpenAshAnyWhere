@@ -16,6 +16,7 @@ embedding + 输出头占 V·d·2，随词表大小变化——这是分词器选
 输出：<out>/<tok>_s<seed>/log.jsonl（每个评测点一行）、final.json、ckpt.pt（可 --resume）。
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import math
@@ -111,13 +112,15 @@ def backbone_hash(m):
     return h.hexdigest()[:16]
 
 
-def chunked_ce_loss(head, h, y, chunk):
+def chunked_ce_loss(head, h, y, chunk, ac=None):
     """大词表的交叉熵：h (N, d) 逐块过输出头并立刻回传（内存峰值 = chunk × V），再把梯度传回主干。返回 (ΣNLL, 1/detach)。"""
     N = h.shape[0]
     hs = h.detach().requires_grad_(True)
     total = torch.zeros((), dtype=torch.float32)
+    ac = contextlib.nullcontext() if ac is None else ac
     for i in range(0, N, chunk):
-        lg = head(hs[i:i + chunk])
+        with ac:
+            lg = head(hs[i:i + chunk])
         l = F.cross_entropy(lg.float(), y[i:i + chunk], reduction='sum')
         l.backward()
         total += l.detach()
@@ -126,10 +129,12 @@ def chunked_ce_loss(head, h, y, chunk):
 
 
 @torch.no_grad()
-def eval_group(model, ids, lens, by, ctx, ov, cos, sin, max_rows, max_tokens, loss_chunk):
+def eval_group(model, ids, lens, by, ctx, ov, cos, sin, max_rows, max_tokens, loss_chunk, dev=None, ac=None):
     """一组文档的 ΣNLL、计分 token 数、字节数。每篇单独评分：输入位置 0..L-2 各计一次（第一个 token 只作输入、不作目标，与 eval_bpb.py 相同）。
     长文档分窗：窗口是连续的输入片段 [a, e)，计分 [s, e-1)（窗口最后一个输入的目标在窗外，留给下一窗）；
     后续窗口从 e-1-ov 起带 ov 个上文。窗口按长度排序后成批，右侧补零（causal 下不影响前面的位置）。"""
+    dev = torch.device('cpu') if dev is None else dev
+    ac = contextlib.nullcontext() if ac is None else ac
     off = 0
     chunks = []                                           # (起始下标, 输入长度, 第一个计分的输入位置)
     for L in lens:
@@ -155,11 +160,14 @@ def eval_group(model, ids, lens, by, ctx, ov, cos, sin, max_rows, max_tokens, lo
             x[r, :n_in] = ids[st:st + n_in]
             tgt[r, s0:n_in - 1] = ids[st + s0 + 1:st + n_in]
             ntok += n_in - 1 - s0
-        h = model(torch.from_numpy(x), cos, sin)[:, :-1].reshape(-1, model.d)
-        yt = torch.from_numpy(tgt.reshape(-1))
+        with ac:
+            h = model(torch.from_numpy(x).to(dev), cos, sin)[:, :-1].reshape(-1, model.d)
+        h = h.float()
+        yt = torch.from_numpy(tgt.reshape(-1)).to(dev)
         for j in range(0, h.shape[0], loss_chunk):
-            lg = model.head(h[j:j + loss_chunk])
-            nll += F.cross_entropy(lg, yt[j:j + loss_chunk], reduction='sum', ignore_index=-100).item()
+            with ac:
+                lg = model.head(h[j:j + loss_chunk])
+            nll += F.cross_entropy(lg.float(), yt[j:j + loss_chunk], reduction='sum', ignore_index=-100).item()
     return nll, ntok, int(by.sum())
 
 
@@ -220,6 +228,8 @@ def main():
     ap.add_argument('--loss-chunk', type=int, default=2048)
     ap.add_argument('--save-every', type=int, default=250)
     ap.add_argument('--resume', action='store_true')
+    ap.add_argument('--device', default='cpu', help='cuda 时在 GPU 上训练；结果目录请用 --out 与 CPU 的分开（两条路径的数值不完全相同）')
+    ap.add_argument('--bf16', action='store_true', help='GPU 上主干和输出头用 bf16 autocast，交叉熵仍是 fp32')
     ap.add_argument('--bench', action='store_true', help='不读数据：随机 token 跑 14 步测吞吐（配 --bench-v）')
     ap.add_argument('--bench-v', type=int, default=23005)
     ap.add_argument('--cpus', default='', help='把进程钉在这些逻辑处理器上（如 0,1,2,3）；需要 psutil。多个进程各钉一组，比一个大进程快得多')
@@ -249,6 +259,11 @@ def main():
     opt = torch.optim.AdamW([{'params': decay, 'weight_decay': 0.1}, {'params': nodecay, 'weight_decay': 0.0}],
                             lr=a.lr, betas=(0.9, 0.95), eps=1e-8, foreach=True)
     cos, sin = rope_tables(a.ctx, a.d // a.heads)
+    dev = torch.device(a.device)                      # CPU 上下面这些 .to() 都是空操作，数值与随机数消耗不变
+    if dev.type != 'cpu':
+        model.to(dev)
+        cos, sin = cos.to(dev), sin.to(dev)
+    autocast = (lambda: torch.autocast('cuda', dtype=torch.bfloat16)) if (a.bf16 and dev.type == 'cuda') else contextlib.nullcontext
     hidden = model.blocks[0].hidden
     fpt = flops_per_token(V, a.d, a.layers, hidden)
 
@@ -256,14 +271,14 @@ def main():
     tokens = np.memmap(os.path.join(BPB, 'train_%s.npy' % a.tok), dtype=np.uint32, mode='r')
     n_seq = len(tokens) // a.ctx
     bytes_per_token = meta['train_bytes'] / meta['train_tokens']
-    loss_chunk = a.loss_chunk if V <= 70000 else a.loss_chunk // 2
+    loss_chunk = (a.loss_chunk if V <= 70000 else a.loss_chunk // 2) * (8 if dev.type != 'cpu' else 1)
     eval_steps = sorted(set(int(x) for x in a.eval_steps.split(',') if x.strip()) | set(range(a.eval_every, a.steps + 1, a.eval_every)) | {a.steps})
     eval_steps = [s for s in eval_steps if s <= a.steps]
 
     cfg = {'tok': a.tok, 'desc': meta['desc'], 'vocab': V, 'seed': a.seed, 'steps': a.steps, 'batch': a.batch, 'ctx': a.ctx, 'd': a.d,
            'layers': a.layers, 'heads': a.heads, 'lr': a.lr, 'threads': a.threads, 'params': n_params, 'backbone_params': n_back,
            'backbone_init_sha': bhash, 'bytes_per_token_train': bytes_per_token, 'train_tokens_available': int(len(tokens)),
-           'flops_per_token_train': fpt, 'torch': torch.__version__, 'device': 'cpu', 'lossless_bpbset': meta.get('lossless_bpbset'),
+           'flops_per_token_train': fpt, 'torch': torch.__version__, 'device': a.device, 'bf16': bool(a.bf16), 'lossless_bpbset': meta.get('lossless_bpbset'),
            'eval_groups': {g: {'docs': int(len(l)), 'tokens': int(l.sum()), 'bytes': int(b.sum())} for g, _, l, b in groups}}
     log_path = os.path.join(run_dir, 'log.jsonl')
     rng = np.random.default_rng(a.seed)
@@ -312,9 +327,10 @@ def main():
     while step < a.steps:
         for g in opt.param_groups:
             g['lr'] = lr_at(step)
-        x = next(it)
-        h = model(x, cos, sin)[:, :-1].reshape(-1, a.d)
-        nll = chunked_ce_loss(model.head, h, x[:, 1:].reshape(-1), loss_chunk)
+        x = next(it).to(dev)
+        with autocast():
+            h = model(x, cos, sin)[:, :-1].reshape(-1, a.d)
+        nll = chunked_ce_loss(model.head, h.float(), x[:, 1:].reshape(-1), loss_chunk, autocast())
         run_loss += float(nll)
         run_n += a.batch * (a.ctx - 1)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -326,7 +342,7 @@ def main():
             model.eval()
             ev, tot_nll, tot_b, zh_nll, zh_b = {}, 0.0, 0, 0.0, 0
             for g, ids, lens, by in groups:
-                n, nt, nb = eval_group(model, ids, lens, by, a.ctx, 64, cos, sin, 64, 49152, loss_chunk)
+                n, nt, nb = eval_group(model, ids, lens, by, a.ctx, 64, cos, sin, 64, 49152, loss_chunk, dev, autocast())
                 ev[g] = {'nll': n, 'tokens': nt, 'bytes': nb, 'bpb': n / (nb * LN2)}
                 tot_nll += n
                 tot_b += nb
