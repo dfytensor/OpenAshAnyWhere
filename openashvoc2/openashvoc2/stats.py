@@ -13,6 +13,7 @@ Windows 用 spawn：worker 通过 initializer 拿到 Segmenter 的配置（merge
     r4（默认）：r2 + 允许以换行结尾（':\\n'、'。\\n'、'}\\n'）+ 纯空白串 n-gram 放宽到 8 个 token（'\\n    '、'\\n\\t\\t'）
     r3（最大）：除换行外任意 token 都可以进短语（首尾非空白，可带一个前导空格）；纯空白串可以
 """
+import os
 import unicodedata
 from collections import Counter
 
@@ -31,6 +32,7 @@ _WSC = None
 _WS_TOKENS = None
 _KNOWN = None
 _SW = None
+_WIDE = False
 
 
 def wordlike(tok):
@@ -38,13 +40,21 @@ def wordlike(tok):
     return unicodedata.category(tok[1] if (tok[:1] == ' ' and len(tok) > 1) else tok[0])[0] in 'LN'
 
 
-def _init(merges=(), hmm=True, tid=None, rule='r4', allow_punct=False, known=None, pieces=None, attach=False):
-    global _SEG, _TID, _W, _WS, _SP, _IN, _FIRST, _LAST, _REQ2, _KNOWN, _SW, _WSC, _WS_TOKENS
+def _init(merges=(), hmm=True, tid=None, rule='r4', allow_punct=False, known=None, pieces=None, attach=False, wide=False):
+    global _SEG, _TID, _W, _WS, _SP, _IN, _FIRST, _LAST, _REQ2, _KNOWN, _SW, _WSC, _WS_TOKENS, _WIDE
+    cpus = os.environ.get('OPENASHVOC2_CPUS')       # 可选：把 worker 钉在一组逻辑处理器上（如 "16,17,18"），和别的任务互不干扰
+    if cpus:
+        try:
+            import psutil
+            psutil.Process().cpu_affinity([int(x) for x in cpus.split(',') if x.strip()])
+        except Exception:
+            pass
     if allow_punct:                     # 兼容旧参数
         rule = 'r3'
-    _SEG = Segmenter(merges, hmm=hmm, attach=attach)
+    _WIDE = bool(wide)
+    _SEG = Segmenter(merges, hmm=hmm, attach=attach, wide=_WIDE)
     _KNOWN = known                      # 已确认的未登录词候选（上一轮频次 >= 阈值）；其余走子词兜底
-    _SW = SubwordSet(pieces) if pieces else None
+    _SW = SubwordSet(pieces, wide=_WIDE) if pieces else None
     _WSC = None
     if tid is not None:
         _TID = {t: i for i, t in enumerate(tid)}
@@ -98,7 +108,7 @@ def w_raw(args):
     att = getattr(seg, 'attach', False)
     for d in C.iter_jsonl(path):
         t = d['text']
-        toks = group_letters(raw(t), att, t)
+        toks = group_letters(raw(t), att, t, _WIDE)
         chars += len(t)
         ntok += len(toks)
         cnt.update(toks)
@@ -122,7 +132,7 @@ def w_units(args):
         if sw is not None:
             out = []
             for u in us:
-                if len(u) >= 2 and u not in known and script_of(u) is not None:
+                if len(u) >= 2 and u not in known and script_of(u, _WIDE) is not None:
                     out.extend(sw.split_unknown(u, known))
                 else:
                     out.append(u)
@@ -168,7 +178,7 @@ def w_ngrams(args):
     att = getattr(_SEG, 'attach', False)
     for d in C.iter_jsonl(path):
         t = d['text']
-        toks = group_letters(raw(t), att, t)
+        toks = group_letters(raw(t), att, t, _WIDE)
         n = len(toks)
         chars += len(t)
         ntok += n

@@ -15,3 +15,8 @@ artifacts/*.json
 *.lib
 build/
 dist/
+# Rust 扩展：脚本把编译中间文件放在 build/rs/；直接在 rs/ 里跑 cargo 的话是 rs/target/
+rs/target/
+# BPB 训练对照：模型 / 优化器检查点不进库（log.jsonl / final.json 进库）
+results/bpb/runs/**/*.pt
+results/bpb/runs/**/train.out.txt

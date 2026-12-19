@@ -165,7 +165,7 @@ profile：`v6400`（6,400，MiniMind 同规模）、`legacy23k`（23,005，与�
 | 码点 | 1.1M 项的 `array` 直接索引：码点 → 尾部下标 |
 | 解码 | 纯状态机 + 切片，无字符串替换；`IncrementalDecoder` 逐 id 流式解码 |
 | 产物 | `tail.bin`（UTF-8 连续存放）+ `tail_len.npy`（字节长度），不经过 JSON 解析 |
-| 并行 | Rust 段释放 GIL，但瓶颈在 Python str 对象创建 → 线程最多 1.6×；**用多进程**，每个 worker 自己加载产物；生产落盘按 row group 并行，文本不经过父进程 |
+| 并行 | 纯 Python / C 扩展：瓶颈在 Python 对象的创建，线程最多 1.6×，要用多进程（每个 worker 自己加载产物）。Rust 单趟编码器（7.2）：热循环不持有 GIL，一个进程多线程就行（16 线程约 6 倍，只占一份词表的内存）；生产落盘 `tokenize_corpus2.py --threads N`（线程）或 `--workers N`（进程），文本不经过父进程 |
 
 ### 7.1 可选的 C 扩展（`openashvoc2/_fast.c`）
 
@@ -182,6 +182,41 @@ profile：`v6400`（6,400，MiniMind 同规模）、`legacy23k`（23,005，与�
 | `decode` | 与 Python 版相同的状态机，输出按 UTF-8 字节累积后一次解码 | 3.7–5.4× |
 
 整体：单进程编码快 1.6–2.0×，解码快 3.7–5.4×（§04 的第 8 节）。代价是加载时多建一份 CSR trie（约 0.4–0.5 s）。
+
+### 7.2 可选的 Rust 单趟编码器（`openashvoc2/rs` → `openashvoc2._rs`）
+
+C 扩展只是把四个循环各自用 C 重写了一遍，每一步之间仍然要创建 Python 对象：rjieba 吐出 `list[str]`，回并吐出新的 `list[str]`，
+映射再逐个 `dict.get`。中文文本里 rjieba 的每个 token 平均只有 1.5 个字，所以光"把 token 变成 Python 字符串"就占了三分之一的时间。
+`_rs` 把整条流水线放进一趟 Rust 代码（`rs/src/lib.rs`，用 pyo3 的 abi3 接口，同一个二进制适用于 CPython 3.9+）：
+
+| 环节 | 做法 |
+|---|---|
+| 分词 | 直接调用 `jieba-rs` crate，版本与 rjieba 0.2.2 锁定相同（`=0.11.0`），所以切分结果逐 token 相同；token 只是输入文本里的字节区间 |
+| 成词 + 贴空格 | 连续 token 在文本里也连续，所以"字母串成词"、"空格 + 词"、回并出的短语都是文本的一个切片，全程不拼接字符串 |
+| 短语回并 | CSR 整数 trie（同 7.1）；token → 整数 id 与单元 → id 合并在一张表里，每个单元只查一次 |
+| 单元表 | 开放寻址哈希表：≤ 12 字节的键直接放在 40 字节的表项里，一次查找只碰"槽位数组"和"表项"两个缓存行；再提前 8 个单元预取（软件预取），访存受限时少等内存。约 35 MB，是 `_enc` 之外另建的一份 |
+| 输出 | 0…V−1 的小整数对象在建表时一次建好，输出 list 只存指针（`encode`）；`encode_u32` 直接送出小端 uint32 的 bytes，给落盘流水线用 |
+| GIL | 热循环在 `Python::detach` 里跑（不持有 GIL），同一个编码器可以被多个线程同时使用；jieba-rs 的临时缓冲是线程局部的 |
+| 未命中单元 | 不在头部 / 热区的单元仍然交给 Python 的 `_slow(unit, ids)`（冷区、子词、按字符兜底的逻辑只有这一份），每个单元只算一次，结果缓存在 Rust 侧 |
+
+与 Python 判定保持一致的三处细节：
+
+1. Python 的 `str.isalnum()` / `str.isspace()` 与 Rust 的 `char::is_alphanumeric()` / `is_whitespace()` 并不完全相同
+   （天城文的元音符号在 Rust 里算字母、在 Python 里不算；U+001C–001F 反过来）。所以"成词字母表 / isalnum / isspace / CJK 类文字"
+   四张判定表都由 Python 按当前解释器的 Unicode 版本生成位图后传给 Rust，Rust 只查位图。
+2. 孤立代理字符无法转成 `&str`：pyo3 抛 `UnicodeEncodeError`，`encode()` 捕获后退回原来的逐段路径（rjieba 的 Python 包也是这样）。
+3. `merge` 集合里超过 4 个 token 的非空白短语抛 `ValueError`（与 `Segmenter.set_merges` 相同）。
+
+`scripts/build_rs.py` 调用 cargo（Windows 上自动配 MSVC Build Tools 的环境），把产物拷成 `openashvoc2/openashvoc2/_rs.pyd`（其它平台 `_rs.abi3.so`）。
+`import` 失败时自动用 C 扩展或纯 Python。**三条路径的结果逐 id 相同**：`tests/test_rs.py` 在 6 个产物（含不贴空格的旧设计 u16_noas）上，
+对 12 个留出集的文档、对抗串和随机 Unicode 串逐项比对 Rust 与 C 路径、Rust 与纯 Python 路径，并检查未命中路线只交给 Python 一次、
+孤立代理字符回退、pickle 往返后重建、8 线程并发编码结果一致。
+
+因为热循环不持有 GIL，**并行不再只能靠多进程**：`tokenize_corpus2.py --threads N` 用一个进程、一份词表、N 个线程编码
+（多进程模式每个 worker 各加载一份约 550 MB 的词表）。文档顺序与 parquet 相同，产物格式不变。
+
+整体：相对 C 扩展，单进程首次编码快 1.6–1.8×，缓存热了以后 2.2–2.5×；16 个线程 6.1×（§04 的第 8 节）。代价是加载比只用 C 扩展多约 1.5 s
+（jieba 词典 + 单元表 + 小整数对象），常驻内存多约 90 MB。中文文本现在 63% 的时间在 rjieba 切分本身，再往下就是分词器的事了。
 
 ## 8. 产物与兼容性
 
@@ -218,4 +253,26 @@ manifest 里记录词表 `meta.json` 的 SHA-256，防止不同词表的产物�
 | 未登录字符 | `<|unk|>`（有损） | 任何码点都能寻址（无损）；只有孤立代理字符仍走 `<|unk|>` |
 | 数位 token | 占用 `ts1` 这类字符串名 | 不占用名字；正文里出现 `ts1` 不受影响 |
 | 悬空数位（模型生成了非法序列） | 输出空串 | 静默跳过，不崩溃 |
-| 产物加载 | 10.1 s / +1.3 GB | ~1.3 s / +450 MB |
+| 产物加载 | 10.6 s / +1.3 GB | 2.2 s / +550 MB（带 Rust 单趟编码器 3.7 s / +640 MB） |
+
+## 10. 多语言版（`_xl` 产物）：宽模式成词 + 按文字分子词表
+
+`_ml` 只保证中英代码加少量其它语言。要在公开基准的 99 种语言上有竞争力（04 §9.2），做了四件事，全部由产物的 `meta.wide_letters` 标志开关，
+**默认模式的产物行为逐 id 不变**：
+
+1. **语料**：`s00d_fetch_fw2.py` 从 FineWeb-2 取 Tokka-Bench 那 99 种语言里除中 / 英 / 俄以外的 97 种，每种 4–11 MB（共约 740 MB），
+   跳过每种语言第一个 parquet 开头基准样本用过的 row group（与公开基准零重叠，核对过 98 种语言 × 3 处探针）；`s01d_ml_sources.py` 按文字归并成
+   26 个统计来源（拉丁字母 51 种语言共用来源 `lat`，其它西里尔 11 种 `cyr2`，阿拉伯文 8 种 `arab`，天城文 4 种 `deva`，其余每种文字一个来源），
+   每种语言末尾约 10% 切出来做留出集 `ml_<来源>`（每种语言 3 万字符）。粤语归到中文，不另算。
+2. **宽模式成词**（`segment._WIDE_LETTERS`，`Segmenter(wide=True)`）：默认模式只把 U+0080–2E7F 的字母（category L*）成词，组合符号处会断开
+   （天城文 `हिंदी` 被切成 4 段），假名、谚文在 U+2E80 以上根本不成词。宽模式把组合符号（M*）算作词的一部分，再加上假名（夹在汉字之间成段：
+   `'のテキストです'`）和谚文（按空格分写：`'한국어'`、`' 텍스트'`）；它们不再算 CJK 类文字，所以也贴空格、也走自己的子词表。
+   统计（`stats.py`）与编码（Python / C / Rust 三条路径）用同一张字母表位图，Rust 侧的 isalnum / isspace / CJK 判定表也都由 Python 生成。
+3. **按文字分子词表**：`subword.script_of(t, wide=True)` 按码点区间认出 24 种文字（arab、deva、kana、hang、thai……），`s03b` 给每种文字学一张
+   BPE 表（在残差词上训练；字母表很大的文字目标大小自动取"字母表 + size"，谚文音节有两千多个）；用空格分词的文字再加 150 条带空格的首子词。
+   ASCII 表学习时排除来源 `lat`（240 万个纯 ASCII 残差词会把表带偏，代码和英文反而变差）。`--force-subwords all` 把全部子词表强制进头部
+   （约 6 万条），其余头部按 `xl` 权重分配：中文 28%、英文 20%、代码 15%、拉丁字母 9%、其余按语言个数。
+4. **统计文件分开**：`s03 / s03b / s04 --tag _xl --wide-letters` 读写 `raw_unigram_xl.pkl`、`ngrams_r4_xl.npz`、`subwords_xl.json`，不覆盖默认模式的统计。
+
+代价：131,072 个 id 里头部只有约 6.7 万留给中英代码（`_ml` 是 12.8 万），`v131072_xl` 相对 `v131072_ml` zh_ufw −4.9%、en_ufw −7.0%、
+code_stack −9.4%。所以只建了 131,072 和 262,144 两个规模（后者把头部还给中英代码）。只在中文 / 英文上用的模型选 `_ml`。

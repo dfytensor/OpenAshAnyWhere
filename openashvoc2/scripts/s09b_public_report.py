@@ -48,7 +48,8 @@ def main():
         best = [max(r['ref'][t]['published'] for t in REF_TOKENIZERS if t in r['ref']) for r in rows]
         wb = sum(1 for v, b in zip(vals, best) if v > b)
         ranks = Counter(1 + sum(1 for t in REF_TOKENIZERS if t in r['ref'] and r['ref'][t]['published'] > v) for r, v in zip(rows, vals))
-        vid = format({'u16_ml': 65536, 'v131072_ml': 131072, 'o200k (reproduced)': 200019}.get(name, 0), ',')
+        mp = os.path.join(C.ARTIFACTS, name, 'meta.json')
+        vid = format(json.load(open(mp, encoding='utf-8'))['V'] if os.path.exists(mp) else {'o200k (reproduced)': 200019}.get(name, 0), ',')
         out.append('| %s | %s | %d / %d | %d / %d | %d / %d | **%d / %d** | %s | %+.1f%% | %+.1f%% |' % (
             name, vid, w['gpt-oss'], n, w['Qwen3'], n, w['Kimi K2'], n, wb, n,
             ', '.join('第 %d 名 %d 种' % (k, ranks[k]) for k in sorted(ranks) if ranks[k]),

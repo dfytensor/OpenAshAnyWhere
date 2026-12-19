@@ -48,6 +48,9 @@ def main():
     ap.add_argument('--rule', default='r4', help='短语合法性规则：r1 保守 / r2 均衡 / r4 默认 / r3 最大（见 stats.py）')
     ap.add_argument('--no-attach-space', action='store_true',
                     help='关闭"前导空格贴到词上"（消融用；默认开启：\' the\' 是一个原子单元，同 BPE 的预切分）')
+    ap.add_argument('--wide-letters', action='store_true',
+                    help='宽模式成词（多语言版）：组合符号进词、假名 / 谚文成词；必须配 --tag，不要覆盖默认模式的统计')
+    ap.add_argument('--tag', default='', help='产物文件名后缀（如 _xl）：raw_unigram<tag>.pkl / ngrams_<rule><tag>.npz')
     a = ap.parse_args()
     W = a.workers
     attach = not a.no_attach_space
@@ -56,8 +59,8 @@ def main():
     shards = {s: C.stat_shards(s) for s in sources}
     for s in sources:
         assert shards[s], s
-    summary = {'workers': W, 'attach_space': attach}
-    raw_p = os.path.join(C.RESULTS, 'raw_unigram.pkl')
+    summary = {'workers': W, 'attach_space': attach, 'wide_letters': a.wide_letters, 'tag': a.tag}
+    raw_p = os.path.join(C.RESULTS, 'raw_unigram%s.pkl' % a.tag)
     t0 = time.time()
 
     # ---------------- pass 1: raw unigram ----------------
@@ -68,7 +71,7 @@ def main():
         counts = {s: Counter() for s in sources}
         chars = Counter()
         ntok = Counter()
-        with Pool(W, initializer=ST._init, initargs=((), True, None, a.rule, False, None, None, attach)) as pool:
+        with Pool(W, initializer=ST._init, initargs=((), True, None, a.rule, False, None, None, attach, a.wide_letters)) as pool:
             for i, (s, cnt, ch, nt) in enumerate(pool.imap_unordered(ST.w_raw, tasks), 1):
                 counts[s].update(cnt)
                 chars[s] += ch
@@ -98,7 +101,7 @@ def main():
     tid_list = [t for t, _ in score.most_common(TOP_TID)]
     assert len(set(tid_list)) == len(tid_list)
     # tid 表按规则另存一份（tid_list_<rule>.json）：不同规则的 n-gram 表各自配各自的 tid 表，之后可以并行构建
-    for fn in ('tid_list.json', 'tid_list_%s.json' % a.rule):
+    for fn in ('tid_list%s.json' % a.tag, 'tid_list_%s%s.json' % (a.rule, a.tag)):
         json.dump(tid_list, open(os.path.join(C.RESULTS, fn), 'w', encoding='utf-8'), ensure_ascii=False)
     tset = set(tid_list)
     summary['tid_cover'] = {s: sum(c for t, c in counts[s].items() if t in tset) / max(1, raw['tokens'][s]) for s in sources}
@@ -107,13 +110,13 @@ def main():
     # ---------------- pass 2: n-grams ----------------
     tasks = []
     for s in sources:
-        cap = NGRAM_CAP.get(s, 0)
+        cap = NGRAM_CAP.get(s, 40e6 if s == 'lat' else 8e6)      # 多语言版新来源：拉丁语系总量大，其余每种 800 万 token
         per = cap / len(shards[s]) if cap else 0
         tasks += [(s, p, per) for p in shards[s]]
     K = {2: [], 3: [], 4: [], 5: []}
     Cn = {2: [], 3: [], 4: [], 5: []}
     ng_tok = Counter()
-    with Pool(W, initializer=ST._init, initargs=((), True, tid_list, a.rule, False, None, None, attach)) as pool:
+    with Pool(W, initializer=ST._init, initargs=((), True, tid_list, a.rule, False, None, None, attach, a.wide_letters)) as pool:
         for i, (s, k2, c2, k3, c3, k4, c4, k5, c5, ch, nt) in enumerate(pool.imap_unordered(ST.w_ngrams, tasks), 1):
             K[2].append(k2), Cn[2].append(c2)
             K[3].append(k3), Cn[3].append(c3)
@@ -133,11 +136,11 @@ def main():
         del K[n], Cn[n]
     # 空白 token 表：与 worker 的 _init 相同的规则重新生成（前 7 个空白 token）
     ws_tokens = [t for t in tid_list if t.isspace()][:7]
-    for fn in ('ws_tokens.json', 'ws_tokens_%s.json' % a.rule):
+    for fn in ('ws_tokens%s.json' % a.tag, 'ws_tokens_%s%s.json' % (a.rule, a.tag)):
         json.dump(ws_tokens, open(os.path.join(C.RESULTS, fn), 'w', encoding='utf-8'), ensure_ascii=False)
-    np.savez(os.path.join(C.RESULTS, 'ngrams_%s.npz' % a.rule), **out)
+    np.savez(os.path.join(C.RESULTS, 'ngrams_%s%s.npz' % (a.rule, a.tag)), **out)
     summary['seconds'] = round(time.time() - t0, 1)
-    json.dump(summary, open(os.path.join(C.RESULTS, 's03_summary_%s.json' % a.rule), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(summary, open(os.path.join(C.RESULTS, 's03_summary_%s%s.json' % (a.rule, a.tag)), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('DONE %.0fs' % (time.time() - t0))
 
 

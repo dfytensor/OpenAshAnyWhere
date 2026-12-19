@@ -54,17 +54,52 @@ def _is_lat_like_letter(c):
 _LAT_SCAN = re.compile('[\x80-\u2e7f]')     # 非 ASCII 且在 CJK 部首扩展区（U+2E80）以下：拉丁扩展、希腊、西里尔、阿拉伯……
 
 
+def _bitmap(chars, n):
+    """字符集合 → 位图（给 C / Rust 扩展用）。"""
+    b = bytearray((n + 7) // 8)
+    for c in chars:
+        b[ord(c) >> 3] |= 1 << (ord(c) & 7)
+    return b
+
+
 _LAT_LETTERS = frozenset(c for c in map(chr, range(0x80, 0x2E80)) if unicodedata.category(c).startswith('L'))   # 约 1,900 个字符
-_LAT_BITMAP = bytearray((0x2E80 + 7) // 8)       # 同一张表的位图形式（给 C 扩展用）
-for _c in _LAT_LETTERS:
-    _LAT_BITMAP[ord(_c) >> 3] |= 1 << (ord(_c) & 7)
-_LAT_BITMAP = bytes(_LAT_BITMAP)
+_LAT_BITMAP = bytes(_bitmap(_LAT_LETTERS, 0x2E80))       # 同一张表的位图形式（给 C 扩展用）
+
+# ---- 宽模式的成词字母表（meta.wide_letters = 1，多语言版产物用）----
+# 默认模式只把 U+0080–U+2E7F 的字母（category L*）成词；带组合符号的词会在符号处断开（天城文、泰文、带音符的阿拉伯文 / 希伯来文），
+# 假名、谚文在 U+2E80 以上，根本不成词。宽模式把组合符号（M*）也算进词里，再加上假名和谚文：
+#   假名夹在汉字之间成段（'のテキストです'），谚文按空格分写成词（'한국어'）。默认模式的产物不受影响。
+_KANA_RANGES = ((0x3041, 0x3096), (0x30A1, 0x30FA), (0x30FC, 0x30FC), (0x31F0, 0x31FF), (0xFF66, 0xFF9F))
+_HANGUL_RANGES = ((0x1100, 0x11FF), (0x3130, 0x318F), (0xA960, 0xA97F), (0xAC00, 0xD7FF))
+_WIDE_N = 0x10000          # 位图覆盖到 U+FFFF（半角片假名在 U+FF66–FF9F）
+_WIDE_LETTERS = (frozenset(c for c in map(chr, range(0x80, 0x2E80)) if unicodedata.category(c)[0] in 'LM')
+                 | {chr(cp) for lo, hi in _KANA_RANGES + _HANGUL_RANGES for cp in range(lo, hi + 1)
+                    if unicodedata.category(chr(cp))[0] in 'LM'})
+_WIDE_BITMAP = bytes(_bitmap(_WIDE_LETTERS, _WIDE_N))
+_PY_BITMAPS = {}
 
 
-def _group_letters(toks):
+def py_bitmaps(wide=False):
+    """给 Rust 扩展用的四张位图：(成词的非 CJK 字母, str.isalnum 0x110000 位, str.isspace 0x110000 位, CJK 类文字 0x110000 位)。
+    Rust 的 unicode 库与 Python 的 isalnum / isspace 判定并不完全一致（天城文元音符号、U+001C–001F 等），
+    所以按当前解释器的 Unicode 版本生成，进程内每种模式只算一次。"""
+    if wide not in _PY_BITMAPS:
+        def bitmap(pred, n):
+            b = bytearray(n // 8)
+            for cp in range(n):
+                if pred(chr(cp)):
+                    b[cp >> 3] |= 1 << (cp & 7)
+            return bytes(b)
+        _PY_BITMAPS[wide] = (_WIDE_BITMAP if wide else _LAT_BITMAP, bitmap(str.isalnum, 0x110000),
+                             bitmap(str.isspace, 0x110000),
+                             bitmap((lambda c: _cjk_like_wide(ord(c))) if wide else (lambda c: _cjk_like(ord(c))), 0x110000))
+    return _PY_BITMAPS[wide]
+
+
+def _group_letters(toks, L=None):
     out = []
     i, n = 0, len(toks)
-    L = _LAT_LETTERS
+    L = _LAT_LETTERS if L is None else L
     while i < n:
         t = toks[i]
         if len(t) == 1 and t in L:
@@ -89,12 +124,18 @@ def _group_letters(toks):
     return out
 
 
-def group_letters(toks, attach=False, text=None):
+def group_letters(toks, attach=False, text=None, wide=False):
     """rjieba 把非 ASCII 字母逐个切开（café → 'caf','é'；Привет → 6 个字符）。
     这里把连续的"非 CJK 单字符字母"连同相邻的 ASCII 字母数字串合并成一个词单元。
     attach=True 时再把一个前导空格贴到后面的词上（见 attach_space）。
     传入 text 时先用一次 C 级的正则搜索判断有没有需要成词的字母，没有就跳过逐 token 的循环（纯中文 / 纯 ASCII 文本的快路径）。
+    wide=True 用宽模式的字母表（见 _WIDE_LETTERS），假名 / 谚文的词也贴空格。
     有 C 扩展（_fast.group_attach）时整段交给 C。"""
+    if wide:
+        if _fast is not None:
+            return _fast.group_attach(toks, _WIDE_BITMAP, bool(attach), attachable_wide)
+        out = _group_letters(toks, _WIDE_LETTERS)
+        return attach_space(out, attachable_wide) if attach else out
     if _fast is not None:
         return _fast.group_attach(toks, _LAT_BITMAP, bool(attach), attachable)
     out = toks if (text is not None and _LAT_SCAN.search(text) is None) else _group_letters(toks)
@@ -107,16 +148,31 @@ def _cjk_like(o):
             or 0x20000 <= o <= 0x3FFFF or 0x3040 <= o <= 0x30FF or 0x31C0 <= o <= 0x31EF or 0xAC00 <= o <= 0xD7AF)
 
 
-def attachable(t):
+def _in_ranges(o, ranges):
+    return any(lo <= o <= hi for lo, hi in ranges)
+
+
+def _cjk_like_wide(o):
+    """宽模式下的 CJK 类文字：_cjk_like 去掉假名和谚文（它们当普通词处理：成词、贴空格、走各自的子词表）。"""
+    if _in_ranges(o, _KANA_RANGES) or _in_ranges(o, _HANGUL_RANGES):
+        return False
+    return _cjk_like(o)
+
+
+def attachable(t, cjk=_cjk_like):
     """词的首字符是字母/数字，且不是 CJK 类文字。
     热路径是代码里的 ' x' / ' return'：ASCII 字母数字直接返回；空格后面是标点时 isalnum() 一次就否掉，不查 Unicode 类别。"""
     c = t[0]
     if 'a' <= c <= 'z' or 'A' <= c <= 'Z' or '0' <= c <= '9':
         return True
-    return c.isalnum() and ord(c) >= 0x80 and not _cjk_like(ord(c))
+    return c.isalnum() and ord(c) >= 0x80 and not cjk(ord(c))
 
 
-def attach_space(toks):
+def attachable_wide(t):
+    return attachable(t, _cjk_like_wide)
+
+
+def attach_space(toks, is_attachable=attachable):
     """把一个前导空格贴到后面的词上（与 GPT-2 系 BPE 的预切分相同）：[' ', 'the'] → [' the']。
     'a  b' → ['a', ' ', ' b']（只贴一个）；空格后面是标点/CJK/换行时保持原样。
     这样 "词 + 前导空格" 成为一个原子单元：进头部就是 1 码（BPE 里 ' the' 也是一个 token），
@@ -132,7 +188,7 @@ def attach_space(toks):
             out.extend(toks[j:])
             break
         out.extend(toks[j:k])
-        if k + 1 < n and attachable(toks[k + 1]):
+        if k + 1 < n and is_attachable(toks[k + 1]):
             out.append(' ' + toks[k + 1])
             j = k + 2
         else:
@@ -178,9 +234,10 @@ def _build_csr(seqs):
 class Segmenter:
     """rjieba 分词 + 短语回并。进程内懒加载引擎实例；可 pickle（引擎实例不进 pickle）。"""
 
-    def __init__(self, merges=(), hmm=True, user_words=(), attach=False):
+    def __init__(self, merges=(), hmm=True, user_words=(), attach=False, wide=False):
         self.hmm = bool(hmm)
         self.attach = bool(attach)        # True：前导空格贴到词上（' the' 是一个原子单元）
+        self.wide = bool(wide)            # True：宽模式成词（组合符号进词、假名 / 谚文成词并贴空格），见 _WIDE_LETTERS
         self.user_words = tuple((w, int(f)) for w, f in user_words)
         self._rj = None
         self._lock = threading.Lock()
@@ -253,7 +310,7 @@ class Segmenter:
             toks = self._engine().cut(text, self.hmm)
         except UnicodeEncodeError:
             toks = self._cut_surrogates(text)
-        toks = group_letters(toks, getattr(self, 'attach', False), text)
+        toks = group_letters(toks, getattr(self, 'attach', False), text, getattr(self, 'wide', False))
         trie = self._trie
         if not trie:
             return toks

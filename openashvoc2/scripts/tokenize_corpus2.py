@@ -46,14 +46,14 @@ def _encode(texts):
     for t in texts:
         if not t:
             continue
-        ids = VOC.encode(t)
+        ids = np.frombuffer(VOC.encode_u32(t), dtype=np.uint32)     # 不经过 Python list（Rust 单趟编码器直接出 uint32）
         nchars += len(t)
-        if not ids:
+        if not ids.size:
             continue
-        if len(ids) > MAX_DOC:
+        if ids.size > MAX_DOC:
             ids = ids[:MAX_DOC]
-        ids_all.append(np.asarray(ids, dtype=DTYPE))
-        lens.append(len(ids))
+        ids_all.append(ids.astype(DTYPE))
+        lens.append(ids.size)
     if not ids_all:
         return np.zeros(0, DTYPE), np.zeros(0, np.uint64), 0
     return np.concatenate(ids_all), np.asarray(lens, dtype=np.uint64), nchars
@@ -79,26 +79,39 @@ def _encode_rg(args):
 
 
 def process_part(args):
-    src, out_dir, idx, workers, batch, max_rgs, artifact = args
+    src, out_dir, idx, workers, batch, max_rgs, artifact, threads = args
     t0 = time.time()
     pf = pq.ParquetFile(src)
     n_rgs = pf.num_row_groups if max_rgs <= 0 else min(max_rgs, pf.num_row_groups)
     results = []
-    with Pool(workers, initializer=_init, initargs=(artifact, MAX_DOC)) as pool:
-        if n_rgs >= 2 and workers > 1:
-            # row-group 并行：每个 worker 独立读一个 row group（UFW 每片 10 个 row group，各约 7,500 万字符）
-            for i, (u, lens, nc) in enumerate(pool.imap(_encode_rg, [(src, rg) for rg in range(n_rgs)]), 1):
-                results.append((u, lens, nc))
-                print('  part %03d row group %d/%d done | %d docs | %.2fB tokens | %.0f s' % (
-                    idx, i, n_rgs, len(lens), sum(r[0].size for r in results) / 1e9, time.time() - t0), flush=True)
-        else:
+    if threads > 0:
+        # 线程模式（需要 Rust 单趟编码器）：一个进程、一份词表，编码热循环不持有 GIL，所以线程可以并行；
+        # N 个线程只占一份词表的内存（多进程模式每个 worker 各加载一份）。文档顺序与 parquet 相同。
+        from concurrent.futures import ThreadPoolExecutor
+        assert getattr(VOC, '_rs', None) is not None, '线程模式需要 Rust 单趟编码器（scripts/build_rs.py）；否则请用 --threads 0'
+        with ThreadPoolExecutor(threads) as ex:
             for rg in range(n_rgs):
                 texts = pf.read_row_group(rg, columns=['content']).column('content').to_pylist()
-                batches = [texts[i:i + batch] for i in range(0, len(texts), batch)]
-                for u, lens, nc in pool.imap(_encode, batches, chunksize=1):
-                    results.append((u, lens, nc))
+                size = max(1, (len(texts) + threads - 1) // threads)
+                results.extend(ex.map(_encode, [texts[i:i + size] for i in range(0, len(texts), size)]))
                 print('  part %03d row group %d/%d: %d rows read | %.2fB tokens | %.0f s' % (
                     idx, rg + 1, n_rgs, len(texts), sum(r[0].size for r in results) / 1e9, time.time() - t0), flush=True)
+    else:
+        with Pool(workers, initializer=_init, initargs=(artifact, MAX_DOC)) as pool:
+            if n_rgs >= 2 and workers > 1:
+                # row-group 并行：每个 worker 独立读一个 row group（UFW 每片 10 个 row group，各约 7,500 万字符）
+                for i, (u, lens, nc) in enumerate(pool.imap(_encode_rg, [(src, rg) for rg in range(n_rgs)]), 1):
+                    results.append((u, lens, nc))
+                    print('  part %03d row group %d/%d done | %d docs | %.2fB tokens | %.0f s' % (
+                        idx, i, n_rgs, len(lens), sum(r[0].size for r in results) / 1e9, time.time() - t0), flush=True)
+            else:
+                for rg in range(n_rgs):
+                    texts = pf.read_row_group(rg, columns=['content']).column('content').to_pylist()
+                    batches = [texts[i:i + batch] for i in range(0, len(texts), batch)]
+                    for u, lens, nc in pool.imap(_encode, batches, chunksize=1):
+                        results.append((u, lens, nc))
+                    print('  part %03d row group %d/%d: %d rows read | %.2fB tokens | %.0f s' % (
+                        idx, rg + 1, n_rgs, len(texts), sum(r[0].size for r in results) / 1e9, time.time() - t0), flush=True)
     chunks = [r[0] for r in results if r[0].size]
     off_chunks = [r[1] for r in results if r[0].size]
     nchars = sum(r[2] for r in results)
@@ -133,6 +146,8 @@ def main():
     ap.add_argument('--last', type=int, required=True)
     ap.add_argument('--out', default=r'F:\OpenASH_data\ufw_zh_tokens_v2')
     ap.add_argument('--workers', type=int, default=16, help='row-group 并行时有效并行度 = min(workers, row group 数)')
+    ap.add_argument('--threads', type=int, default=0,
+                    help='>0 时改用线程模式：单进程、一份词表、N 个线程并行编码（需要 Rust 单趟编码器；内存只有多进程模式的 1/N）')
     ap.add_argument('--batch', type=int, default=2000)
     ap.add_argument('--max_doc_tokens', type=int, default=8192)
     ap.add_argument('--max_row_groups', type=int, default=0, help='pilot: 只读每个分片的前 N 个 row group（0 = 全部）')
@@ -164,12 +179,14 @@ def main():
         raise SystemExit('输出目录的 manifest 属于另一个词表（meta.json SHA 不同），请换 --out')
     manifest['tokenizer'] = {'name': 'OpenASHVoc2', 'artifact': os.path.basename(os.path.normpath(a.artifact)),
                              'vocab_size': voc.vocab_size, 'meta_sha256': meta_sha}
+    if a.threads > 0:
+        _init(a.artifact, MAX_DOC)                      # 线程模式：主进程里的这份词表被所有线程共用
     for idx in range(a.first, a.last + 1):
         src = os.path.join(a.src, '%s%03d%s' % (a.prefix, idx, a.suffix))
         if not os.path.exists(src):
             print('missing %s - skipped' % src, flush=True)
             continue
-        meta = process_part((src, a.out, idx, a.workers, a.batch, a.max_row_groups, a.artifact))
+        meta = process_part((src, a.out, idx, a.workers, a.batch, a.max_row_groups, a.artifact, a.threads))
         if a.max_row_groups <= 0:
             manifest['part-%03d' % idx] = meta
             json.dump(manifest, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

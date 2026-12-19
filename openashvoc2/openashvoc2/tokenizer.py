@@ -43,8 +43,13 @@ from array import array
 
 import numpy as np
 
-from .segment import Segmenter, _fast
+from .segment import Segmenter, _fast, py_bitmaps
 from .subword import Subwords, split_word, script_of
+
+try:
+    from . import _rs                       # 可选的 Rust 单趟编码器（rs/，scripts/build_rs.py 编译）；没有也能跑
+except ImportError:                          # pragma: no cover
+    _rs = None
 
 UNK = '<|unk|>'
 # 热区（预先算好 id 的尾部条数）默认取 80 万，而不是产物里记的 40 万：留出集的语料配比和统计权重不同，
@@ -57,10 +62,10 @@ _PIECE = re.compile(r'[A-Za-z]+|[0-9]+|[^A-Za-z0-9]')      # 字母串 / 数字�
 _SURROGATE = re.compile('[\ud800-\udfff]')
 
 
-def _split_candidate(t):
-    """这个单元是否值得走子词路线（见 subword.script_of）：纯 ASCII 词/标识符、拉丁系字母词、西里尔词。
-    中文词首字符是 CJK，第一轮判断就排除。"""
-    return script_of(t) is not None
+def _split_candidate(t, wide=False):
+    """这个单元是否值得走子词路线（见 subword.script_of）：纯 ASCII 词/标识符、拉丁系字母词、西里尔词；
+    宽模式（meta.wide_letters）下其它文字的词也算。中文词首字符是 CJK，第一轮判断就排除。"""
+    return script_of(t, wide) is not None
 ARTIFACT_FILES = ('meta.json', 'special.json', 'head.json', 'merges.json', 'tail.bin', 'tail_len.npy', 'via.npy',
                   'tail_hash.npy', 'tail_hidx.npy', 'tail_single_cp.npy', 'tail_single_idx.npy')
 
@@ -100,7 +105,9 @@ class OpenASHVoc2:
             for k in range(cnt):
                 self._names[nm + str(k)] = base + k
         self.seg = Segmenter(merges, hmm=meta['hmm'] if hmm is None else bool(hmm),
-                             attach=bool(meta.get('attach_space', 0)))   # 新产物：前导空格贴到词上
+                             attach=bool(meta.get('attach_space', 0)),
+                             wide=bool(meta.get('wide_letters', 0)))   # 新产物：前导空格贴到词上；多语言版：宽模式成词
+        self._wide = self.seg.wide
         self.n_merges = len(merges)
 
         # 1 码查找表：special + head（编码只用这张表）
@@ -148,6 +155,23 @@ class OpenASHVoc2:
         self._sw_orig = {}
         if os.path.exists(sw_path):
             self._init_subwords(json.load(open(sw_path, encoding='utf-8')))
+        # Rust 单趟编码器（可选）：表只建一份在 Rust 侧（约 45 MB），_enc 仍是 _slow 路线的唯一来源
+        self._rs = self._build_rs(merges) if _rs is not None else None
+
+    def _build_rs(self, merges=None):
+        """建 Rust 侧的编码器：jieba 实例 + 回并 trie + 单元 → id 表。merges 省略时从 self.seg 的 trie 还原（反 pickle 之后）。"""
+        if merges is None:
+            merges = []
+            stack = [((), self.seg._trie)]
+            while stack:
+                pre, node = stack.pop()
+                for t, ch in node.items():
+                    seq = pre + (t,)
+                    if ch[0] is not None:
+                        merges.append(list(seq))
+                    stack.append((seq, ch[1]))
+        lat, alnum, space, cjk = py_bitmaps(self.seg.wide)
+        return _rs.Encoder(self.seg.hmm, self.seg.attach, merges, self._enc, self.vocab_size, lat, alnum, space, cjk)
 
     # ------------------------------------------------------------------ 基本属性
     @property
@@ -303,9 +327,10 @@ class OpenASHVoc2:
         sp = t[:1] == ' '
         if sp:
             t = t[1:]
-        sc = script_of(t)
-        if sc == 'cyr' or (sc == 'latin' and 'latin' in self._sw_ids):
+        sc = script_of(t, self._wide)
+        if sc == 'cyr' or (sc == 'latin' and 'latin' in self._sw_ids) or (self._wide and sc is not None and sc in self._sw_ids):
             # 带前导空格时连空格一起贪心：便宜子词里有 ' wäh' 这类带空格的首子词就用它，否则 _greedy 会把空格单独编成 1 码
+            # （宽模式下其它文字的表也走这里：' وال'、' の'……）
             return self._greedy(sc, (' ' + t) if sp else t)
         parts = split_word(t)
         p0 = parts[0] if parts else ''
@@ -343,7 +368,7 @@ class OpenASHVoc2:
                     self._char(c, ids)
             return
         best = self._cold(t)                  # 路线 A：整词走尾部 2/3 码
-        if self._sw and len(t) >= 2 and _split_candidate(t):
+        if self._sw and len(t) >= 2 and _split_candidate(t, self._wide):
             alt = self._word_cache.get(t)     # 路线 B：子词拆分（结果缓存）
             if alt is None:
                 alt = self._word_route(t)
@@ -386,11 +411,28 @@ class OpenASHVoc2:
 
     # ------------------------------------------------------------------ encode
     def encode(self, text):
-        """文本 -> token id 列表（无损：decode(encode(x)) == x，孤立代理字符除外）。"""
+        """文本 -> token id 列表（无损：decode(encode(x)) == x，孤立代理字符除外）。
+        有 Rust 单趟编码器时整段交给它（热循环不持有 GIL，多线程可以并行）；结果与下面的 C / Python 路径逐 id 相同。"""
+        rs = self._rs
+        if rs is not None:
+            try:
+                return rs.encode(text, self._slow)
+            except UnicodeEncodeError:          # 孤立代理字符：rjieba 同样切不了，走下面的逐段回退
+                pass
         toks = self.seg.cut(text)
         if _fast is None or not toks:
             return self._encode_py(toks)
         return _fast.map_ids(toks, self._enc, self._ucache, self._slow)
+
+    def encode_u32(self, text):
+        """同 encode，但 id 以小端 uint32 打包成 bytes（np.frombuffer(x, np.uint32) 直接可用）。落盘流水线用。"""
+        rs = self._rs
+        if rs is not None:
+            try:
+                return rs.encode_u32(text, self._slow)
+            except UnicodeEncodeError:
+                pass
+        return array('I', self.encode(text)).tobytes()
 
     def _encode_py(self, toks):
         """纯 Python 的映射循环（没有 C 扩展时的回退路径；与 C 版逐 id 相同）。"""
@@ -469,7 +511,12 @@ class OpenASHVoc2:
         state['_miss'] = set()
         state['_word_cache'] = {}
         state['_ucache'] = {}
+        state['_rs'] = None                 # Rust 对象不能 pickle；反 pickle 时重建
         return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._rs = self._build_rs() if _rs is not None else None
 
 
 class IncrementalDecoder:
