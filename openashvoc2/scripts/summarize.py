@@ -14,7 +14,7 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 ORDER = ['legacy', 'minimind_like', 'new135k', 'cl100k', 'o200k',
          'bpe6400', 'bpe32768', 'bpe65536', 'bpe131072', 'bpe65536_ml', 'bpe131072_ml',
          'voc2:v6400', 'voc2:legacy23k', 'voc2:v32768', 'voc2:u16', 'voc2:v98304', 'voc2:v131072',
-         'voc2:u16_ml', 'voc2:v131072_ml',
+         'voc2:u16_ml', 'voc2:v131072_ml', 'voc2:v131072_xl', 'voc2:v262144_xl',
          'voc2:u16_bi_noas', 'voc2:v131072_noas',
          'voc2:u16_r1', 'voc2:u16_r2', 'voc2:u16_nomerge', 'voc2:u16_nosub', 'voc2:u16_unforced', 'voc2:u16_zhonly']
 SETS = C.eval_sets() if os.path.exists(os.path.join(C.DATA, 'manifest.json')) else []
@@ -29,6 +29,7 @@ LABEL = {
     'voc2:u16': 'OpenASHVoc2 u16（65,536，中文为主）', 'voc2:v98304': 'OpenASHVoc2 v98304',
     'voc2:v131072': 'OpenASHVoc2 v131072（中文为主）',
     'voc2:u16_ml': 'OpenASHVoc2 u16_ml（65,536，全语言权重）', 'voc2:v131072_ml': 'OpenASHVoc2 v131072_ml（131,072，全语言权重）',
+    'voc2:v131072_xl': 'OpenASHVoc2 v131072_xl（131,072，多语言版）', 'voc2:v262144_xl': 'OpenASHVoc2 v262144_xl（262,144，多语言版）',
     'voc2:u16_bi_noas': 'u16_bi_noas（65,536，同权重，空格不贴词 = 旧设计）',
     'voc2:v131072_noas': 'v131072_noas（131,072，中文为主，空格不贴词 = 旧设计）',
     'voc2:u16_r1': 'u16 · r1 规则（保守）', 'voc2:u16_r2': 'u16 · r2 规则（均衡）',
