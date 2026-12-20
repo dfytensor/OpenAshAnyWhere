@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """s09b_public_report.py — 把 results/public_bench.json 整理成 results/public_bench.md（Tokka-Bench 口径的公开基准结果）。
 
-摘录没对上的语言（数据集在 Tokka-Bench 跑完之后变过，样本不同）单列出来、不计入统计。
+摘录没对上的语言单列出来、不计入统计。目前只有安加语 anp-Deva：Tokka-Bench 公布的那一行是它取数失败后用的占位文本
+（"Sample text for … "），不是真实语料 —— 这种语言的第一个 parquet 多一列 wordlist_ratio，datasets 流式读取报 CastError，
+load_real_sample_text 捕获后退回占位文本。我们的样本是真实语料，所以对不上。
 用法：  .venv\\Scripts\\python.exe scripts\\s09_public_bench.py report
 """
 import json
@@ -21,6 +23,15 @@ def gmean(xs):
     return math.exp(sum(math.log(x) for x in xs) / len(xs))
 
 
+def placeholder_langs(keys):
+    """Tokka-Bench 公布的结果里，样例原文就是占位文本（取数失败后的回退）的语言。"""
+    p = os.path.join(C.DATA, 'ext', 'tokka-bench', 'data', 'results', 'gpt-oss.json')
+    if not os.path.exists(p):
+        return set()
+    langs = json.load(open(p, encoding='utf-8')).get('languages', {})
+    return {k for k in keys if 'Sample text for ' in ((langs.get(k) or {}).get('sample') or {}).get('text', '')}
+
+
 def main():
     all_rows = json.load(open(os.path.join(C.RESULTS, 'public_bench.json'), encoding='utf-8'))
     ok_rows = [r for r in all_rows if r['ref'] and all(v['excerpt_hit'] for v in r['ref'].values())]
@@ -35,10 +46,13 @@ def main():
                '每种语言从 train split 开头取 2 MiB，算 bytes/token；对照它已公布的 7 个分词器的逐语言结果。'
                'StarCoder（代码语言）需要授权下载，这里没有跑。脚本：`scripts/s09_public_bench.py`（取样 + 评测）、`scripts/s09b_public_report.py`（本表）。\n'
                % (len(all_rows) - 1))
+    ph = placeholder_langs([r['key'] for r in bad])
+    notes = ['%s %s（%s）' % (r['key'], r['name'], 'Tokka-Bench 公布的这一行是它取数失败后的占位文本，不是真实语料' if r['key'] in ph else '样本不同')
+             for r in bad]
     out.append('**样本复现自检**：取到 %d 种语言的样本，其中 %d 种 7 个分词器公布的 300 字节原文摘录都出现在我们样本的同一字节位置（下面的统计只算这些）；'
                '用 tiktoken o200k 在这些样本上重算，和它公布的 gpt-oss 数字最大相差 %.4f bytes/token。%s\n' % (
                    len(all_rows), n, max(diffs) if diffs else 0.0,
-                   ('摘录没对上、不计入的：%s（数据集在它跑完之后变过）。' % '、'.join('%s %s' % (r['key'], r['name']) for r in bad)) if bad else ''))
+                   ('摘录没对上、不计入的：%s。' % '、'.join(notes)) if bad else ''))
     out.append('## 总览（%d 种语言，每种 2 MiB）\n' % n)
     out.append('| 我们的产物 | id 数 | 赢 gpt-oss | 赢 Qwen3 | 赢 Kimi K2 | 赢 7 个里最好的 | 名次分布（1 = 最好） | 几何平均：相对 gpt-oss | 相对最好的 |')
     out.append('|---|---|---|---|---|---|---|---|---|')

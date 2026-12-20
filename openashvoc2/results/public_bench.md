@@ -2,7 +2,7 @@
 
 数据与口径照搬 [Tokka-Bench](https://github.com/bgub/tokka-bench)（arXiv 2610.08794）：FineWeb-2 按规模排前 99 的自然语言加 FineWeb 英文，每种语言从 train split 开头取 2 MiB，算 bytes/token；对照它已公布的 7 个分词器的逐语言结果。StarCoder（代码语言）需要授权下载，这里没有跑。脚本：`scripts/s09_public_bench.py`（取样 + 评测）、`scripts/s09b_public_report.py`（本表）。
 
-**样本复现自检**：取到 100 种语言的样本，其中 99 种 7 个分词器公布的 300 字节原文摘录都出现在我们样本的同一字节位置（下面的统计只算这些）；用 tiktoken o200k 在这些样本上重算，和它公布的 gpt-oss 数字最大相差 0.0000 bytes/token。摘录没对上、不计入的：anp-Deva Angika（数据集在它跑完之后变过）。
+**样本复现自检**：取到 100 种语言的样本，其中 99 种 7 个分词器公布的 300 字节原文摘录都出现在我们样本的同一字节位置（下面的统计只算这些）；用 tiktoken o200k 在这些样本上重算，和它公布的 gpt-oss 数字最大相差 0.0000 bytes/token。摘录没对上、不计入的：anp-Deva Angika（Tokka-Bench 公布的这一行是它取数失败后的占位文本，不是真实语料）。
 
 ## 总览（99 种语言，每种 2 MiB）
 
