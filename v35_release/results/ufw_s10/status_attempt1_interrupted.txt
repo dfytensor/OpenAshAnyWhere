@@ -1,0 +1,11 @@
+ufw_s10 supervisor: chain not running and not finished -> relaunch 2026-12-19 18:07:52
+ufw_s10 chain start 2026-12-19 18:07:52
+ufw_s10 go marker present 2026-12-19 18:07:52
+ufw_s10 supervisor: chain alive after relaunch 2026-12-19 18:07:56
+ufw_s10 source integrity gate passed (HEAD 72fe087) 2026-12-19 18:08:27
+ufw_s10 E: free 77691176 KB 2026-12-19 18:08:27
+ufw_s10 SMOKE start 2026-12-19 18:08:27
+ufw_s10 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-19 18:15:48
+ufw_s10 attempt 1 start 2026-12-19 18:16:04
+ufw_s10 NOTE: attempt 1 reached step 198,500 at 2026-12-20 13:30:31 and was killed by the OpenCode service restart together with the Windows-side queue driver; found idle at 2026-12-20 14:58 -> relaunched at 14:59 (resumes from the step-190000 checkpoint; about 8,500 steps of progress lost)
+ufw_s10 NOTE (2026-12-20 15:02): on relaunch, resume.pt (step 190000, written 12:47:54) FAILED its SHA-256 check (expected 4325a57cf99e7f4c..., got 49a0a19dbe8f5352...) and was rejected; the chain fell back to resume_prev.pt (step 180000), which verified. Resumed from step 180000.

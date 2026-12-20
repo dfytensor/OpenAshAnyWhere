@@ -1,0 +1,13 @@
+ufw_s10 supervisor: chain not running and not finished -> relaunch 2026-12-20 14:59:13
+ufw_s10 chain start 2026-12-20 14:59:13
+ufw_s10 go marker present 2026-12-20 14:59:13
+ufw_s10 supervisor: chain alive after relaunch 2026-12-20 14:59:17
+ufw_s10 source integrity gate passed (HEAD 12700f2) 2026-12-20 14:59:40
+ufw_s10 E: free 51265320 KB 2026-12-20 14:59:40
+ufw_s10 SMOKE skipped: resume.pt present 2026-12-20 14:59:40
+ufw_s10 attempt 1 start 2026-12-20 14:59:58
+ufw_s10 attempt 1 exit=0 2026-12-20 17:29:32
+ufw_s10 BPB start 2026-12-20 17:29:32
+ufw_s10 BPB exit=0 2026-12-20 17:31:50
+ufw_s10 summary exit=0 2026-12-20 17:31:51
+ufw_s10 chain DONE 2026-12-20 17:31:51
