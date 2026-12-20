@@ -68,6 +68,73 @@ def sha256_file(path, bufsize=16 << 20):
     return h.hexdigest()
 
 
+class _HashingWriter:
+    """torch.save 的目标文件包装：在写入的同时计算 SHA-256，关闭前 fsync。
+    2026-12-20 改。此前是写完后从盘上读回来算哈希。在 WSL 挂载的 Windows 盘上出现过一次「写后读不一致」：
+    读回算出的哈希与最终落盘的内容不符（UFW-S10 第 190,000 步的续训档因此被校验门误拒；事后核对，文件本身完好，
+    914 个数据块的 CRC 全部通过）。现在哈希针对的是交给文件系统的那些字节，不再依赖读回。"""
+
+    def __init__(self, path):
+        self._f = open(path, 'wb')
+        self._h = hashlib.sha256()
+        self.nbytes = 0
+
+    def write(self, b):
+        self._h.update(b)
+        self.nbytes += len(b)
+        return self._f.write(b)
+
+    def flush(self):
+        self._f.flush()
+
+    def fileno(self):
+        return self._f.fileno()
+
+    def close(self):
+        if not self._f.closed:
+            self._f.flush()
+            os.fsync(self._f.fileno())
+            self._f.close()
+
+    @property
+    def closed(self):
+        return self._f.closed
+
+    @property
+    def hexdigest(self):
+        return self._h.hexdigest()
+
+
+def zip_member_crc_report(path):
+    """诊断用：按 zip 中央目录逐个成员核对 CRC32（torch 检查点里每个张量一个成员，CRC 由写入方按内存里的数据算出）。
+    返回 (通过数, 总数, 失败成员名前几个)。只读文件一遍。"""
+    import struct
+    import zipfile
+    import zlib
+    try:
+        infos = zipfile.ZipFile(path).infolist()
+    except Exception as e:                               # 连中央目录都读不出来：整个文件不可用
+        return 0, 0, ['<unreadable zip: %s>' % type(e).__name__]
+    bad = []
+    with open(path, 'rb') as f:
+        for info in infos:
+            f.seek(info.header_offset)
+            hdr = f.read(30)
+            nlen, elen = struct.unpack('<HH', hdr[26:30])
+            f.seek(info.header_offset + 30 + nlen + elen)
+            crc, remaining = 0, info.compress_size
+            while remaining > 0:
+                chunk = f.read(min(1 << 24, remaining))
+                if not chunk:
+                    bad.append(info.filename + ' (short)')
+                    break
+                crc = zlib.crc32(chunk, crc) & 0xffffffff
+                remaining -= len(chunk)
+            if remaining == 0 and crc != info.CRC:
+                bad.append(info.filename)
+    return len(infos) - len(bad), len(infos), bad[:8]
+
+
 def parse_parts(s):
     out = []
     for piece in s.split(','):
@@ -120,6 +187,8 @@ def main():
     ap.add_argument('--init_seed', type=int, default=2024)
     ap.add_argument('--span_seed', type=int, default=23)
     ap.add_argument('--stop_after', type=int, default=0)
+    ap.add_argument('--no_resume_recheck', dest='resume_recheck', action='store_false',
+                    help='skip the diagnostic read-back hash after each resume save (default: do it and log whether it matches)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--fresh', action='store_true', help='ignore any existing resume.pt')
     ap.add_argument('--in_ram', action='store_true', help='load token arrays into anonymous RAM instead of mmap (uses ~11 GB RAM)')
@@ -184,7 +253,11 @@ def main():
             want = open(cand + '.sha').read().strip()
             got = sha256_file(cand)
             if want != got:
-                log({'msg': 'resume_candidate_rejected', 'file': os.path.basename(cand), 'expected': want[:16], 'got': got[:16]})
+                # 哈希不符：仍然拒绝（fail-closed 语义不变），但顺手做一次成员级 CRC 诊断并写进日志，
+                # 以区分「内容真的坏了」和「写入时记下的哈希不准」（见 _HashingWriter 的说明）。
+                ok_n, tot_n, bad_names = zip_member_crc_report(cand)
+                log({'msg': 'resume_candidate_rejected', 'file': os.path.basename(cand), 'expected': want[:16], 'got': got[:16],
+                     'member_crc_ok': '%d/%d' % (ok_n, tot_n), 'member_crc_bad': bad_names})
                 continue
             st = torch.load(cand, map_location='cpu', weights_only=True)
             if a.model == 'sest':
@@ -292,11 +365,17 @@ def main():
             st['sest_table'] = (tb.weight.clone(), tb.exp_avg.clone(), tb.exp_avg_sq.clone(), tb.row_step.clone())
         if a.model == 'pkm':
             st['pkm_tables'] = model.extra_state()
-        torch.save(st, tmp)
-        h = sha256_file(tmp)
+        hw = _HashingWriter(tmp)
+        torch.save(st, hw)
+        hw.close()
+        h = hw.hexdigest                                  # 写入字节的哈希（不从盘上读回）
         open(rpath + '.sha.tmp', 'w').write(h)
         os.replace(rpath + '.sha.tmp', rpath + '.sha')
         os.replace(tmp, rpath)
+        if a.resume_recheck:
+            # 只做诊断、不改变判定：改名的文件再从盘上读回算一次哈希，记录读回是否与写入字节一致
+            h2 = sha256_file(rpath)
+            log({'msg': 'resume_hash_recheck', 'step': step, 'readback_matches_write': h2 == h, 'readback': h2[:16]})
 
     def save_model(step):
         import shutil
