@@ -64,6 +64,8 @@ openashvoc2/
 │   ├── s10a_bpb_data.py       BPB 训练对照的数据：与统计语料、留出集都不重叠的 LM 训练池 + 各分词器的 token 流
 │   ├── s10b_bpb_train.py      BPB 训练对照的训练器（在 .venv_bpb 里跑：固定模型 / 数据 / 步数，只换分词器）
 │   ├── s10c_bpb_report.py     BPB 训练对照的报表（results/bpb_report.md）
+│   ├── s11_template_probe.py  "带槽位的框架收成模板"能省多少 id 的探测（留出集上最多省 2.5%，是上界；不做；docs/04 §12）
+│   ├── s12_tokka_bench.py     用 Tokka-Bench 仓库自己的 run_benchmark() 跑 OpenASHVoc2（放进它的 contrib/openashvoc2/ 里用）
 │   ├── remote.py              只用 HTTP Range 请求远程读 parquet（s09 / s00d 取样用）
 │   ├── summarize.py           汇总成 Markdown 表（results/summary.md）
 │   ├── compare_example.py      同一段文本在 初代 / OpenASHVoc2 / BPE 下的切分对比
@@ -237,6 +239,11 @@ WSL 侧同样可用：`pip install rjieba`（manylinux abi3 wheel）；Rust 编�
 拉丁字母的大语种（德、法、西、葡、荷）仍比 gpt-oss / Gemma 3 低 7%–16%。它的统计语料和基准同分布，所以这是"同一套设计铺到 99 种语言、
 131k 个 id 够用"的证据，不是数据完全对等的比较。`v131072_xl` 的代价是中英代码比 `_ml` 低 5%–9%；要两边都要就用 262k 的 `v262144_xl`
 （自建 12 个留出集全部高于 o200k，中英代码不比 `_ml` 差）。
+
+这 4 个产物的结果文件已用 Tokka-Bench 仓库自己的 `run_benchmark()` 复跑并提交给它（[bgub/tokka-bench#7](https://github.com/bgub/tokka-bench/pull/7)，
+脚本 `scripts/s12_tokka_bench.py`）：100 种语言的 bytes/token 与 `results/public_bench.json` 逐个相同；样本与它原生加载器的输出在 99 种语言上逐字符相同
+（安加语它加载不了，已公布的那一行是占位文本）。按各语言 bytes/token 的简单平均（不计代码语言），`v262144_xl` 5.081、`v131072_xl` 4.801，
+高于已公布的 7 个（最高是 Gemma 3 的 4.298）。
 
 **LM 训练对照**（BPB，详见 [`results/bpb_report.md`](results/bpb_report.md) 与 docs/04 第 10 节）：固定模型（主干 4.8M 参数）、数据、步数
 （10M token），只换分词器，在 CPU 上做的小规模对照（12 个分词器，1–2 个 seed）。同 token 数下 **u16_ml（65k）好于 o200k（200k）**：

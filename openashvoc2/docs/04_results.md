@@ -266,7 +266,9 @@ ByteLevel BPE（GPT-4 式预切分），词表 6,400 / 32,768 / 65,536 / 131,072
 
 前面各节的留出集是本项目自建的。要和外界对照，另外按 [Tokka-Bench](https://github.com/bgub/tokka-bench)（arXiv 2610.08794）的口径跑了一遍：FineWeb-2 按规模排前 99 的自然语言加 FineWeb 英文，每种语言从 train split 开头取 2 MiB，和它已公布的 7 个分词器（GPT-2、GPT-4、gpt-oss、Llama 3.1、Gemma 3、Qwen3、Kimi K2）逐语言比 bytes/token。
 
-样本复现是精确的：99 种语言上，7 个分词器公布的 300 字节原文摘录都出现在我们样本的同一字节位置，用 o200k 重算的结果与它公布的gpt-oss 数字最大相差 0.0000 bytes/token（另一种语言的数据集在它跑完之后变过，已排除）。StarCoder 代码语言需要授权下载，没有跑。完整表见 `results/public_bench.md`；脚本 `scripts/s09_public_bench.py`（只用 HTTP Range 读 parquet 的前几个 row group，不下载整片）。
+样本复现是精确的：99 种语言上，7 个分词器公布的 300 字节原文摘录都出现在我们样本的同一字节位置，用 o200k 重算的结果与它公布的gpt-oss 数字最大相差 0.0000 bytes/token（安加语 anp-Deva 除外：它公布的那一行是取数失败后的占位文本，不是真实语料，不计入）。StarCoder 代码语言需要授权下载，没有跑。完整表见 `results/public_bench.md`；脚本 `scripts/s09_public_bench.py`（只用 HTTP Range 读 parquet 的前几个 row group，不下载整片）。
+
+这一节的数字另外用 Tokka-Bench 仓库自己的流水线复跑过一遍，结果文件已提交给它（[tokka-bench 的 PR](https://github.com/bgub/tokka-bench/pull/7)）：`scripts/s12_tokka_bench.py` 把它的 `FastTokenizer` 换成 OpenASHVoc2 的适配器，`run_benchmark()` 本身不改。它原生加载器取到的样本，100 种语言里有 99 种和我们用的逐字符相同（安加语它取不到，原因同上）；4 个产物 × 100 种语言的 bytes/token 与本节逐个相同。按各语言 bytes/token 的简单平均算（同它面板的 Average Efficiency；这里对全部分词器都不计代码语言），`v262144_xl` 5.081、`v131072_xl` 4.801，在已公布的 7 个（最高是 Gemma 3 的 4.298）前面；`v131072_ml` 2.563、`u16_ml` 2.457，在 GPT-4（2.604）和 GPT-2 之间。
 
 两套产物：`_ml`（中英代码优先，§7）和 `_xl`（多语言版，9.2）。总览：
 
@@ -458,3 +460,4 @@ El ¦ ␣señor ¦ ␣está ¦ ␣en␣el ¦ ␣café ¦ . ¦ ␣Währenddessen 
 5. **模型侧**（§10）：BPB 对照是在 CPU 上做的小规模实验（主干 4.8M 参数、10M token、1 / 2 个 seed）。它说明同预算下我们的设计优于 BPE，但也说明这个规模下压缩率的优势变不成 BPB 的优势（同样 23k 个 id 换掉初代，中文 -0.1%、英文 +7.7%）。仓库里的模型是 26M–160M+ 参数、训练量是几十倍，**需要在 GPU 上按同样口径再跑一轮**才能回答"该不该换词表、用多大的词表"（`scripts/s10b_bpb_train.py --device cuda --bf16` 已备好）。"词 + 标点"、多词短语这类 token 对 LM 是否友好也要靠它；在意的话先用 `--rule r1`（只在词边界回并，代价见 §7）。
 6. 留出集规模：code_repo 146 万字符、en_gut 300 万、ru 80 万、葡萄牙语 3 篇——这几项的 ±1–2% 差异在抽样噪声量级内。
 7. 统计语料是 minimind + Ultra-FineWeb + 维基 + 代码 + 德/俄维基的混合（权重见 `corpus.py`）；换成自己的训练配比后重跑 s03/s04 即可。
+8. **模板机制量过，暂不做**（把"字面 * 字面"这种带槽位的框架收成模板，另开一套 msid / mrsid 数位 id 编码）：在 4,000 万字符上挖模板、在 8 个留出集（230 万个 id）上做最优不重叠匹配，模板按"进头部只占 1 个 id"算，是上界——保留 2 千 / 1 万 / 5 万条，全部留出集只省 **1.5% / 2.1% / 2.5%** 的 id（中文网页 −2.3% / −3.2% / −3.9%，代码 −1.9% / −2.4% / −2.7%），而 5 万条要占掉 131k 头部近 40% 的位置，净收益为负。省下来的 3/4 以上来自单槽的标点 / 功能词框架（`, * ,`、`( * )`、`的 * 。`），每次只省 1 个 id；占大头的内容词它动不了。`scripts/s11_template_probe.py`、`results/template_probe.json`。
