@@ -155,10 +155,12 @@ def main():
                  + 100 * pool['sources']['zh_sft']['chars'] / pool['chars'] + 100 * pool['sources']['zh_wiki']['chars'] / pool['chars'],
                  100 * pool['sources']['en_ufw']['chars'] / pool['chars'], 100 * pool['sources']['code_stack']['chars'] / pool['chars'],
                  pool['bytes'] / 2**20, cfg0['eval_groups']['bpbset']['docs']))
-    L.append('每个分词器 %s 个 seed 的平均。%s\n' % (
-        ' / '.join(map(str, n_seeds)),
-        next((('初代分词器在 bpb_set 上只有 %s 的文档能无损回灌（丢了部分字符），它的 BPB 仍然按原文的字节数计。' % r['cfg']['lossless_bpbset'])
-             for rs in runs.values() for r in rs.values() if 'lossless_bpbset' in r['cfg']), '')))
+    # "无损回灌"这句话只对初代分词器成立（它丢了部分字符）；别的分词器都是 n/n，不必说
+    legacy_lossless = next((r['cfg']['lossless_bpbset'] for r in runs.get('legacy', {}).values() if 'lossless_bpbset' in r['cfg']), None)
+    lossless_note = ''
+    if legacy_lossless and int(legacy_lossless.split('/')[0]) < int(legacy_lossless.split('/')[1]):
+        lossless_note = '初代分词器在 bpb_set 上只有 %s 的文档能无损回灌（丢了部分字符），它的 BPB 仍然按原文的字节数计。' % legacy_lossless
+    L.append('每个分词器 %s 个 seed 的平均。%s\n' % (' / '.join(map(str, n_seeds)), lossless_note))
     hdr = '| 分词器 | id 数 | 参数 | 字节/token | ' + ' | '.join('%s' % g for g, _ in GROUPS) + ' | 全部 |'
     sep = '|' + '---|' * (5 + len(GROUPS) + 1)
     gf_final = {tok: min(c[-1]['GFLOP_seen'] for (t, s), c in curves.items() if t == tok) for tok in runs}
