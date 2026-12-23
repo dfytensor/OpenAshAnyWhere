@@ -34,15 +34,16 @@ BASE_INTER = 2016
 class DenseCtrl(nn.Module):
     """纯 GM-6（GDN 主干 + 输出端 EST-PTR），仅 FFN 宽度可调。接口与 GDNCMMoEV3Wrapper(num_experts=0) 相同。"""
 
-    def __init__(self, inter, layers=5, est_slots=16384, gate_hidden=32, init_seed=2024):
+    def __init__(self, inter, layers=5, est_slots=16384, gate_hidden=32, init_seed=2024, vocab_size=None):
         super().__init__()
         torch.manual_seed(init_seed)
         self.inter = int(inter)
-        if self.inter == BASE_INTER and int(layers) == 5:
+        self.vocab_size = int(vocab_size) if vocab_size else int(VOC)
+        if self.inter == BASE_INTER and int(layers) == 5 and self.vocab_size == int(VOC):
             self.model = build_gdn_ptr()
         else:
-            # 非 5 层 / 非 2016：直接构造（build_gdn_ptr 的等规模搜索会为了压到 GDN 参数量而把 FFN 缩得很窄，不适用于这里）
-            cfg = GatedDeltaNetConfig(vocab_size=VOC, hidden_size=768, num_hidden_layers=int(layers),
+            # 非 5 层 / 非 2016 / 非默认词表：直接构造（build_gdn_ptr 的等规模搜索会为了压到 GDN 参数量而把 FFN 缩得很窄，不适用于这里）
+            cfg = GatedDeltaNetConfig(vocab_size=self.vocab_size, hidden_size=768, num_hidden_layers=int(layers),
                                       intermediate_size=self.inter)
             self.model = GatedDeltaNetPtrForCausalLM(cfg, est_slots=est_slots, gate_hidden=gate_hidden)
 

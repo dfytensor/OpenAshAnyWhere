@@ -34,10 +34,11 @@ from diag_dy_recall import KS, build_batches                      # noqa: E402
 
 def build_model(a, dev='cuda'):
     if a.model == 'gm6':
-        if getattr(a, 'ffn_inter', 0) or getattr(a, 'num_layers', 5) != 5:
-            # 正对照 / 骨干缩放（不是候选臂）：加宽 FFN 或改变层数。只用来当标尺。
+        if getattr(a, 'ffn_inter', 0) or getattr(a, 'num_layers', 5) != 5 or getattr(a, 'vocab_size', 0):
+            # 正对照 / 骨干缩放 / 换分词器（不是候选臂）：加宽 FFN、改变层数或词表大小。只用来当标尺。
             from train_dense_ctrl import DenseCtrl
-            return DenseCtrl(a.ffn_inter or 2016, layers=getattr(a, 'num_layers', 5), init_seed=a.init_seed)
+            return DenseCtrl(a.ffn_inter or 2016, layers=getattr(a, 'num_layers', 5), init_seed=a.init_seed,
+                             vocab_size=(getattr(a, 'vocab_size', 0) or None))
         from baseline_gdn_mem import FlaMemWrapper, build_gdn_ptr
         torch.manual_seed(a.init_seed)
         return FlaMemWrapper(build_gdn_ptr())
@@ -160,6 +161,8 @@ def main():
     ap.add_argument('--pkm_layers', default='1,2,3,4')
     ap.add_argument('--num_layers', type=int, default=5,
                     help='backbone depth for model gm6 (default 5 = GM-6). A different depth is a backbone-scaling reference, not a candidate arm.')
+    ap.add_argument('--vocab_size', type=int, default=0,
+                    help='model gm6 with a non-legacy tokenizer: vocabulary size of the tokens in --token_dir (0 = the legacy 23,004).')
     ap.add_argument('--pkm_side', type=int, default=512)
     ap.add_argument('--pkm_dv', type=int, default=512)
     ap.add_argument('--pkm_k', type=int, default=8)
@@ -237,6 +240,7 @@ def main():
     log({'msg': 'model', 'model': a.model, 'gpu_params': n_par, 'total_params': n_tot,
          'sest_rows': a.sest_rows, 'sest_shrink': a.sest_shrink, 'num_experts': a.num_experts, 'ffn_inter': a.ffn_inter,
          'num_layers': a.num_layers,
+         'vocab_size': int(getattr(getattr(getattr(model, 'model', None), 'config', None), 'vocab_size', 0) or 0),
          'pkm_cfg': (model.cfg if a.model == 'pkm' else None)})
 
     rpath = os.path.join(a.out, 'resume.pt')

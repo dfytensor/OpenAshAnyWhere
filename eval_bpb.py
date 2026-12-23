@@ -56,9 +56,10 @@ def eval_ufw_dir(out_dir, docs):
     recs = [json.loads(l_) for l_ in open(os.path.join(out_dir, 'log.jsonl'), encoding='utf-8') if l_.strip()]
     mdl = next(r for r in recs if r.get('msg') == 'model')
     kind = mdl['model']
-    if kind == 'gm6' and (mdl.get('ffn_inter') or int(mdl.get('num_layers') or 5) != 5):
+    if kind == 'gm6' and (mdl.get('ffn_inter') or int(mdl.get('num_layers') or 5) != 5 or int(mdl.get('vocab_size') or 0)):
         from train_dense_ctrl import DenseCtrl
-        m = DenseCtrl(int(mdl.get('ffn_inter') or 2016), layers=int(mdl.get('num_layers') or 5)).cuda()   # 正对照 / 骨干缩放参照
+        m = DenseCtrl(int(mdl.get('ffn_inter') or 2016), layers=int(mdl.get('num_layers') or 5),
+                      vocab_size=(int(mdl.get('vocab_size') or 0) or None)).cuda()   # 正对照 / 骨干缩放 / 换分词器参照
     elif kind == 'gm6':
         from baseline_gdn_mem import FlaMemWrapper, build_gdn_ptr
         m = FlaMemWrapper(build_gdn_ptr()).cuda()
@@ -117,14 +118,37 @@ def eval_minicpm(dir_, docs):
     return tot_nll, tot_tok, info
 
 
+def _peek_vocab(d):
+    """某条 UFW 运行用的词表大小（log.jsonl 的 model 记录；旧运行没有这个字段 = 初代 23,004）。"""
+    p = os.path.join(d, 'log.jsonl')
+    if not os.path.exists(p):
+        return 23004
+    for l_ in open(p, encoding='utf-8'):
+        if l_.strip():
+            r = json.loads(l_)
+            if r.get('msg') == 'model':
+                return int(r.get('vocab_size') or 23004)
+    return 23004
+
+
+# 词表大小 → 用同一批留出原文、按该分词器切好的 BPB 集（文本与字节数完全相同，只有 ids 不同）
+BPB_SETS = {23004: '/mnt/f/OpenASH_data/bpb_set.jsonl', 65536: '/mnt/f/OpenASH_data/bpb_set_v2.jsonl'}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ours', nargs=2, action='append', default=[], metavar=('CKPT', 'ARCH'))
     ap.add_argument('--ufw_dir', action='append', default=[], metavar='DIR')
     ap.add_argument('--minicpm', default='')
-    ap.add_argument('--set', default='/mnt/f/OpenASH_data/bpb_set.jsonl')
+    ap.add_argument('--set', default='', help='BPB set jsonl (default: chosen from the evaluated runs\' vocab sizes)')
     ap.add_argument('--out', default='bpb_eval')
     a = ap.parse_args()
+    if not a.set:
+        vocabs = {_peek_vocab(d) for d in a.ufw_dir} or {23004}
+        assert len(vocabs) == 1, 'evaluated runs use different vocab sizes: %s' % sorted(vocabs)
+        v = vocabs.pop()
+        assert v in BPB_SETS, 'no BPB set registered for vocab size %d' % v
+        a.set = BPB_SETS[v]
     docs = [json.loads(l_) for l_ in open(a.set, encoding='utf-8')]
     tot_b = sum(d['bytes'] for d in docs)
     lines = ['BPB set: %d docs | %d bytes | %d tokens with our tokenizer' % (len(docs), tot_b, sum(len(d['ids']) for d in docs))]

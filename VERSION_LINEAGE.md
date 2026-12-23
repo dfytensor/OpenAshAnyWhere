@@ -35,13 +35,13 @@
 1. **版本代号与 `arch` 键**（如 `v53dye2`、`GM-5 (gdnm5)`、`GM-6 (gdnm6)`、`v53dmk`、`decay_max_scan`）；
 2. **精确 Git Commit SHA**（下表「实现/预注册 SHA」与「判读 SHA」均已逐条核对）；
 3. **对应提交的永久树链接**：`https://github.com/dfytensor/OpenAshAnyWhere/tree/<commit_sha>`；
-4. **若引用的是依赖上游 FLA/GDN 的版本（如 `GM-1..GM-6` 或 `v3.6+`），请按学术惯例同时引用对应的原始论文与软件库（见第二节 `[R1]`–`[R12]`）**。
+4. **若引用的是依赖上游 FLA/GDN 的版本（如 `GM-1..GM-6` 或 `v3.6+`），请按学术惯例同时引用对应的原始论文与软件库（见第二节 `[R1]`–`[R16]`）**。
 
 具体版本的现成 BibTeX 模板见本文[**第五节**](#五逐版本可直接复制的-bibtex-模板)。
 
 ---
 
-## 二、外部学术文献与软件依赖（External References `[R1]`–`[R12]`）
+## 二、外部学术文献与软件依赖（External References `[R1]`–`[R16]`）
 
 本仓库所有版本对外部论文、算子库、数据集与评测基准的依赖统一编号如下，后文版本表中以 `[R#]` 交叉引用：
 
@@ -62,6 +62,7 @@
 | **`[R13]`** | **Product-Key Memory (PKM)** | Guillaume Lample, Alexandre Sablayrolles, Marc'Aurelio Ranzato, Ludovic Denoyer, and Hervé Jégou. *Large Memory Layers with Product Keys*. NeurIPS 2019 (arXiv:1907.05242). | `spm.py`（UFW-1 乘积键记忆层）的 `n_side × n_side` 精确分解检索与查询样本数据相关子键初始化 |
 | **`[R14]`** | **Memory Layers at Scale** | Vincent-Pierre Berges, Barlas Oğuz, Daniel Haziza, Wen-tau Yih, Luke Zettlemoyer, and Gargi Ghosh. *Memory Layers at Scale*. arXiv:2412.09764 (2024 / 2025). | `spm.py`（UFW-1）输入硅门控 `silu(W_g h) ⊙ Σ softmax(s) V_i`、等活跃参数替换部分 FFN 与逐行稀疏更新思路 |
 | **`[R15]`** | **Ultra-FineWeb & MiniCPM5-1B** | OpenBMB. *Ultra-FineWeb* (`OpenBMB/Ultra-FineWeb`, `ultrafineweb_zh`) & *MiniCPM5-1B-Base* (ModelScope). 2025–2026. | UFW-1 起的中文大规模预训练语料（5.70B token，10 分片）与外部 BPB 标尺参照（1.08B / >1T token，留出 BPB 1.0304） |
+| **`[R16]`** | **jieba / rjieba（中文分词）** | Sun Junyi. *jieba: 中文分词组件*. GitHub, 2012. `https://github.com/fxsjy/jieba`；messense. *jieba-rs*（Rust 实现，0.12.1）与 *rjieba-py*（PyO3 绑定，Python 包 `rjieba` 0.2.2）. `https://github.com/messense/jieba-rs` | 两代分词器的切分引擎：初代 `open_ash_voc.py`（Python jieba）与 OpenASHVoc2（`openashvoc2/`，rjieba）；UFW-TA 起用于训练语料分词 |
 
 ---
 
@@ -205,6 +206,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **UFW-A10 / UFW-P10（骨干加深一倍）** | `GM-6` (`gdnm6`) + UFW-1 (`PKM`) | `[R1,R2,R5,R12,R13,R14,R15]` | A10：GM-6 配方 10 层（176,538,810 活跃参数）；P10：A10 + 与 C 臂相同的盘上部分（4 层 PKM，5.37 亿值参数，矩 bf16），PKM 层 FFN 1504（活跃 176,280,770 = A10 −0.146%，10 层骨干初始化与 A10 逐位配对）；数据 2.56B token | A10 176.5M；P10 活跃 176.3M、总 713.2M | 预注册 `6c10285`（P10 的 FFN 由 1536 修订为 1504，见 REPORT）(2026-12-18) | **A10 完成**：比 5 层的 A 低 **12.33%**（`18.931 / 17.030 / 16.855`，三长度均值 −12.51%），BPB `1.2581`，峰值显存 13.39 GB，预判（−12% ~ −18%）命中；**P10 未通过**（2026-12-19 18:03）：终点只比 A10 低 **−0.88%**（三长度均值 −0.81%，判据线 2.0% / 1.5%），BPB `1.2535`——骨干加深一倍后同一份盘上容量的好处从 −5.64% 缩到 −0.88%；预判（−4% ~ −7%）大错。两种解释（骨干替代 / 挂的位置变浅）由 UFW-S10 分开 | `ufw_a10.chain_args.sh`, `ufw_p10.chain_args.sh`, `v35_release/results/ufw_a10/`, `v35_release/results/ufw_p10/` |
 | **UFW-S10（10 层骨干上的分散挂法）** | UFW-P10 | `[R1,R2,R5,R12,R13,R14,R15]` | 与 P10 唯一的不同是 4 个记忆层挂第 3、5、7、9 层（间隔一层，含最后一层）；盘上部分不变（5.37 亿值参数，矩 bf16），活跃 176,280,770 | 活跃 176.3M；总 713.2M | 预注册 `72fe087` (2026-12-19) | **通过**（2026-12-20 17:32）：终点 `18.361 / 16.502 / 16.337`（对 A10 **−3.01%**，三长度均值 −3.06%，判据线 2.0% / 1.5%）；与 P10 的差 −2.13 个百分点（线 1.0）→ P10 的失败主因是「挂得太浅」；BPB **`1.2442`**（本项目目前最好）；召回 −0.040；仍约为 5 层骨干增益（−5.64%）的一半。预判 −1% ~ −3% 且「不指望过线」：数值贴边、方向判断错。中断记录：服务重启杀死训练，续训时第 190,000 步的续训档被哈希门误拒（文件完好，系写后读不一致），退回第 180,000 步，损失 18,500 步；已改为写入侧哈希（`afa4b5f`） | `ufw_s10.chain_args.sh`, `v35_release/results/ufw_s10/` |
 | **UFW-DA10 / UFW-DS10（数据翻倍：5.13B token）** | UFW-A10 / UFW-S10 | `[R1,R2,R5,R12,R13,R14,R15]` | 9 个分片走满一遍（416,353 步）：DA10 = A10 配方（10 层稠密 176.5M）；DS10 = S10 配方（+ 4 个 PKM 挂第 3、5、7、9 层，5.37 亿值参数） | 同 A10 / S10 | 预注册 `9efcecf` → DA10 判读见本次提交 (2026-12-21) | **DA10 完成**：5.13B token 的 10 层稠密骨干 `17.529 / 15.743 / 15.601`，对 2.56B 的 A10 **−7.40%**（三长度均值 −7.47%），BPB `1.2233`；预判（−10% ~ −14%）高估。写入侧哈希启用后 42 次存档读回 42/42 一致。**DS10 通过**（2026-12-23 07:34）：对同数据的 DA10 `16.675 / 15.011 / 14.875`（**−4.87%**，三长度均值 −4.73%，判据线 2.0% / 1.5%）；与 2.56B 上的 S10（−3.01%）差 −1.86 个百分点 → 数据翻倍后增益「放大」；BPB **`1.2022`**（本项目目前最好；对 MiniCPM5-1B-Base `1.0304` 差约 14%）；召回 −0.005；33.8 小时；预判 −2.5% ~ −4.5% 略偏保守。三杠杆叠加：A 1.3180 → A10 1.2581 → DA10 1.2233 → DS10 1.2022 | `ufw_da10.chain_args.sh`, `ufw_ds10.chain_args.sh`, `v35_release/results/ufw_da10/`, `v35_release/results/ufw_ds10/` |
+| **UFW-TA（换分词器：OpenASHVoc2 `u16`）** | UFW-A | `[R1,R2,R5,R12,R15,R16]` | A 配方原封不动（5 层稠密骨干），只把分词器换成 OpenASHVoc2 `u16`（V = 65,536；同一批文本少用 30.7% 的 token）；同样 208,176 步 = 2.56B token，学习率计划长度与 A 相同；**参照臂（标尺），不是候选臂**：模型 171,278,462 参数，比 GM-6 多 61.7%，多出的 65,329,152 全部是词嵌入与输出头 | 参照 171.3M | 预注册见本次提交 (2026-12-23) | **待发射**。判据：同一批 512 篇留出文档（1,289,976 字节）上的 BPB 对 A 的 1.3180 低 ≥ 3.0%（≤ 1.2785）才算「换分词器值得」；ppl 与召回跨分词器不可比，不判读；预判 −2% ~ −7%（把握不大）。发射前核对：10 片重分词共 3,948,159,279 token；抽 600 篇解码比对 0 篇不一致、特殊符号 0 次。代码：`train_ufw.py` / `train_dense_ctrl.py` / `eval_bpb.py` 支持非默认词表，默认路径逐位不变（DA10 回归 BPB 1.2233 一致） | `ufw_ta.chain_args.sh`, `verdict_ta.py`, `train_ufw.py`, `train_dense_ctrl.py`, `eval_bpb.py`, `v35_release/results/ufw_ta/` |
 
 ### 4.7 独立上游开源算子贡献（FLA PR #1706）
 
