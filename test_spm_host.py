@@ -143,6 +143,25 @@ def main():
         except AssertionError as e:
             check('restore refuses a corrupted snapshot', 'sha256' in str(e), str(e)[:60])
 
+        # 3b. host mode: anonymous host-memory live table + on-disk snapshots (the mode meant for real runs)
+        host = FileBackedTable(R, DV, path=None, device='cpu', seed=21, state_dtype=state_dtype)
+        check('host mode: anonymous table, persists through snapshots', host.path is None and host.persist == 'snapshot')
+        try:
+            host.state()
+            check('host mode: state() is refused (snapshots only)', False)
+        except AssertionError:
+            check('host mode: state() is refused (snapshots only)', True)
+        one_step({'h': host}, torch.randint(0, R, (N_IDX,), generator=g), torch.randn(N_IDX, DV, generator=g), 1e-3)
+        mh = host.snapshot(os.path.join(tmp, 'host_%s.tbl' % state_dtype))
+        hV, hm_, hv_, hrs = host.V.clone(), host.m.clone(), host.v.clone(), host.row_step.clone()
+        one_step({'h': host}, torch.randint(0, R, (N_IDX,), generator=g), torch.randn(N_IDX, DV, generator=g), 1e-3)
+        check('host mode: live table moved on after the snapshot', maxdiff(host.V, hV) > 0)
+        h2 = FileBackedTable(R, DV, path=None, device='cpu', seed=99, state_dtype=state_dtype)
+        h2.load_state(mh)
+        check('host mode: restored table equals the snapshot-time state (V / m / v / row_step)',
+              torch.equal(h2.V, hV) and torch.equal(h2.m, hm_) and torch.equal(h2.v, hv_) and torch.equal(h2.row_step, hrs))
+        check('host mode: snapshot file intact after restore', sha256_of(mh['file']) == mh['sha256'])
+
         # 4. reopen
         hm = tables['host_moments']
         st = hm.state()

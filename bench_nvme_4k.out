@@ -1,0 +1,13 @@
+# bench_nvme_4k.out - random-read capability of the WSL ext4 disk (VHDX on the F: NVMe), O_DIRECT (cold, bypasses the page cache)
+# run 2026-12-23 22:50 inside WSL while the ufw_ds20 chain was training; 4 GB file on /var/tmp, removed afterwards
+# meaning for a file-backed value table: one touched row = one 4 KB page = one such read; a training step touches about
+#   4 layers x ~90k distinct rows = ~360k reads -> 360k / 16k IOPS = ~22 s per step when the table does not fit in RAM (75x the
+#   0.29 s GPU step). So on this machine a table that does not fit in RAM cannot be trained at speed; the live table must stay in
+#   memory (host / host_moments backends) and the disk is only used for snapshots.
+file /var/tmp/bench_4k.bin (4.0 GB), O_DIRECT, ext4 on the WSL VHDX
+setting                   reads       IOPS   mean ms    p50 ms    p99 ms
+4 KB x 1 thr              20000        644     1.548     0.283     9.875
+4 KB x 8 thr             100000       6462     1.225     0.338     9.507
+4 KB x 32 thr            200000       7605     4.166     3.156    25.584
+4 KB x 128 thr           299904      15696     7.994     7.297    23.192
+16 KB x 32 thr           200000      10151     3.137     2.219    11.152

@@ -19,6 +19,11 @@
   [PASS] restore twice: equals the second snapshot 
   [PASS] both snapshots still intact 
   [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] host mode: anonymous table, persists through snapshots 
+  [PASS] host mode: state() is refused (snapshots only) 
+  [PASS] host mode: live table moved on after the snapshot 
+  [PASS] host mode: restored table equals the snapshot-time state (V / m / v / row_step) 
+  [PASS] host mode: snapshot file intact after restore 
   [PASS] HostMomentTable state()/load_state() round-trip 
   [PASS] FileBackedTable reopened on the same path keeps its content 
 === state_dtype = fp32 ===
@@ -42,6 +47,11 @@
   [PASS] restore twice: equals the second snapshot 
   [PASS] both snapshots still intact 
   [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] host mode: anonymous table, persists through snapshots 
+  [PASS] host mode: state() is refused (snapshots only) 
+  [PASS] host mode: live table moved on after the snapshot 
+  [PASS] host mode: restored table equals the snapshot-time state (V / m / v / row_step) 
+  [PASS] host mode: snapshot file intact after restore 
   [PASS] HostMomentTable state()/load_state() round-trip 
   [PASS] FileBackedTable reopened on the same path keeps its content 
 
