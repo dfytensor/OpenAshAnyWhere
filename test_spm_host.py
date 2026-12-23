@@ -4,11 +4,13 @@
 检查项：
   1. 三种表的 V 初值逐位相同（同一种子）；
   2. 30 步「取行 → 加权求和 → 反向 → step」之后，每一步的 V / m / v / row_step 与 GpuSparseTable 对比（bf16 与 fp32 矩各一遍）；
-  3. 快照：snapshot 得到独立副本，活文件继续变化不影响它；新对象 adopt 后与快照时刻的表一致；快照被改动时 adopt 拒绝；
+  3. 快照与恢复（三个文件：活文件 + 两个快照槽）：snapshot 得到独立副本，活文件继续变化不影响它；load_state 把副本恢复成新的
+     活文件（与快照时刻逐位相同），恢复后的表继续训练时快照逐字节不变；第二次存档写到另一个槽；快照被改动时恢复被拒绝；
   4. 文件表重新打开后内容不变；
   5. 导出的 bf16 裸文件逐字节相同；
   6. 行布局：dv=512、bf16 矩时每行正好 4096 字节（一个被命中的行 = 一次页读取）。
 """
+import hashlib
 import os
 import sys
 import tempfile
@@ -22,6 +24,14 @@ from spm_host import FileBackedTable, HostMomentTable   # noqa: E402
 
 R, DV, STEPS, N_IDX = 4096, 512, 30, 5000
 ok_all = True
+
+
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
 
 
 def check(name, cond, detail=''):
@@ -107,20 +117,31 @@ def main():
         other = FileBackedTable(R, DV, path=os.path.join(tmp, 'other_%s.tbl' % state_dtype), device='cpu', seed=99,
                                 state_dtype=state_dtype, overwrite=True)
         check('a different seed gives a different table', not torch.equal(other.V, snap_V))
-        other.adopt(meta)
-        check('adopt(): V / m / v / row_step equal the snapshot-time state',
+        live = other.path
+        other.load_state(meta)                                    # 与训练脚本的续训路径相同：load_extra_state -> table.load_state
+        check('restore: V / m / v / row_step equal the snapshot-time state',
               torch.equal(other.V, snap_V) and torch.equal(other.m, snap_m) and torch.equal(other.v, snap_v) and torch.equal(other.row_step, snap_rs))
-        check('adopt(): the snapshot file is now the live file', other.path == meta['file'])
-        with open(meta['file'], 'r+b') as f:                                           # 损坏快照
+        check('restore: training continues in the live file, not in the snapshot', other.path == live and other.path != meta['file'])
+        one_step({'other': other}, torch.randint(0, R, (N_IDX,), generator=g), torch.randn(N_IDX, DV, generator=g), 1e-3)
+        check('restore: the snapshot file is byte-identical after the restored table kept training', sha256_of(meta['file']) == meta['sha256'])
+        meta2 = other.snapshot(os.path.join(tmp, 'snap2_%s.tbl' % state_dtype))       # 第二次存档：另一个槽
+        snap2_V = other.V.clone()
+        check('second snapshot: another slot, hash matches the file', meta2['file'] != meta['file'] and sha256_of(meta2['file']) == meta2['sha256'])
+        one_step({'other': other}, torch.randint(0, R, (N_IDX,), generator=g), torch.randn(N_IDX, DV, generator=g), 1e-3)
+        other.load_state(meta2)
+        check('restore twice: equals the second snapshot', torch.equal(other.V, snap2_V))
+        check('both snapshots still intact', sha256_of(meta['file']) == meta['sha256'] and sha256_of(meta2['file']) == meta2['sha256'])
+        third = FileBackedTable(R, DV, path=os.path.join(tmp, 'third_%s.tbl' % state_dtype), device='cpu', seed=5,
+                                state_dtype=state_dtype, overwrite=True)
+        with open(meta['file'], 'r+b') as f:                                           # 损坏第一份快照
             f.seek(0, 2)
-            pos = f.tell() - 4096
-            f.seek(pos)
+            f.seek(f.tell() - 4096)
             f.write(b'\x01' * 16)
         try:
-            other.adopt(meta)
-            check('adopt() refuses a corrupted snapshot', False)
+            third.load_state(meta)
+            check('restore refuses a corrupted snapshot', False)
         except AssertionError as e:
-            check('adopt() refuses a corrupted snapshot', 'sha256' in str(e), str(e)[:60])
+            check('restore refuses a corrupted snapshot', 'sha256' in str(e), str(e)[:60])
 
         # 4. reopen
         hm = tables['host_moments']

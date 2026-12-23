@@ -15,10 +15,12 @@ spm._SparseGather 相同。
 数值：Adam 的全部算术都在 device 上、按 GpuSparseTable.step 的同一顺序进行；两个后端与 GpuSparseTable 的差别只在数据
 存放的位置与搬运方式。device='cpu' 时两个后端都退化成纯 CPU 路径（测试用）。
 
-快照与续训（FileBackedTable）：
-  存续训档时：对每个表调用 snapshot(dst)，得到一个此刻的独立副本 + SHA-256；把返回的元数据（而不是数据）放进续训档。
-  之后训练继续改写「活」文件。若中途崩溃：续训档引用的副本原封不动。恢复时对副本调用 adopt()：核对哈希，然后把副本
-  当作新的活文件继续训练（角色互换，不需要再拷贝一次）。于是任何时刻都有一份与续训档严格同步的表。
+快照与续训（FileBackedTable，每个表三个文件：活文件 + 两个轮换的快照槽）：
+  存续训档时：对每个表调用 snapshot(空闲的快照槽)，得到此刻的独立副本 + SHA-256；把返回的元数据（而不是数据）放进续训档。
+  正被上一份续训档引用的槽不动，所以任何时刻续训档引用的文件都不会被改写；活文件照常继续被训练改写。
+  崩溃后续训：调用 restore_from(元数据)：核对哈希，把快照复制成新的活文件（原子替换后重新映射），再从它继续训练。
+  快照本身不变，于是又一次在下次存档前崩溃也仍然安全。
+  代价：磁盘 3 倍表大小；每次存档一次整表拷贝，每次恢复一次整表拷贝。
 """
 import hashlib
 import os
@@ -317,39 +319,27 @@ class FileBackedTable:
         self.row_step.index_add_(0, u, torch.ones_like(u, dtype=torch.int32))
         return U
 
-    # ---- 持久化 ----
+    # ---- 持久化（三个文件：活文件 + 两个轮换的快照槽；见模块说明「快照与续训」）----
     @property
     def file_backed(self):
         return self.path is not None
 
-    def _sha256(self):
-        h = hashlib.sha256()
-        mv = self.buf.numpy()
-        for s in range(0, mv.nbytes, 1 << 26):
-            h.update(mv[s:s + (1 << 26)])
-        return h.hexdigest()
-
-    def state(self):
-        """匿名表（path=None）返回与 GpuSparseTable.state 相同的稠密 CPU 张量；文件表返回文件引用与哈希。"""
-        if not self.file_backed:
-            return {'V': self.V.detach().contiguous(), 'm': self.m.detach().contiguous(), 'v': self.v.detach().contiguous(),
-                    'row_step': _cpu(self.row_step)}
-        return {'file_backed': True, 'file': self.path, 'sha256': self._sha256(), 'num_rows': self.num_rows, 'row_dim': self.dv,
+    def _meta(self, file, sha):
+        return {'file_backed': True, 'file': file, 'sha256': sha, 'num_rows': self.num_rows, 'row_dim': self.dv,
                 'row_bytes': self.row_bytes, 'state_dtype': 'bf16' if self.state_dtype == torch.bfloat16 else 'fp32',
                 'row_step': _cpu(self.row_step)}
 
-    def load_state(self, st):
-        with torch.no_grad():
-            if st.get('file_backed'):
-                assert st['file'] == self.path and st['sha256'] == self._sha256(), 'table file does not match the recorded state'
-            else:
-                self.V.copy_(st['V'])
-                self.m.copy_(st['m'].to(self.state_dtype))
-                self.v.copy_(st['v'].to(self.state_dtype))
-            self.row_step.copy_(st['row_step'].to(device=self.dev, dtype=torch.int32))
+    def state(self):
+        """匿名表（path=None）返回与 GpuSparseTable.state 相同的稠密 CPU 张量。文件表不接受这个调用：活文件随时在变，
+        引用它做不出一致的续训档，必须走 snapshot()。"""
+        assert not self.file_backed, 'a file-backed table must be saved with snapshot(); state() is only for anonymous tables'
+        return {'V': self.V.detach().contiguous(), 'm': self.m.detach().contiguous(), 'v': self.v.detach().contiguous(),
+                'row_step': _cpu(self.row_step)}
 
     def snapshot(self, dst):
-        """把当前表写成独立文件 dst（含 fsync），返回可放进续训档的元数据。活文件继续被训练改写，dst 不受影响。"""
+        """把当前活表写成独立文件 dst（先写 .tmp、fsync、再原子改名），返回可放进续训档的元数据（含 SHA-256）。
+        dst 必须是一个没有被任何续训档引用的快照槽；活文件照常被训练改写，dst 不受影响。"""
+        assert self.file_backed, 'snapshot() needs a file-backed table'
         os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
         tmp = dst + '.tmp'
         h = hashlib.sha256()
@@ -362,26 +352,38 @@ class FileBackedTable:
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, dst)
-        return {'file_backed': True, 'file': dst, 'sha256': h.hexdigest(), 'num_rows': self.num_rows, 'row_dim': self.dv,
-                'row_bytes': self.row_bytes, 'state_dtype': 'bf16' if self.state_dtype == torch.bfloat16 else 'fp32',
-                'row_step': _cpu(self.row_step)}
+        return self._meta(dst, h.hexdigest())
 
-    def adopt(self, meta, verify=True):
-        """核对元数据后把快照文件当作新的活文件（崩溃后续训：与续训档严格同步的那一份）。"""
+    def load_state(self, st):
+        with torch.no_grad():
+            if st.get('file_backed'):
+                return self.restore_from(st)
+            self.V.copy_(st['V'])
+            self.m.copy_(st['m'].to(self.state_dtype))
+            self.v.copy_(st['v'].to(self.state_dtype))
+            self.row_step.copy_(st['row_step'].to(device=self.dev, dtype=torch.int32))
+
+    def restore_from(self, meta, verify=True):
+        """崩溃后续训：核对快照的哈希，把它复制成新的活文件（写 .tmp、fsync、原子改名后重新映射），再从它继续训练。
+        快照本身不被改动，所以即使又一次在下次存档前崩溃，续训档引用的那一份仍然完好。"""
+        assert self.file_backed, 'restore_from() needs a file-backed table'
         nbytes = self.num_rows * self.row_bytes
         assert int(meta['num_rows']) == self.num_rows and int(meta['row_dim']) == self.dv and int(meta['row_bytes']) == self.row_bytes, \
             'snapshot geometry differs from this table'
         assert os.path.getsize(meta['file']) == nbytes, 'snapshot file size mismatch'
-        if verify:
-            h = hashlib.sha256()
-            with open(meta['file'], 'rb') as f:
-                while True:
-                    b = f.read(1 << 26)
-                    if not b:
-                        break
-                    h.update(b)
-            assert h.hexdigest() == meta['sha256'], 'snapshot sha256 mismatch'
-        self.path = meta['file']
+        h = hashlib.sha256()
+        tmp = self.path + '.tmp'
+        with open(meta['file'], 'rb') as f, open(tmp, 'wb') as g:
+            while True:
+                b = f.read(1 << 26)
+                if not b:
+                    break
+                h.update(b)
+                g.write(b)
+            g.flush()
+            os.fsync(g.fileno())
+        assert (not verify) or h.hexdigest() == meta['sha256'], 'snapshot sha256 mismatch'
+        os.replace(tmp, self.path)                               # 旧映射随旧 storage 回收；新映射指向新的活文件
         self.buf = torch.from_file(self.path, shared=True, size=nbytes, dtype=torch.uint8)
         self._bind()
         with torch.no_grad():

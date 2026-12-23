@@ -12,9 +12,13 @@
   [PASS] exported bf16 files are byte-identical 
   [PASS] live file changed after the snapshot 
   [PASS] a different seed gives a different table 
-  [PASS] adopt(): V / m / v / row_step equal the snapshot-time state 
-  [PASS] adopt(): the snapshot file is now the live file 
-  [PASS] adopt() refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] restore: V / m / v / row_step equal the snapshot-time state 
+  [PASS] restore: training continues in the live file, not in the snapshot 
+  [PASS] restore: the snapshot file is byte-identical after the restored table kept training 
+  [PASS] second snapshot: another slot, hash matches the file 
+  [PASS] restore twice: equals the second snapshot 
+  [PASS] both snapshots still intact 
+  [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
   [PASS] HostMomentTable state()/load_state() round-trip 
   [PASS] FileBackedTable reopened on the same path keeps its content 
 === state_dtype = fp32 ===
@@ -31,9 +35,13 @@
   [PASS] exported bf16 files are byte-identical 
   [PASS] live file changed after the snapshot 
   [PASS] a different seed gives a different table 
-  [PASS] adopt(): V / m / v / row_step equal the snapshot-time state 
-  [PASS] adopt(): the snapshot file is now the live file 
-  [PASS] adopt() refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] restore: V / m / v / row_step equal the snapshot-time state 
+  [PASS] restore: training continues in the live file, not in the snapshot 
+  [PASS] restore: the snapshot file is byte-identical after the restored table kept training 
+  [PASS] second snapshot: another slot, hash matches the file 
+  [PASS] restore twice: equals the second snapshot 
+  [PASS] both snapshots still intact 
+  [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
   [PASS] HostMomentTable state()/load_state() round-trip 
   [PASS] FileBackedTable reopened on the same path keeps its content 
 
