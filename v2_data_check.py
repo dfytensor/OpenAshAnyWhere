@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v2_data_check.py independent content check of the OpenASHVoc2 token files against the source parquet.
+"""v2_data_check.py - independent content check of the OpenASHVoc2 token files against the source parquet.
 Run with openashvoc2\\.venv\\Scripts\\python.exe -X utf8."""
 import bisect
 import json

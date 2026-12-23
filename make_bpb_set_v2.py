@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""make_bpb_set_v2.py the same 512 held-out docs as make_bpb_set.py (identical text and bytes), with OpenASHVoc2 ids.
+"""make_bpb_set_v2.py - the same 512 held-out docs as make_bpb_set.py (identical text and bytes), with OpenASHVoc2 ids.
 Output: F:\\OpenASH_data\\bpb_set_v2.jsonl  ({text, bytes, ids}). Run with openashvoc2\\.venv\\Scripts\\python.exe."""
 import argparse
 import json
