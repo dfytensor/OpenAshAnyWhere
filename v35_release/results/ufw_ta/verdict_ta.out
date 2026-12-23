@@ -1,0 +1,18 @@
+=== UFW-TA Mechanical Verdict (A recipe with the OpenASHVoc2 u16 tokenizer vs A; equal tokens, equal steps) ===
+A : vocab 23004 | params   105949310 | steps 208,176 | trained tokens 2,558,066,688 | corpus tokens 5,129,477,934 | ms/step 130 | wall 7.6 h | done True | killed False | BPB 1.3180
+TA: vocab 65536 | params   171278462 | steps 208,176 | trained tokens 2,558,066,688 | corpus tokens 3,554,591,549 | ms/step 163 | wall 9.4 h | done True | killed False | BPB 1.4141
+BPB set: 512 docs | 1289976 bytes | identical for both runs: True | tokens on the set: A 403644 (3.196 bytes/token) | TA 275494 (4.682 bytes/token)
+
+Delta BPB (TA / A - 1): +7.29%   [A 1.3180 -> TA 1.4141]
+Time  : ms/step 163 vs 130 (x1.25) | wall 9.4 h vs 7.6 h (x1.24)
+
+=== Criteria ===
+  [1] Pass line  (BPB <= A x 0.97 = 1.2785): FAIL
+  [2] Clear negative (BPB > A x 1.05 = 1.3839): YES
+
+OVERALL VERDICT: CLEAR NEGATIVE (worse than A by more than 5%)
+
+=== Reference points (not criteria) ===
+  DA10 (10 层稠密, 5.13B token)       BPB 1.2233 | TA is +15.6% above it
+  DS10 (DA10 + 盘上容量)               BPB 1.2022 | TA is +17.6% above it
+  MiniCPM5-1B-Base                 BPB 1.0304 | TA is +37.2% above it

@@ -1,0 +1,6 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 91/219 [00:00<00:00, 897.11it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1140.58it/s]
+BPB set: 512 docs | 1289976 bytes | 276006 tokens with our tokenizer
+ufw_ta (gm6)                                               tokens  275494 | nats/token 4.5897 | BPB 1.4141
+transformers 5.22.2 | llama | L=24 H=1536 | vocab 130560 | bos 0 | tokens for this set 306187
+MiniCPM5-1B-Base                                           tokens  306187 | nats/token 3.0090 | BPB 1.0304
