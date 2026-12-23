@@ -186,6 +186,9 @@ def main():
     ap.add_argument('--eval_every', type=int, default=5000)
     ap.add_argument('--full_every', type=int, default=50000)
     ap.add_argument('--save_every', type=int, default=10000)
+    ap.add_argument('--snapshot_every', type=int, default=0,
+                    help='save a model_step*.pt weight snapshot only every N steps at full evaluations (0 = every full evaluation, the original '
+                         'behaviour). Resume files are not affected.')
     ap.add_argument('--val_windows', type=int, default=256)
     ap.add_argument('--init_seed', type=int, default=2024)
     ap.add_argument('--span_seed', type=int, default=23)
@@ -471,7 +474,8 @@ def main():
                 if pkm_st is not None:
                     rec['pkm'] = pkm_st
                 log(rec)
-                save_model(step)
+                if a.snapshot_every <= 0 or step % a.snapshot_every == 0 or step == max_step:
+                    save_model(step)      # 中途权重快照；默认每次完整评测都存（原行为）。长跑可调稀，续训档（save_resume）不受影响
                 if a.model == 'sest':
                     model.sest_table.export_ssd_bin(os.path.join(a.out, 'sest_step%d.bin' % step))
                 if a.model == 'pkm' and step == max_step:
