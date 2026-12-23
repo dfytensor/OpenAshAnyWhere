@@ -1,0 +1,40 @@
+=== state_dtype = bf16 ===
+  [PASS] initial V identical to GpuSparseTable [host_moments] 
+  [PASS] initial V identical to GpuSparseTable [file_anon] 
+  [PASS] initial V identical to GpuSparseTable [file] 
+  [PASS] row layout: 4096 bytes per row (dv=512, bf16 moments) row_bytes=4096
+  [PASS] forward gather outputs match over 30 steps max diff 0
+  [PASS] after 30 steps vs GpuSparseTable [host_moments]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] after 30 steps vs GpuSparseTable [file_anon]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] after 30 steps vs GpuSparseTable [file]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] step with nothing pending returns 0 
+  [PASS] zero_grad drops pending grads 
+  [PASS] exported bf16 files are byte-identical 
+  [PASS] live file changed after the snapshot 
+  [PASS] a different seed gives a different table 
+  [PASS] adopt(): V / m / v / row_step equal the snapshot-time state 
+  [PASS] adopt(): the snapshot file is now the live file 
+  [PASS] adopt() refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] HostMomentTable state()/load_state() round-trip 
+  [PASS] FileBackedTable reopened on the same path keeps its content 
+=== state_dtype = fp32 ===
+  [PASS] initial V identical to GpuSparseTable [host_moments] 
+  [PASS] initial V identical to GpuSparseTable [file_anon] 
+  [PASS] initial V identical to GpuSparseTable [file] 
+  [PASS] row layout: 4096 bytes per row (dv=512, fp32 moments) row_bytes=8192
+  [PASS] forward gather outputs match over 30 steps max diff 0
+  [PASS] after 30 steps vs GpuSparseTable [host_moments]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] after 30 steps vs GpuSparseTable [file_anon]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] after 30 steps vs GpuSparseTable [file]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
+  [PASS] step with nothing pending returns 0 
+  [PASS] zero_grad drops pending grads 
+  [PASS] exported bf16 files are byte-identical 
+  [PASS] live file changed after the snapshot 
+  [PASS] a different seed gives a different table 
+  [PASS] adopt(): V / m / v / row_step equal the snapshot-time state 
+  [PASS] adopt(): the snapshot file is now the live file 
+  [PASS] adopt() refuses a corrupted snapshot snapshot sha256 mismatch
+  [PASS] HostMomentTable state()/load_state() round-trip 
+  [PASS] FileBackedTable reopened on the same path keeps its content 
+
+ALL PASS

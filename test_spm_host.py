@@ -1,0 +1,141 @@
+# -*- coding: utf-8 -*-
+"""test_spm_host.py — spm_host 两种后端与 spm.GpuSparseTable 的等价性测试（纯 CPU，不需要 GPU；GPU 路径在 DS20 与 DA20 之间另测）。
+用法：python test_spm_host.py
+检查项：
+  1. 三种表的 V 初值逐位相同（同一种子）；
+  2. 30 步「取行 → 加权求和 → 反向 → step」之后，每一步的 V / m / v / row_step 与 GpuSparseTable 对比（bf16 与 fp32 矩各一遍）；
+  3. 快照：snapshot 得到独立副本，活文件继续变化不影响它；新对象 adopt 后与快照时刻的表一致；快照被改动时 adopt 拒绝；
+  4. 文件表重新打开后内容不变；
+  5. 导出的 bf16 裸文件逐字节相同；
+  6. 行布局：dv=512、bf16 矩时每行正好 4096 字节（一个被命中的行 = 一次页读取）。
+"""
+import os
+import sys
+import tempfile
+
+import torch
+
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spm import GpuSparseTable          # noqa: E402
+from spm_host import FileBackedTable, HostMomentTable   # noqa: E402
+
+R, DV, STEPS, N_IDX = 4096, 512, 30, 5000
+ok_all = True
+
+
+def check(name, cond, detail=''):
+    global ok_all
+    ok_all &= bool(cond)
+    print('  [%s] %s %s' % ('PASS' if cond else 'FAIL', name, detail))
+
+
+def maxdiff(a, b):
+    return float((a.float() - b.float()).abs().max()) if a.numel() else 0.0
+
+
+def make_all(state_dtype, path):
+    ref = GpuSparseTable(R, DV, device='cpu', seed=7, state_dtype=state_dtype)
+    hm = HostMomentTable(R, DV, device='cpu', seed=7, state_dtype=state_dtype)
+    fa = FileBackedTable(R, DV, path=None, device='cpu', seed=7, state_dtype=state_dtype)
+    ff = FileBackedTable(R, DV, path=path, device='cpu', seed=7, state_dtype=state_dtype, overwrite=True)
+    return {'gpu': ref, 'host_moments': hm, 'file_anon': fa, 'file': ff}
+
+
+def one_step(tables, idx, w, lr):
+    """与 ProductKeyMemory.forward 相同的用法：gather → 加权求和 → 反向 → step。返回各表的前向输出。"""
+    outs = {}
+    for k, t in tables.items():
+        val = t.gather(idx)
+        (val * w).sum().backward()
+        outs[k] = val.detach().clone()
+        t.step(lr)
+    return outs
+
+
+def compare(tables, state_dtype, label):
+    ref = tables['gpu']
+    for k in ('host_moments', 'file_anon', 'file'):
+        t = tables[k]
+        dv_, dm, dd, ds = maxdiff(t.V, ref.V), maxdiff(t.m.float(), ref.m.float()), maxdiff(t.v.float(), ref.v.float()), int((t.row_step != ref.row_step).sum())
+        scale = float(ref.V.abs().max()) + 1e-12
+        same = (dv_ <= 1e-6 * scale) and dm == 0.0 and dd == 0.0 and ds == 0
+        check('%s vs GpuSparseTable [%s]: V diff %.3g (rel %.2g) | m diff %g | v diff %g | row_step mismatches %d' % (
+            label, k, dv_, dv_ / scale, dm, dd, ds), same)
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix='spm_host_', dir='/var/tmp' if os.path.isdir('/var/tmp') else None)
+    path = os.path.join(tmp, 'L3.tbl')
+    for state_dtype in ('bf16', 'fp32'):
+        print('=== state_dtype = %s ===' % state_dtype)
+        tables = make_all(state_dtype, path)
+        ref = tables['gpu']
+        for k in ('host_moments', 'file_anon', 'file'):
+            check('initial V identical to GpuSparseTable [%s]' % k, torch.equal(tables[k].V, ref.V))
+        check('row layout: 4096 bytes per row (dv=512, %s moments)' % state_dtype,
+              tables['file'].row_bytes == (4096 if state_dtype == 'bf16' else 8192), 'row_bytes=%d' % tables['file'].row_bytes)
+        g = torch.Generator().manual_seed(123)
+        worst = 0.0
+        for s in range(STEPS):
+            idx = torch.randint(0, R, (N_IDX,), generator=g)           # 大量重复行，考察唯一行合并与逐行步数
+            w = torch.randn(N_IDX, DV, generator=g)
+            outs = one_step(tables, idx, w, lr=1e-3 * (0.5 + s % 3))
+            for k in ('host_moments', 'file_anon', 'file'):
+                worst = max(worst, maxdiff(outs[k], outs['gpu']))
+        check('forward gather outputs match over %d steps' % STEPS, worst == 0.0, 'max diff %g' % worst)
+        compare(tables, state_dtype, 'after %d steps' % STEPS)
+        check('step with nothing pending returns 0', ref.step(1e-3) == 0 and tables['file'].step(1e-3) == 0)
+        tf = tables['file']
+        tf.gather(torch.arange(8)).sum().backward()
+        tf.zero_grad()
+        check('zero_grad drops pending grads', tf.step(1e-3) == 0)
+
+        # 5. export
+        pe, pf = os.path.join(tmp, 'ref.bin'), os.path.join(tmp, 'file.bin')
+        ref.export_ssd_bin(pe)
+        tables['file'].export_ssd_bin(pf)
+        check('exported bf16 files are byte-identical', open(pe, 'rb').read() == open(pf, 'rb').read())
+
+        # 3. snapshot / adopt
+        ff = tables['file']
+        meta = ff.snapshot(os.path.join(tmp, 'snap_%s.tbl' % state_dtype))
+        snap_V, snap_m, snap_v, snap_rs = ff.V.clone(), ff.m.clone(), ff.v.clone(), ff.row_step.clone()
+        idx = torch.randint(0, R, (N_IDX,), generator=g)
+        one_step({'file': ff}, idx, torch.randn(N_IDX, DV, generator=g), 1e-3)      # 活文件继续变
+        check('live file changed after the snapshot', maxdiff(ff.V, snap_V) > 0)
+        other = FileBackedTable(R, DV, path=os.path.join(tmp, 'other_%s.tbl' % state_dtype), device='cpu', seed=99,
+                                state_dtype=state_dtype, overwrite=True)
+        check('a different seed gives a different table', not torch.equal(other.V, snap_V))
+        other.adopt(meta)
+        check('adopt(): V / m / v / row_step equal the snapshot-time state',
+              torch.equal(other.V, snap_V) and torch.equal(other.m, snap_m) and torch.equal(other.v, snap_v) and torch.equal(other.row_step, snap_rs))
+        check('adopt(): the snapshot file is now the live file', other.path == meta['file'])
+        with open(meta['file'], 'r+b') as f:                                           # 损坏快照
+            f.seek(0, 2)
+            pos = f.tell() - 4096
+            f.seek(pos)
+            f.write(b'\x01' * 16)
+        try:
+            other.adopt(meta)
+            check('adopt() refuses a corrupted snapshot', False)
+        except AssertionError as e:
+            check('adopt() refuses a corrupted snapshot', 'sha256' in str(e), str(e)[:60])
+
+        # 4. reopen
+        hm = tables['host_moments']
+        st = hm.state()
+        hm2 = HostMomentTable(R, DV, device='cpu', seed=99, state_dtype=state_dtype)
+        hm2.load_state(st)
+        check('HostMomentTable state()/load_state() round-trip', torch.equal(hm2.V, ref.V) and torch.equal(hm2.m, ref.m) and torch.equal(hm2.row_step, ref.row_step))
+        again = FileBackedTable(R, DV, path=path, device='cpu', seed=99, state_dtype=state_dtype)   # 尺寸相符 → 不重新初始化
+        check('FileBackedTable reopened on the same path keeps its content', torch.equal(again.V, ff.V) and torch.equal(again.m, ff.m))
+    print('\nALL PASS' if ok_all else '\nSOME TESTS FAILED')
+    for fn in os.listdir(tmp):
+        os.remove(os.path.join(tmp, fn))
+    os.rmdir(tmp)
+    sys.exit(0 if ok_all else 1)
+
+
+if __name__ == '__main__':
+    main()
