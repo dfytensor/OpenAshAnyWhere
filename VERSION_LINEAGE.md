@@ -6,6 +6,7 @@
 > - 仓库地址：`https://github.com/dfytensor/OpenAshAnyWhere`
 > - 机器可读引用元数据：[`CITATION.cff`](CITATION.cff)（GitHub 首页可直接点击 **Cite this repository**）
 > - 完整预注册与实验日志：[`REPORT_v35.md`](REPORT_v35.md)
+> - **当前阶段目标（2026-12-23 用户重定）**：只要利用 SSD 规模效应不断超过自己——每代模型在激活参数不超过原始模型的前提下，靠盘上参数（放多少、放什么、怎么用）超过上一代；不再以超过 MiniCPM5-1B-Base 为阶段目标（见 REPORT「目标重定标（2026-12-23）」）
 
 ---
 
