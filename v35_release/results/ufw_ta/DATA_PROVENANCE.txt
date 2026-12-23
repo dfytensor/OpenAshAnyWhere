@@ -1,0 +1,8 @@
+UFW-TA data provenance (written 2026-12-23 after the launch at 08:21:57; nothing here was used to define the criteria after results)
+tokenizer: OpenASHVoc2 u16, pinned copy F:\OpenASH_data\ufw_zh_tokens_v2\_tokenizer_u16 (12 artifact hashes: tokenizer_u16_SHA256SUMS.txt)
+tokens:    F:\OpenASH_data\ufw_zh_tokens_v2 - 10 parts, 3,948,159,279 tokens (0.6930 x the legacy 5,697,448,609); per-part u16_sha256 and source_sha256: manifest_v2.json
+built by:  openashvoc2\scripts\tokenize_corpus2.py (openashvoc2 last commit touching it: 1d4fa6a); launcher: prep_v2_launcher.ps1; log: prep_v2.out / prep_v2.out.tok
+BPB sets (the same 512 docs, 1,289,976 bytes):
+  legacy  F:\OpenASH_data\bpb_set.jsonl      sha256 af5c2796c23abdbe3311dac630ae32bdace83fc06d1e6b931c9a17b4923bc074   (404,156 tokens, made by make_bpb_set.py)
+  u16     F:\OpenASH_data\bpb_set_v2.jsonl   sha256 45b8f94a89e66a7ec924e066835c3e1771641068a49a8e79a668c59bdad7ca0f   (276,006 tokens, made by make_bpb_set_v2.py)
+content check: v2_data_check.py -> data_check.out (decode round-trip against the source parquet, special ids, offsets)

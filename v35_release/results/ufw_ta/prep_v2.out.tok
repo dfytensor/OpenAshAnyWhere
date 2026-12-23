@@ -1,0 +1,112 @@
+OpenASHVoc2 F:\OpenASH_data\ufw_zh_tokens_v2\_tokenizer_u16: V=65536 (S=35 H=62676 a=1138 b=183) merges=262351
+  part 001 row group 1/10 done | 53481 docs | 0.04B tokens | 35 s
+  part 001 row group 2/10 done | 53399 docs | 0.08B tokens | 35 s
+  part 001 row group 3/10 done | 54405 docs | 0.12B tokens | 36 s
+  part 001 row group 4/10 done | 53318 docs | 0.17B tokens | 36 s
+  part 001 row group 5/10 done | 54977 docs | 0.21B tokens | 36 s
+  part 001 row group 6/10 done | 53425 docs | 0.25B tokens | 36 s
+  part 001 row group 7/10 done | 53231 docs | 0.29B tokens | 36 s
+  part 001 row group 8/10 done | 54671 docs | 0.33B tokens | 36 s
+  part 001 row group 9/10 done | 54417 docs | 0.37B tokens | 37 s
+  part 001 row group 10/10 done | 26421 docs | 0.39B tokens | 37 s
+part 001 DONE: 511745 docs | 394733507 tokens | 751504255 chars | 0.525 tokens/char | 46 s
+  part 002 row group 1/10 done | 55931 docs | 0.04B tokens | 37 s
+  part 002 row group 2/10 done | 55102 docs | 0.08B tokens | 37 s
+  part 002 row group 3/10 done | 52630 docs | 0.13B tokens | 37 s
+  part 002 row group 4/10 done | 52303 docs | 0.17B tokens | 37 s
+  part 002 row group 5/10 done | 54956 docs | 0.21B tokens | 37 s
+  part 002 row group 6/10 done | 53596 docs | 0.25B tokens | 37 s
+  part 002 row group 7/10 done | 53394 docs | 0.29B tokens | 37 s
+  part 002 row group 8/10 done | 54291 docs | 0.33B tokens | 37 s
+  part 002 row group 9/10 done | 53810 docs | 0.38B tokens | 37 s
+  part 002 row group 10/10 done | 25727 docs | 0.40B tokens | 37 s
+part 002 DONE: 511740 docs | 395658865 tokens | 751496768 chars | 0.526 tokens/char | 70 s
+  part 003 row group 1/10 done | 53133 docs | 0.04B tokens | 35 s
+  part 003 row group 2/10 done | 53189 docs | 0.08B tokens | 35 s
+  part 003 row group 3/10 done | 53632 docs | 0.13B tokens | 36 s
+  part 003 row group 4/10 done | 54908 docs | 0.17B tokens | 36 s
+  part 003 row group 5/10 done | 55248 docs | 0.21B tokens | 36 s
+  part 003 row group 6/10 done | 54202 docs | 0.25B tokens | 36 s
+  part 003 row group 7/10 done | 52649 docs | 0.29B tokens | 36 s
+  part 003 row group 8/10 done | 54786 docs | 0.33B tokens | 36 s
+  part 003 row group 9/10 done | 53035 docs | 0.38B tokens | 36 s
+  part 003 row group 10/10 done | 26960 docs | 0.40B tokens | 36 s
+part 003 DONE: 511742 docs | 395203183 tokens | 751347667 chars | 0.526 tokens/char | 67 s
+  part 004 row group 1/10 done | 55251 docs | 0.04B tokens | 36 s
+  part 004 row group 2/10 done | 54935 docs | 0.08B tokens | 36 s
+  part 004 row group 3/10 done | 53167 docs | 0.12B tokens | 36 s
+  part 004 row group 4/10 done | 54753 docs | 0.17B tokens | 36 s
+  part 004 row group 5/10 done | 53249 docs | 0.21B tokens | 36 s
+  part 004 row group 6/10 done | 53829 docs | 0.25B tokens | 36 s
+  part 004 row group 7/10 done | 54928 docs | 0.29B tokens | 36 s
+  part 004 row group 8/10 done | 53979 docs | 0.33B tokens | 36 s
+  part 004 row group 9/10 done | 52937 docs | 0.38B tokens | 36 s
+  part 004 row group 10/10 done | 24719 docs | 0.40B tokens | 36 s
+part 004 DONE: 511747 docs | 395076113 tokens | 750202630 chars | 0.527 tokens/char | 39 s
+  part 005 row group 1/10 done | 53565 docs | 0.04B tokens | 36 s
+  part 005 row group 2/10 done | 53679 docs | 0.08B tokens | 36 s
+  part 005 row group 3/10 done | 55268 docs | 0.12B tokens | 36 s
+  part 005 row group 4/10 done | 54343 docs | 0.17B tokens | 36 s
+  part 005 row group 5/10 done | 54915 docs | 0.21B tokens | 37 s
+  part 005 row group 6/10 done | 53752 docs | 0.25B tokens | 37 s
+  part 005 row group 7/10 done | 52318 docs | 0.29B tokens | 37 s
+  part 005 row group 8/10 done | 53804 docs | 0.33B tokens | 37 s
+  part 005 row group 9/10 done | 54413 docs | 0.38B tokens | 37 s
+  part 005 row group 10/10 done | 25688 docs | 0.40B tokens | 37 s
+part 005 DONE: 511745 docs | 395116617 tokens | 751269346 chars | 0.526 tokens/char | 40 s
+  part 006 row group 1/10 done | 55028 docs | 0.04B tokens | 36 s
+  part 006 row group 2/10 done | 54752 docs | 0.08B tokens | 38 s
+  part 006 row group 3/10 done | 52722 docs | 0.13B tokens | 38 s
+  part 006 row group 4/10 done | 54796 docs | 0.17B tokens | 38 s
+  part 006 row group 5/10 done | 54355 docs | 0.21B tokens | 38 s
+  part 006 row group 6/10 done | 54170 docs | 0.25B tokens | 38 s
+  part 006 row group 7/10 done | 53194 docs | 0.29B tokens | 38 s
+  part 006 row group 8/10 done | 54688 docs | 0.33B tokens | 38 s
+  part 006 row group 9/10 done | 54397 docs | 0.38B tokens | 38 s
+  part 006 row group 10/10 done | 23641 docs | 0.39B tokens | 38 s
+part 006 DONE: 511743 docs | 394642760 tokens | 749916263 chars | 0.526 tokens/char | 66 s
+  part 007 row group 1/10 done | 53390 docs | 0.04B tokens | 38 s
+  part 007 row group 2/10 done | 52247 docs | 0.08B tokens | 39 s
+  part 007 row group 3/10 done | 54342 docs | 0.13B tokens | 39 s
+  part 007 row group 4/10 done | 55343 docs | 0.17B tokens | 39 s
+  part 007 row group 5/10 done | 54050 docs | 0.21B tokens | 39 s
+  part 007 row group 6/10 done | 54579 docs | 0.25B tokens | 39 s
+  part 007 row group 7/10 done | 53536 docs | 0.29B tokens | 39 s
+  part 007 row group 8/10 done | 54600 docs | 0.33B tokens | 39 s
+  part 007 row group 9/10 done | 53677 docs | 0.37B tokens | 39 s
+  part 007 row group 10/10 done | 25976 docs | 0.39B tokens | 39 s
+part 007 DONE: 511740 docs | 394579763 tokens | 749858117 chars | 0.526 tokens/char | 52 s
+  part 008 row group 1/10 done | 52960 docs | 0.04B tokens | 38 s
+  part 008 row group 2/10 done | 54159 docs | 0.08B tokens | 38 s
+  part 008 row group 3/10 done | 53928 docs | 0.13B tokens | 39 s
+  part 008 row group 4/10 done | 52956 docs | 0.17B tokens | 39 s
+  part 008 row group 5/10 done | 52991 docs | 0.21B tokens | 39 s
+  part 008 row group 6/10 done | 54803 docs | 0.25B tokens | 39 s
+  part 008 row group 7/10 done | 53547 docs | 0.29B tokens | 39 s
+  part 008 row group 8/10 done | 55707 docs | 0.33B tokens | 39 s
+  part 008 row group 9/10 done | 55131 docs | 0.37B tokens | 39 s
+  part 008 row group 10/10 done | 25549 docs | 0.39B tokens | 39 s
+part 008 DONE: 511731 docs | 394829577 tokens | 750844633 chars | 0.526 tokens/char | 80 s
+  part 009 row group 1/10 done | 51873 docs | 0.04B tokens | 37 s
+  part 009 row group 2/10 done | 53001 docs | 0.08B tokens | 37 s
+  part 009 row group 3/10 done | 54850 docs | 0.13B tokens | 37 s
+  part 009 row group 4/10 done | 52767 docs | 0.17B tokens | 38 s
+  part 009 row group 5/10 done | 54443 docs | 0.21B tokens | 38 s
+  part 009 row group 6/10 done | 57343 docs | 0.25B tokens | 38 s
+  part 009 row group 7/10 done | 52459 docs | 0.29B tokens | 38 s
+  part 009 row group 8/10 done | 54898 docs | 0.33B tokens | 38 s
+  part 009 row group 9/10 done | 53001 docs | 0.38B tokens | 38 s
+  part 009 row group 10/10 done | 27099 docs | 0.39B tokens | 38 s
+part 009 DONE: 511734 docs | 394751164 tokens | 749136155 chars | 0.527 tokens/char | 42 s
+  part 010 row group 1/10 done | 54631 docs | 0.04B tokens | 39 s
+  part 010 row group 2/10 done | 54345 docs | 0.08B tokens | 39 s
+  part 010 row group 3/10 done | 52709 docs | 0.12B tokens | 39 s
+  part 010 row group 4/10 done | 56008 docs | 0.17B tokens | 39 s
+  part 010 row group 5/10 done | 55586 docs | 0.21B tokens | 39 s
+  part 010 row group 6/10 done | 53770 docs | 0.25B tokens | 39 s
+  part 010 row group 7/10 done | 53020 docs | 0.29B tokens | 39 s
+  part 010 row group 8/10 done | 53581 docs | 0.33B tokens | 39 s
+  part 010 row group 9/10 done | 54054 docs | 0.37B tokens | 39 s
+  part 010 row group 10/10 done | 24030 docs | 0.39B tokens | 39 s
+part 010 DONE: 511734 docs | 393567730 tokens | 748355870 chars | 0.526 tokens/char | 58 s
+TOKENIZE DONE | 10 parts | 3948159279 tokens total

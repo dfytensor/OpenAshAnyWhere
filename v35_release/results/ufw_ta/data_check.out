@@ -1,0 +1,14 @@
+manifest tokenizer: {"name": "OpenASHVoc2", "artifact": "_tokenizer_u16", "vocab_size": 65536, "meta_sha256": "c1a4991c12d97b52954b5f29a5f5579196193bb28ac7f470e1ce676a85a3065f"}
+special.json: ["<|pad|>", "<|im_start|>", "<|im_end|>", "<|think|>", "<|end_think|>", "<|user|>", "<|agent|>", "<|system|>", "<|func|>", "<|args|>", "<|unk|>", "<|object_ref_start|>", "<|object_ref_end|>", "<|box_start|>", "<|box_end|>", "<|quad_start|>", "<|quad_end|>", "<|vision_start|>", "<|vision_end|>", "<|v
+special ids: 35 of them ([0, 34)); unk id = 10
+part-001: 394733507 tokens | 511745 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char || 511745 parquet rows (0 empty) | 600 sampled docs: mismatches 0 | hit the 8192 cap 2 | 4.791 bytes/token | single-char tokens 54.2%
+part-002: 395658865 tokens | 511740 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-003: 395203183 tokens | 511742 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-004: 395076113 tokens | 511747 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-005: 395116617 tokens | 511745 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-006: 394642760 tokens | 511743 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-007: 394579763 tokens | 511740 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-008: 394829577 tokens | 511731 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char
+part-009: 394751164 tokens | 511734 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char || 511734 parquet rows (0 empty) | 600 sampled docs: mismatches 0 | hit the 8192 cap 2 | 4.707 bytes/token | single-char tokens 56.2%
+part-010: 393567730 tokens | 511734 docs | max id in 2M sampled 65535 | special ids in 2M sampled 0 (unk 0) | 0.53 tok/char || 511734 parquet rows (0 empty) | 600 sampled docs: mismatches 0 | hit the 8192 cap 0 | 4.879 bytes/token | single-char tokens 54.2%
+total tokens (parts 1-10): 3948159279 | legacy parts 1-10: 5,697,448,609 | ratio 0.6930 | 24 s
