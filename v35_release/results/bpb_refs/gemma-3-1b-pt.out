@@ -1,0 +1,2 @@
+BPB set: 512 docs | 1289976 bytes
+gemma-3-1b-pt          docs 512 | tokens  352686 | bytes/token 3.658 | nats/token 2.9109 | BPB 1.1482 | 1854 s | gemma3_text | L=26 H=1152 | vocab 262145 | transformers 5.22.2

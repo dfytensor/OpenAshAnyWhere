@@ -1,0 +1,2 @@
+BPB set: 512 docs | 1289976 bytes
+Qwen2.5-1.5B           docs 512 | tokens  328894 | bytes/token 3.922 | nats/token 2.5884 | BPB 0.9521 | 2420 s | qwen2 | L=28 H=1536 | vocab 151665 | transformers 5.22.2

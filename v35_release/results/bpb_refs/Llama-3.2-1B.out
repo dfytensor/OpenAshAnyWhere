@@ -1,0 +1,2 @@
+BPB set: 512 docs | 1289976 bytes
+Llama-3.2-1B           docs 512 | tokens  403587 | bytes/token 3.196 | nats/token 2.7760 | BPB 1.2530 | 2443 s | llama | L=16 H=2048 | vocab 128256 | transformers 5.22.2

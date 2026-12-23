@@ -1,0 +1,2 @@
+BPB set: 512 docs | 1289976 bytes
+SmolLM2-360M           docs 512 | tokens  814506 | bytes/token 1.584 | nats/token 1.7989 | BPB 1.6387 | 1768 s | llama | L=32 H=960 | vocab 49152 | transformers 5.22.2

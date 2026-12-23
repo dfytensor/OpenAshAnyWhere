@@ -1,0 +1,2 @@
+BPB set: 512 docs | 1289976 bytes
+MiniCPM5-1B-Base       docs 512 | tokens  306187 | bytes/token 4.213 | nats/token 3.0080 | BPB 1.0300 | 1462 s | llama | L=24 H=1536 | vocab 130560 | transformers 5.22.2
