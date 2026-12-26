@@ -1,0 +1,17 @@
+=== UFW-DS20 / UFW-DA20 Mechanical Verdict (data doubled again: 9 -> 18 shards, 10-layer backbone) ===
+DA10: step 416,353 / 416,353 | ppl 17.529 / 15.743 / 15.601 | recall +3.297 | BPB 1.2233 | done True | killed False
+DS10: step 416,353 / 416,353 | ppl 16.675 / 15.011 / 14.875 | recall +3.292 | BPB 1.2022 | done True | killed False
+DS20: step 832,731 / 832,731 | ppl 15.423 / 13.879 / 13.748 | recall +3.229 | BPB 1.1660 | done True | killed False
+DA20: not started
+
+Reference at 5.13B tokens: DS10 vs DA10 = -4.87% (three-length mean -4.73%), recall -0.005
+
+=== Readout (not a criterion): data effect on the PKM recipe, DS20 vs DS10 ===
+  ppl -7.50% / -7.54% / -7.58% (mean -7.54%) | recall -0.063 | BPB 1.2022 -> 1.1660 (-3.01%)
+  PKM L3: active_k 512/512 | ent 0.999/0.999 | max_row 0.0002 | out/h 0.2869
+  PKM L5: active_k 512/512 | ent 0.999/0.999 | max_row 0.0002 | out/h 0.2705
+  PKM L7: active_k 512/512 | ent 0.999/0.999 | max_row 0.0003 | out/h 0.2080
+  PKM L9: active_k 512/512 | ent 0.997/0.997 | max_row 0.0004 | out/h 0.1694
+
+=== Criteria ===
+  PENDING: the paired criterion needs both DS20 and DA20 to finish. No pass/fail is declared.
