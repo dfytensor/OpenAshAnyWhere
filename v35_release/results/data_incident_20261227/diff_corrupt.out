@@ -1,0 +1,16 @@
+shapes (571201521,) (571201521,) | dtype uint16 | header 128 bytes
+npy headers identical: True
+differing tokens (uint16): 4 of 571201521 (0.007 ppm) | in bytes: 8
+contiguous runs: 4
+  tokens [111853506, 111853506] (1 tokens) | byte offset 223707140..223707141 | token % 2048 = 1986 | % 512 = 450
+  tokens [111853534, 111853534] (1 tokens) | byte offset 223707196..223707197 | token % 2048 = 2014 | % 512 = 478
+  tokens [111853570, 111853570] (1 tokens) | byte offset 223707268..223707269 | token % 2048 = 2 | % 512 = 2
+  tokens [111853572, 111853572] (1 tokens) | byte offset 223707272..223707273 | token % 2048 = 4 | % 512 = 4
+span of the damage: tokens 111853506..111853572 (67 tokens = 0.1 KB), i.e. 0.0000% of the file
+  token 111853506: good   433 -> corrupt   417 | xor    16
+  token 111853534: good 22178 -> corrupt 22194 | xor    16
+  token 111853570: good 20913 -> corrupt 20897 | xor    16
+  token 111853572: good   465 -> corrupt   449 | xor    16
+most common corrupt values: [(417, 1), (449, 1), (20897, 1), (22194, 1)]
+distinct xor values: 1 | single-bit xors: 4 of 4
+max token id in the damaged region: good 22526 | corrupt 22526 (vocabulary 23,004)

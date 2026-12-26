@@ -1,0 +1,384 @@
+=== ufw_lr3e4 : go marker set 16:34:57 ===
+tick 1  16:34:57
+tick 2  16:37:02
+tick 3  16:39:02
+tick 4  16:41:03
+tick 5  16:43:03
+tick 6  16:45:03
+tick 7  16:47:03
+tick 8  16:49:03
+tick 9  16:51:03
+tick 10  16:53:03
+tick 11  16:55:04
+tick 12  16:57:04
+tick 13  16:59:04
+tick 14  17:01:04
+tick 15  17:03:04
+tick 16  17:05:04
+tick 17  17:07:04
+tick 18  17:09:04
+tick 19  17:11:05
+tick 20  17:13:05
+tick 21  17:15:05
+tick 22  17:17:05
+tick 23  17:19:05
+tick 24  17:21:05
+tick 25  17:23:05
+tick 26  17:25:05
+tick 27  17:27:06
+tick 28  17:29:06
+tick 29  17:31:06
+tick 30  17:33:06
+tick 31  17:35:06
+tick 32  17:37:06
+tick 33  17:39:06
+tick 34  17:41:06
+tick 35  17:43:07
+tick 36  17:45:07
+tick 37  17:47:07
+tick 38  17:49:07
+tick 39  17:51:07
+tick 40  17:53:07
+tick 41  17:55:07
+tick 42  17:57:08
+tick 43  17:59:08
+tick 44  18:01:08
+tick 45  18:03:08
+tick 46  18:05:08
+tick 47  18:07:08
+tick 48  18:09:08
+tick 49  18:11:08
+tick 50  18:13:09
+tick 51  18:15:09
+tick 52  18:17:09
+tick 53  18:19:09
+tick 54  18:21:09
+tick 55  18:23:09
+tick 56  18:25:09
+tick 57  18:27:09
+tick 58  18:29:10
+tick 59  18:31:10
+tick 60  18:33:10
+tick 61  18:35:10
+tick 62  18:37:10
+tick 63  18:39:10
+tick 64  18:41:10
+tick 65  18:43:11
+tick 66  18:45:11
+tick 67  18:47:11
+tick 68  18:49:11
+tick 69  18:51:11
+tick 70  18:53:11
+tick 71  18:55:11
+tick 72  18:57:11
+tick 73  18:59:12
+tick 74  19:01:12
+tick 75  19:03:12
+tick 76  19:05:12
+tick 77  19:07:12
+tick 78  19:09:12
+tick 79  19:11:12
+tick 80  19:13:13
+tick 81  19:15:13
+tick 82  19:17:13
+tick 83  19:19:13
+tick 84  19:21:13
+tick 85  19:23:13
+tick 86  19:25:13
+tick 87  19:27:13
+tick 88  19:29:14
+tick 89  19:31:14
+tick 90  19:33:14
+tick 91  19:35:14
+tick 92  19:37:14
+tick 93  19:39:14
+tick 94  19:41:14
+tick 95  19:43:14
+tick 96  19:45:15
+tick 97  19:47:15
+tick 98  19:49:15
+tick 99  19:51:15
+tick 100  19:53:15
+tick 101  19:55:15
+tick 102  19:57:15
+tick 103  19:59:15
+tick 104  20:01:16
+tick 105  20:03:16
+tick 106  20:05:16
+tick 107  20:07:16
+tick 108  20:09:16
+tick 109  20:11:16
+tick 110  20:13:16
+tick 111  20:15:16
+tick 112  20:17:17
+tick 113  20:19:17
+tick 114  20:21:17
+tick 115  20:23:17
+tick 116  20:25:17
+tick 117  20:27:17
+tick 118  20:29:17
+=== ufw_lr3e4 status (tail) 20:31:18 ===
+ufw_lr3e4 supervisor: chain not running and not finished -> relaunch 2026-12-26 16:34:58
+ufw_lr3e4 chain start 2026-12-26 16:34:58
+ufw_lr3e4 go marker present 2026-12-26 16:34:58
+ufw_lr3e4 source integrity gate passed (HEAD dc645bd) 2026-12-26 16:34:59
+ufw_lr3e4 E: free 65620240 KB 2026-12-26 16:34:59
+ufw_lr3e4 SMOKE start 2026-12-26 16:34:59
+ufw_lr3e4 supervisor: chain alive after relaunch 2026-12-26 16:35:02
+ufw_lr3e4 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-26 16:40:09
+ufw_lr3e4 attempt 1 start 2026-12-26 16:40:22
+ufw_lr3e4 attempt 1 exit=0 2026-12-26 20:27:00
+ufw_lr3e4 BPB start 2026-12-26 20:27:00
+ufw_lr3e4 BPB exit=0 2026-12-26 20:29:29
+ufw_lr3e4 summary exit=0 2026-12-26 20:29:29
+ufw_lr3e4 chain DONE 2026-12-26 20:29:29
+=== ufw_lr3e4 summary ===
+run ufw_lr3e4 | model gm6 | gpu params 105,949,310 | total params 105,949,310
+data: train parts [1, 2, 3, 4, 5, 6, 7, 8, 9] = 5,129,477,934 tokens (13,323,315 windows) | val part 10 | steps 104088
+progress: step 104,088 / 104,088 (100.0%) | 129 ms/step | 95k tok/s | since first record 3.7 h | remaining 0.0 h
+
+=== full evaluations (held-out part 10) ===
+     step      tokens |  ppl@384    @1024    @2048 |  recall | gaps 32/64/128/256/384
+   25,000       0.31B |   32.698   29.572   28.891 |  +3.751 | +3.925 +3.853 +3.793 +3.615 +3.570
+   50,000       0.61B |   27.614   25.012   24.517 |  +3.682 | +3.832 +3.776 +3.754 +3.539 +3.509
+   75,000       0.92B |   24.944   22.578   22.152 |  +3.643 | +3.801 +3.759 +3.699 +3.495 +3.459
+  100,000       1.23B |   23.591   21.355   20.977 |  +3.544 | +3.706 +3.675 +3.610 +3.390 +3.337
+  104,088       1.28B |   23.492   21.280   20.914 |  +3.539 | +3.712 +3.672 +3.606 +3.383 +3.325
+
+=== quick @384 ppl along the run (every 5000 steps) ===
+  step    5,000   55.73  12-26 16:52
+  step   10,000   41.78  12-26 17:03
+  step   15,000   37.20  12-26 17:14
+  step   20,000   34.57  12-26 17:24
+  step   25,000   32.70  12-26 17:35
+  step   30,000   31.31  12-26 17:46
+  step   35,000   30.18  12-26 17:57
+  step   40,000   29.24  12-26 18:07
+  step   45,000   28.40  12-26 18:18
+  step   50,000   27.61  12-26 18:29
+  step   55,000   26.97  12-26 18:40
+  step   60,000   26.42  12-26 18:51
+  step   65,000   25.89  12-26 19:01
+  step   70,000   25.38  12-26 19:12
+  step   75,000   24.94  12-26 19:23
+  step   80,000   24.51  12-26 19:34
+  step   85,000   24.15  12-26 19:45
+  step   90,000   23.94  12-26 19:55
+  step   95,000   23.75  12-26 20:06
+  step  100,000   23.59  12-26 20:17
+  step  104,088   23.49  12-26 20:26
+
+last full: 1.28B tokens | ppl 23.492 / 21.280 / 20.914 | ms/step 129 | peak VRAM 8.17 GB
+=== ufw_lr3e4 BPB ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]
+Loading weights:  15%|█▌        | 33/219 [00:00<00:00, 328.34it/s]
+Loading weights:  31%|███       | 67/219 [00:00<00:00, 320.95it/s]
+Loading weights:  46%|████▌     | 100/219 [00:00<00:00, 321.32it/s]
+Loading weights:  64%|██████▍   | 141/219 [00:00<00:00, 345.44it/s]
+Loading weights:  80%|████████  | 176/219 [00:00<00:00, 345.18it/s]
+Loading weights: 100%|██████████| 219/219 [00:00<00:00, 383.67it/s]
+BPB set: 512 docs | 1289976 bytes | 404156 tokens with our tokenizer
+ufw_lr3e4 (gm6)                                            tokens  403644 | nats/token 3.0055 | BPB 1.3568
+transformers 5.22.2 | llama | L=24 H=1536 | vocab 130560 | bos 0 | tokens for this set 306187
+MiniCPM5-1B-Base                                           tokens  306187 | nats/token 3.0090 | BPB 1.0304
+=== ufw_lr6e4 : go marker set 20:31:18 ===
+tick 1  20:31:18
+tick 2  20:33:26
+tick 3  20:35:26
+tick 4  20:37:26
+tick 5  20:39:26
+tick 6  20:41:26
+tick 7  20:43:27
+tick 8  20:45:27
+tick 9  20:47:27
+tick 10  20:49:27
+tick 11  20:51:27
+tick 12  20:53:27
+tick 13  20:55:27
+tick 14  20:57:27
+tick 15  20:59:28
+tick 16  21:01:28
+tick 17  21:03:28
+tick 18  21:05:28
+tick 19  21:07:28
+tick 20  21:09:28
+tick 21  21:11:28
+tick 22  21:13:29
+tick 23  21:15:29
+tick 24  21:17:29
+tick 25  21:19:29
+tick 26  21:21:29
+tick 27  21:23:29
+tick 28  21:25:29
+tick 29  21:27:30
+tick 30  21:29:30
+tick 31  21:31:30
+tick 32  21:33:30
+tick 33  21:35:30
+tick 34  21:37:30
+tick 35  21:39:30
+tick 36  21:41:30
+tick 37  21:43:31
+tick 38  21:45:31
+tick 39  21:47:31
+tick 40  21:49:32
+tick 41  21:51:32
+tick 42  21:53:33
+tick 43  21:55:33
+tick 44  21:57:33
+tick 45  21:59:33
+tick 46  22:01:33
+tick 47  22:03:33
+tick 48  22:05:33
+tick 49  22:07:33
+tick 50  22:09:34
+tick 51  22:11:34
+tick 52  22:13:34
+tick 53  22:15:34
+tick 54  22:17:34
+tick 55  22:19:34
+tick 56  22:21:34
+tick 57  22:23:35
+tick 58  22:25:35
+tick 59  22:27:35
+tick 60  22:29:35
+tick 61  22:31:35
+tick 62  22:33:35
+tick 63  22:35:35
+tick 64  22:37:36
+tick 65  22:39:36
+tick 66  22:41:36
+tick 67  22:43:36
+tick 68  22:45:36
+tick 69  22:47:36
+tick 70  22:49:36
+tick 71  22:51:36
+tick 72  22:53:37
+tick 73  22:55:37
+tick 74  22:57:37
+tick 75  22:59:37
+tick 76  23:01:37
+tick 77  23:03:37
+tick 78  23:05:37
+tick 79  23:07:38
+tick 80  23:09:38
+tick 81  23:11:38
+tick 82  23:13:38
+tick 83  23:15:38
+tick 84  23:17:38
+tick 85  23:19:38
+tick 86  23:21:39
+tick 87  23:23:39
+tick 88  23:25:39
+tick 89  23:27:39
+tick 90  23:29:39
+tick 91  23:31:39
+tick 92  23:33:39
+tick 93  23:35:40
+tick 94  23:37:40
+tick 95  23:39:40
+tick 96  23:41:40
+tick 97  23:43:40
+tick 98  23:45:40
+tick 99  23:47:40
+tick 100  23:49:41
+tick 101  23:51:41
+tick 102  23:53:41
+tick 103  23:55:41
+tick 104  23:57:41
+tick 105  23:59:41
+tick 106  00:01:41
+tick 107  00:03:42
+tick 108  00:05:42
+tick 109  00:07:42
+tick 110  00:09:42
+tick 111  00:11:42
+tick 112  00:13:42
+tick 113  00:15:43
+tick 114  00:17:43
+tick 115  00:19:43
+tick 116  00:21:43
+tick 117  00:23:43
+tick 118  00:25:43
+tick 119  00:27:43
+tick 120  00:29:44
+=== ufw_lr6e4 status (tail) 00:31:44 ===
+ufw_lr6e4 supervisor: chain not running and not finished -> relaunch 2026-12-26 20:31:22
+ufw_lr6e4 chain start 2026-12-26 20:31:22
+ufw_lr6e4 go marker present 2026-12-26 20:31:22
+ufw_lr6e4 supervisor: chain alive after relaunch 2026-12-26 20:31:26
+ufw_lr6e4 source integrity gate passed (HEAD efdcd64) 2026-12-26 20:31:47
+ufw_lr6e4 E: free 61894552 KB 2026-12-26 20:31:48
+ufw_lr6e4 SMOKE start 2026-12-26 20:31:48
+ufw_lr6e4 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-26 20:35:57
+ufw_lr6e4 attempt 1 start 2026-12-26 20:36:10
+ufw_lr6e4 attempt 1 exit=0 2026-12-27 00:28:23
+ufw_lr6e4 BPB start 2026-12-27 00:28:23
+ufw_lr6e4 BPB exit=0 2026-12-27 00:30:08
+ufw_lr6e4 summary exit=0 2026-12-27 00:30:09
+ufw_lr6e4 chain DONE 2026-12-27 00:30:09
+=== ufw_lr6e4 summary ===
+run ufw_lr6e4 | model gm6 | gpu params 105,949,310 | total params 105,949,310
+data: train parts [1, 2, 3, 4, 5, 6, 7, 8, 9] = 5,129,477,934 tokens (13,323,315 windows) | val part 10 | steps 104088
+progress: step 104,088 / 104,088 (100.0%) | 133 ms/step | 93k tok/s | since first record 3.8 h | remaining 0.0 h
+
+=== full evaluations (held-out part 10) ===
+     step      tokens |  ppl@384    @1024    @2048 |  recall | gaps 32/64/128/256/384
+   25,000       0.31B |   32.356   29.192   28.604 |  +3.820 | +3.981 +3.922 +3.850 +3.698 +3.647
+   50,000       0.61B |   27.456   24.767   24.322 |  +3.693 | +3.878 +3.829 +3.724 +3.537 +3.499
+   75,000       0.92B |   24.640   22.229   21.857 |  +3.670 | +3.834 +3.817 +3.709 +3.509 +3.482
+  100,000       1.23B |   23.168   20.918   20.599 |  +3.606 | +3.791 +3.756 +3.648 +3.440 +3.395
+  104,088       1.28B |   23.041   20.841   20.519 |  +3.578 | +3.772 +3.741 +3.619 +3.400 +3.358
+
+=== quick @384 ppl along the run (every 5000 steps) ===
+  step    5,000   53.21  12-26 20:48
+  step   10,000   41.18  12-26 20:59
+  step   15,000   36.76  12-26 21:10
+  step   20,000   34.30  12-26 21:21
+  step   25,000   32.36  12-26 21:32
+  step   30,000   31.09  12-26 21:43
+  step   35,000   29.91  12-26 21:55
+  step   40,000   29.02  12-26 22:06
+  step   45,000   28.18  12-26 22:17
+  step   50,000   27.46  12-26 22:28
+  step   55,000   26.78  12-26 22:39
+  step   60,000   26.17  12-26 22:50
+  step   65,000   25.59  12-26 23:01
+  step   70,000   25.08  12-26 23:12
+  step   75,000   24.64  12-26 23:24
+  step   80,000   24.19  12-26 23:35
+  step   85,000   23.84  12-26 23:46
+  step   90,000   23.53  12-26 23:57
+  step   95,000   23.35  12-27 00:08
+  step  100,000   23.17  12-27 00:18
+  step  104,088   23.04  12-27 00:27
+
+last full: 1.28B tokens | ppl 23.041 / 20.841 / 20.519 | ms/step 133 | peak VRAM 8.17 GB
+=== ufw_lr6e4 BPB ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]
+Loading weights:  46%|████▌     | 101/219 [00:00<00:00, 992.17it/s]
+Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1158.37it/s]
+BPB set: 512 docs | 1289976 bytes | 404156 tokens with our tokenizer
+ufw_lr6e4 (gm6)                                            tokens  403644 | nats/token 2.9859 | BPB 1.3479
+transformers 5.22.2 | llama | L=24 H=1536 | vocab 130560 | bos 0 | tokens for this set 306187
+MiniCPM5-1B-Base                                           tokens  306187 | nats/token 3.0090 | BPB 1.0304
+=== ufw_lr1e3 : go marker set 00:31:44 ===
+tick 1  00:31:44
+=== ufw_lr1e3 status (tail) 00:33:52 ===
+ufw_lr1e3 supervisor: chain not running and not finished -> relaunch 2026-12-27 00:31:48
+ufw_lr1e3 chain start 2026-12-27 00:31:48
+ufw_lr1e3 go marker present 2026-12-27 00:31:48
+ufw_lr1e3 source integrity gate passed (HEAD efdcd64) 2026-12-27 00:31:49
+ufw_lr1e3 E: free 58169380 KB 2026-12-27 00:31:49
+ufw_lr1e3 SMOKE start 2026-12-27 00:31:49
+ufw_lr1e3 supervisor: chain alive after relaunch 2026-12-27 00:31:52
+ufw_lr1e3 SMOKE FAILED (rc 1 / 1) 2026-12-27 00:32:24
+ufw_lr1e3 chain FAILED at 0-smoke 2026-12-27 00:32:24
+=== ufw_lr1e3 summary ===
+=== ufw_lr1e3 BPB ===
+QUEUE STOPPED: ufw_lr1e3 failed
+=== queue end 00:33:52 ===
