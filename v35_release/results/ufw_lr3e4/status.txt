@@ -1,0 +1,14 @@
+ufw_lr3e4 supervisor: chain not running and not finished -> relaunch 2026-12-26 16:34:58
+ufw_lr3e4 chain start 2026-12-26 16:34:58
+ufw_lr3e4 go marker present 2026-12-26 16:34:58
+ufw_lr3e4 source integrity gate passed (HEAD dc645bd) 2026-12-26 16:34:59
+ufw_lr3e4 E: free 65620240 KB 2026-12-26 16:34:59
+ufw_lr3e4 SMOKE start 2026-12-26 16:34:59
+ufw_lr3e4 supervisor: chain alive after relaunch 2026-12-26 16:35:02
+ufw_lr3e4 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-26 16:40:09
+ufw_lr3e4 attempt 1 start 2026-12-26 16:40:22
+ufw_lr3e4 attempt 1 exit=0 2026-12-26 20:27:00
+ufw_lr3e4 BPB start 2026-12-26 20:27:00
+ufw_lr3e4 BPB exit=0 2026-12-26 20:29:29
+ufw_lr3e4 summary exit=0 2026-12-26 20:29:29
+ufw_lr3e4 chain DONE 2026-12-26 20:29:29

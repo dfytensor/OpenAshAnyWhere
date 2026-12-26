@@ -1,0 +1,8 @@
+ufw_lr3e4  (3e-4): step 104,088 / 104,088 | ppl 23.492 / 21.280 / 20.914 | BPB 1.3568 | finished True | killed False
+ufw_lr6e4  (6e-4): step 104,088 / 104,088 | ppl 23.041 / 20.841 / 20.519 | BPB 1.3479 | finished True | killed False
+ufw_lr1e3  (1e-3): step 104,088 / 104,088 | ppl 23.049 / 20.787 / 20.458 | BPB 1.3463 | finished True | killed False
+
+6e-4 vs 3e-4: ppl@384 -1.92% (three-length mean -1.96%) | BPB 1.3479 vs 1.3568
+1e-3 vs 3e-4: ppl@384 -1.89% (three-length mean -2.13%) | BPB 1.3463 vs 1.3568
+
+OVERALL: KEEP 3e-4 (no higher learning rate beat it by 2.0%)
