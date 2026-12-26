@@ -52,9 +52,14 @@ def build_model(a, dev='cuda'):
     if a.model == 'pkm':
         from spm import GDNPKMWrapper
         layers = tuple(int(x) for x in a.pkm_layers.split(',') if x.strip())
+        tk, tdir = getattr(a, 'pkm_table', 'gpu'), (getattr(a, 'pkm_table_dir', '') or None)
+        assert tk not in ('host', 'file') or bool(tdir), "--pkm_table host|file needs --pkm_table_dir (on the WSL ext4 disk, e.g. /var/tmp/openash_tables/<run>)"
+        fresh = bool(getattr(a, 'fresh', False)) or not (os.path.exists(os.path.join(a.out, 'resume.pt'))
+                                                         or os.path.exists(os.path.join(a.out, 'resume_prev.pt')))
         return GDNPKMWrapper(layers=layers, n_side=a.pkm_side, d_half=128, d_v=a.pkm_dv, k=a.pkm_k,
                              shrink_ffn=a.pkm_shrink, init_seed=a.init_seed, device=dev,
-                             opt_dtype=getattr(a, 'pkm_opt_dtype', 'fp32'), num_layers=getattr(a, 'num_layers', 5))
+                             opt_dtype=getattr(a, 'pkm_opt_dtype', 'fp32'), num_layers=getattr(a, 'num_layers', 5),
+                             table_kind=tk, table_dir=tdir, table_fresh=fresh)
     raise ValueError(a.model)
 
 
@@ -170,6 +175,12 @@ def main():
     ap.add_argument('--pkm_opt_dtype', choices=['fp32', 'bf16'], default='fp32',
                     help='storage precision of the table Adam moments (V stays fp32); bf16 = 8 GB per 1e9 values instead of 12')
     ap.add_argument('--lr_pkm', type=float, default=1e-3)
+    ap.add_argument('--pkm_table', choices=['gpu', 'host_moments', 'host', 'file'], default='gpu',
+                    help='model pkm: where the value table and its Adam moments live. gpu = the original (all in GPU memory); '
+                         'host_moments = values in GPU memory, moments in pinned host memory; host = values and moments in anonymous '
+                         'host memory, snapshots on disk; file = values and moments in a memory-mapped file, snapshots on disk. '
+                         'host and file need --pkm_table_dir (on the WSL ext4 disk)')
+    ap.add_argument('--pkm_table_dir', default='', help='directory for the table snapshots (and live files for --pkm_table file)')
     ap.add_argument('--token_dir', default='/mnt/f/OpenASH_data/ufw_zh_tokens')
     ap.add_argument('--train_parts', default='1-9')
     ap.add_argument('--val_part', type=int, default=10)
@@ -182,6 +193,10 @@ def main():
     ap.add_argument('--min_frac', type=float, default=0.1)
     ap.add_argument('--lr', type=float, default=3e-4)
     ap.add_argument('--batch_size', type=int, default=32)
+    ap.add_argument('--accum', type=int, default=1,
+                    help='gradient accumulation micro-steps: the batch of --batch_size windows is split along the batch dimension '
+                         'and forwarded in accum equal slices (each loss divided by accum). The optimizer step is the same as for '
+                         'the full batch up to floating-point summation order; use it when the full batch does not fit in GPU memory.')
     ap.add_argument('--seq_len', type=int, default=384)
     ap.add_argument('--eval_every', type=int, default=5000)
     ap.add_argument('--full_every', type=int, default=50000)
@@ -197,6 +212,11 @@ def main():
                     help='skip the diagnostic read-back hash after each resume save (default: do it and log whether it matches)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--fresh', action='store_true', help='ignore any existing resume.pt')
+    ap.add_argument('--init_resume_from', default='',
+                    help='continue from a finished run: path to its resume.pt (with the .sha sidecar). Used only while this run has no '
+                         'resume file of its own. Step numbers continue from the loaded step (token accounting of the whole lineage); the '
+                         'learning-rate schedule (warmup + cosine over --steps NEW steps), the data order and the PKM aux-bias window '
+                         'restart from it.')
     ap.add_argument('--in_ram', action='store_true', help='load token arrays into anonymous RAM instead of mmap (uses ~11 GB RAM)')
     a = ap.parse_args()
 
@@ -248,13 +268,16 @@ def main():
 
     rpath = os.path.join(a.out, 'resume.pt')
     ppath = os.path.join(a.out, 'resume_prev.pt')
-    start_step = 0
+    start_step, sched_origin = 0, 0
     if a.fresh:
         pass
     else:
         # 续训档与它的 SHA-256 是两个文件，进程若恰好在两次替换之间被杀，新档配的是旧哈希。
         # 所以保留上一份（resume_prev.pt），按「新的优先」逐个校验哈希，用第一份校验通过的。
-        for cand in (rpath, ppath):
+        cands = [rpath, ppath]
+        if a.init_resume_from and not any(os.path.exists(c) for c in cands):
+            cands.append(a.init_resume_from)                 # 接着训：本目录还没有自己的续训档时，以指定运行结束时的续训档为起点
+        for cand in cands:
             if not (os.path.exists(cand) and os.path.exists(cand + '.sha')):
                 continue
             want = open(cand + '.sha').read().strip()
@@ -283,6 +306,10 @@ def main():
             opt.load_state_dict(st['opt'])
             start_step = int(st['step'])
             log({'msg': 'resumed', 'from_step': start_step, 'file': os.path.basename(cand)})
+            if cand == a.init_resume_from:
+                sched_origin = start_step                     # 接着训：学习率计划与数据顺序从这里重新开始，步号连续
+                log({'msg': 'continued', 'from_file': a.init_resume_from, 'origin_step': start_step, 'new_steps': a.steps,
+                     'new_train_parts': train_parts})
             del st
             break
     if os.environ.get('UFW_DRY_RUN') == '1':          # 空跑：只验证参数、数据加载与哈希校验、模型构建（不碰 GPU）
@@ -306,9 +333,10 @@ def main():
         log({'msg': 'pkm_keys_inited', 'samples': int(len(init_idx) * L)})
 
     def lr_scale(step):
-        if step <= a.warmup:
-            return step / max(1, a.warmup)
-        p = (step - a.warmup) / max(1, a.steps - a.warmup)
+        s_ = step - sched_origin                               # 接着训：warmup + 余弦按「新的 --steps 步」从头排
+        if s_ <= a.warmup:
+            return s_ / max(1, a.warmup)
+        p = (s_ - a.warmup) / max(1, a.steps - a.warmup)
         return a.min_frac + (1.0 - a.min_frac) * 0.5 * (1.0 + math.cos(math.pi * min(1.0, p)))
 
     VW = {l_: val.val_windows(0, a.val_windows, l_) for l_ in (384, 1024, 2048)}
@@ -392,7 +420,7 @@ def main():
         os.replace(tmp, step_path)
         shutil.copyfile(step_path, os.path.join(a.out, 'model.pt.tmp'))
         os.replace(os.path.join(a.out, 'model.pt.tmp'), os.path.join(a.out, 'model.pt'))
-        if a.model == 'pkm':
+        if a.model == 'pkm' and not getattr(model.mems[0].table, 'persist', '') == 'snapshot':                        # 快照式表的终态由 export_final_tables 落盘，不另存
             # 值表以 bf16 单独保存（4 层共 1.07 GB），供 eval_bpb 与后续 SSD 评测直接加载
             tb_tmp = os.path.join(a.out, 'pkm_tables.pt.tmp')
             tb_bf16 = {str(n_): m_.table.V.detach().to('cpu', dtype=torch.bfloat16) for n_, m_ in enumerate(model.mems)}
@@ -402,14 +430,14 @@ def main():
             shutil.copyfile(tb_step, os.path.join(a.out, 'pkm_tables.pt.tmp'))
             os.replace(os.path.join(a.out, 'pkm_tables.pt.tmp'), os.path.join(a.out, 'pkm_tables.pt'))
 
-    max_step = a.stop_after if a.stop_after > 0 else a.steps
+    max_step = sched_origin + (a.stop_after if a.stop_after > 0 else a.steps)
     torch.cuda.reset_peak_memory_stats()
     model.train()
     perm_cache = {'ep': -1, 'perm': None}
 
     def batch_idx_for(s_):
-        k_ = (s_ - 1) % steps_per_epoch
-        ep_ = (s_ - 1) // steps_per_epoch
+        k_ = (s_ - 1 - sched_origin) % steps_per_epoch        # 接着训：新数据从第 0 个窗口排起
+        ep_ = (s_ - 1 - sched_origin) // steps_per_epoch
         if ep_ != perm_cache['ep']:
             perm_cache['ep'] = ep_
             perm_cache['perm'] = np.random.default_rng(a.span_seed + ep_).permutation(corpus.total_windows)[:steps_per_epoch * BS].reshape(steps_per_epoch, BS)
@@ -436,15 +464,27 @@ def main():
             if a.model == 'pkm':
                 model.spm_zero_grad()
             win = win_cpu.to(DEV, non_blocking=True)
-            with AC:
-                loss, _ = model.forward_loss(win[:, :-1], win[:, 1:])
-            loss.backward()
+            if a.accum > 1 and win.shape[0] % a.accum == 0:
+                # 梯度累积：一个 batch 沿批维等分成 accum 份依次前向反向（每份损失除以 accum）。PKM 的行梯度在各份之间自动累加
+                # （table._pending），裁剪与 step 仍在累积之后；与整批只差浮点求和顺序。
+                mb = win.shape[0] // a.accum
+                for s_ in range(a.accum):
+                    w_ = win[s_ * mb:(s_ + 1) * mb]
+                    with AC:
+                        loss_, _ = model.forward_loss(w_[:, :-1], w_[:, 1:])
+                    (loss_ / a.accum).backward()
+                    if s_ == 0:
+                        loss = loss_.detach()
+            else:
+                with AC:
+                    loss, _ = model.forward_loss(win[:, :-1], win[:, 1:])
+                loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             if a.model == 'sest':
                 model.sest_table.step(lr=a.lr_sest * sc, weight_decay=0.0)
             if a.model == 'pkm':
-                model.spm_step(lr=a.lr_pkm * sc, update_aux=(step <= int(a.steps * 0.90)))
+                model.spm_step(lr=a.lr_pkm * sc, update_aux=((step - sched_origin) <= int(a.steps * 0.90)))
             if a.model == 'cm3' and step <= int(a.steps * 0.90):
                 model.update_balance_bias()
             n_done += 1
@@ -479,6 +519,8 @@ def main():
                 if a.model == 'sest':
                     model.sest_table.export_ssd_bin(os.path.join(a.out, 'sest_step%d.bin' % step))
                 if a.model == 'pkm' and step == max_step:
+                    if getattr(model.mems[0].table, 'persist', '') == 'snapshot':
+                        model.export_final_tables(a.out)
                     model.export_ssd_bins(a.out, tag='final')
             if step % a.save_every == 0 or step == max_step:
                 save_resume(step)

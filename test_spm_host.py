@@ -11,6 +11,7 @@
   6. 行布局：dv=512、bf16 矩时每行正好 4096 字节（一个被命中的行 = 一次页读取）。
 """
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -105,7 +106,10 @@ def main():
         pe, pf = os.path.join(tmp, 'ref.bin'), os.path.join(tmp, 'file.bin')
         ref.export_ssd_bin(pe)
         tables['file'].export_ssd_bin(pf)
-        check('exported bf16 files are byte-identical', open(pe, 'rb').read() == open(pf, 'rb').read())
+        hm0 = tables['host_moments']
+        hm0.export_ssd_bin(os.path.join(tmp, 'hm.bin'))
+        check('exported bf16 files are byte-identical (file table and host_moments table vs GpuSparseTable)',
+              open(pe, 'rb').read() == open(pf, 'rb').read() == open(os.path.join(tmp, 'hm.bin'), 'rb').read())
 
         # 3. snapshot / adopt
         ff = tables['file']
@@ -131,8 +135,21 @@ def main():
         other.load_state(meta2)
         check('restore twice: equals the second snapshot', torch.equal(other.V, snap2_V))
         check('both snapshots still intact', sha256_of(meta['file']) == meta['sha256'] and sha256_of(meta2['file']) == meta2['sha256'])
+        try:
+            json.dumps(meta2)
+            check('snapshot metadata is JSON-serializable (no tensors): ' + ', '.join(sorted(meta2)), True)
+        except TypeError as e:
+            check('snapshot metadata is JSON-serializable (no tensors)', False, str(e))
         third = FileBackedTable(R, DV, path=os.path.join(tmp, 'third_%s.tbl' % state_dtype), device='cpu', seed=5,
                                 state_dtype=state_dtype, overwrite=True)
+        with open(meta2['row_step_file'], 'r+b') as f:                                 # 损坏逐步步数的附带文件
+            f.seek(0)
+            f.write(b'\x07' * 8)
+        try:
+            third.load_state(meta2)
+            check('restore refuses a corrupted row_step side file', False)
+        except AssertionError as e:
+            check('restore refuses a corrupted row_step side file', 'row_step' in str(e), str(e)[:60])
         with open(meta['file'], 'r+b') as f:                                           # 损坏第一份快照
             f.seek(0, 2)
             f.seek(f.tell() - 4096)

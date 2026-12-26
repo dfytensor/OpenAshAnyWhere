@@ -53,7 +53,8 @@ def run_steps(t, idx, ws, lrs, record=None):
 
 
 def reldiff(a, b):
-    return float((a.float() - b.float()).abs().max() / (b.float().abs().max() + 1e-12))
+    a, b = a.detach().float().cpu(), b.detach().float().cpu()      # host backends keep their tables in host memory
+    return float((a - b).abs().max() / (b.abs().max() + 1e-12))
 
 
 def equivalence(steps):
@@ -73,8 +74,10 @@ def equivalence(steps):
     for k in ('host_moments', 'file'):
         t = tables[k]
         print('  %-13s vs gpu: V %.2e | m %.2e | v %.2e | row_step equal: %s | V bit-identical to the second gpu run: %s' % (
-            k, reldiff(t.V, a.V), reldiff(t.m.float(), a.m.float()), reldiff(t.v.float(), a.v.float()), bool(torch.equal(t.row_step, a.row_step)),
-            torch.equal(t.V, a.V)))
+            k, reldiff(t.V, a.V), reldiff(t.m.float(), a.m.float()), reldiff(t.v.float(), a.v.float()), bool(torch.equal(t.row_step.cpu(), a.row_step.cpu())),
+            torch.equal(t.V.detach().cpu(), a.V.detach().cpu())))
+        print('  %-13s vs gpu: V %.2e | m %.2e | v %.2e   (same, against the OTHER gpu run: tells noise from bias)' % (
+            k, reldiff(t.V, b.V), reldiff(t.m.float(), b.m.float()), reldiff(t.v.float(), b.v.float())))
     del tables
     sync(); torch.cuda.empty_cache()
 

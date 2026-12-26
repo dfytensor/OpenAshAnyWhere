@@ -17,6 +17,7 @@
   - 训练期：值表 V 与逐行稀疏 Adam 状态常驻 GPU（4 层 fp32 共 6.44 GB）；反向不物化稠密梯度，只更新被命中的唯一行（逐行偏差校正）。
   - 推理期：V 以 bf16 裸文件放 SSD（4 层 1.07 GB；更大表如 4.29B 参数 8.59 GB 亦只读 k 行/token），AsyncSSDPKMReader 4 KB 对齐异步预取。
 """
+import json
 import math
 import mmap
 import os
@@ -116,6 +117,19 @@ class GpuSparseTable:
         os.replace(tmp, path)
 
 
+def _make_table(num_rows, row_dim, device='cuda', seed=2024, state_dtype='fp32', table_kind='gpu', table_path=None, overwrite=False):
+    """值表后端：'gpu'（原实现，默认）/ 'host_moments'（spm_host.HostMomentTable：矩在主机锁页内存）/ 'host'（匿名主机内存 +
+    硬盘快照）/ 'file'（内存映射文件 + 硬盘快照）。接口相同，见 spm_host.py。"""
+    if table_kind == 'gpu':
+        return GpuSparseTable(num_rows, row_dim, device=device, seed=seed, state_dtype=state_dtype)
+    from spm_host import FileBackedTable, HostMomentTable
+    if table_kind == 'host_moments':
+        return HostMomentTable(num_rows, row_dim, device=device, seed=seed, state_dtype=state_dtype)
+    assert table_kind in ('host', 'file'), 'unknown table_kind %r' % (table_kind,)
+    assert table_kind == 'host' or table_path, "table_kind='file' needs table_path"
+    return FileBackedTable(num_rows, row_dim, path=table_path, device=device, seed=seed, state_dtype=state_dtype, overwrite=overwrite)
+
+
 class _SparseGather(torch.autograd.Function):
     @staticmethod
     def forward(ctx, _anchor, table, idx):
@@ -153,7 +167,8 @@ class ProductKeyMemory(nn.Module):
       y = W_o(silu(W_g(hn)) ⊙ Σ p_j V[row_j])，W_o 零初始化（第 0 步恒等）。
     """
 
-    def __init__(self, hidden_size=768, n_side=512, d_half=128, d_v=512, k=8, device='cuda', seed=2024, state_dtype='fp32'):
+    def __init__(self, hidden_size=768, n_side=512, d_half=128, d_v=512, k=8, device='cuda', seed=2024, state_dtype='fp32',
+                 table_kind='gpu', table_path=None, table_overwrite=False):
         super().__init__()
         self.n_side, self.d_half, self.d_v, self.k = int(n_side), int(d_half), int(d_v), int(k)
         self.norm = RMSNorm(hidden_size)
@@ -174,7 +189,8 @@ class ProductKeyMemory(nn.Module):
         nn.init.normal_(self.W_g.weight, mean=0.0, std=hidden_size ** -0.5)
         self.W_o = nn.Linear(self.d_v, hidden_size, bias=False)
         nn.init.zeros_(self.W_o.weight)
-        self.table = GpuSparseTable(self.n_side * self.n_side, self.d_v, device=device, seed=seed, state_dtype=state_dtype)
+        self.table = _make_table(self.n_side * self.n_side, self.d_v, device=device, seed=seed, state_dtype=state_dtype,
+                                 table_kind=table_kind, table_path=table_path, overwrite=table_overwrite)
         self._qbuf = None
         self._stat_buf = None                                          # 打开时收集评估期利用率统计
         self._last_batch_stat = None                                   # 训练前向暂存本批统计，步后更新 buffer
@@ -300,7 +316,8 @@ class GDNPKMWrapper(nn.Module):
     """
 
     def __init__(self, layers=(1, 2, 3, 4), n_side=512, d_half=128, d_v=512, k=8,
-                 shrink_ffn=1536, init_seed=2024, device='cuda', opt_dtype='fp32', num_layers=5):
+                 shrink_ffn=1536, init_seed=2024, device='cuda', opt_dtype='fp32', num_layers=5, table_kind='gpu', table_dir=None,
+                 table_fresh=False):
         super().__init__()
         from baseline_gdn_mem import build_gdn_ptr
         from cm_moe_v2 import _shrink_layer_mlp_to
@@ -314,9 +331,13 @@ class GDNPKMWrapper(nn.Module):
             self.model = GatedDeltaNetPtrForCausalLM(cfg_, est_slots=16384, gate_hidden=32)
         self.cfg = {'layers': list(layers), 'n_side': int(n_side), 'd_half': int(d_half),
                     'd_v': int(d_v), 'k': int(k), 'shrink_ffn': int(shrink_ffn), 'opt_dtype': str(opt_dtype),
-                    'num_layers': int(num_layers)}
+                    'num_layers': int(num_layers), 'table_kind': str(table_kind), 'table_dir': (table_dir or '')}
         self.mems = []
         self.wraps = []
+        self._snap_slot = None                                  # 快照式表：上一份续训档引用的快照槽
+        if table_kind in ('host', 'file'):
+            assert table_dir, "table_kind %r needs table_dir (snapshots go there; use the WSL ext4 disk)" % (table_kind,)
+            os.makedirs(table_dir, exist_ok=True)
         blocks = self.model.model.layers
         for n_, li in enumerate(layers):
             if shrink_ffn > 0:
@@ -324,7 +345,9 @@ class GDNPKMWrapper(nn.Module):
             with torch.random.fork_rng():
                 torch.manual_seed(init_seed + 6007 + n_)
                 mem = ProductKeyMemory(768, n_side, d_half, d_v, k, device=device, seed=init_seed + 7001 + n_,
-                                       state_dtype=opt_dtype)
+                                       state_dtype=opt_dtype, table_kind=table_kind,
+                                       table_path=(os.path.join(table_dir, 'pkm_L%d_live.tbl' % li) if table_kind == 'file' else None),
+                                       table_overwrite=table_fresh)
             w = _LayerWithPKM(blocks[li], mem)
             blocks[li] = w
             self.mems.append(mem)
@@ -425,11 +448,39 @@ class GDNPKMWrapper(nn.Module):
         return self.model(input_ids=x, mem_ids=x).logits, None
 
     def extra_state(self):
-        return {str(n_): m_.table.state() for n_, m_ in enumerate(self.mems)}
+        """续训档里的表状态。GPU / 主机矩表返回张量。快照式表（host / file）返回快照元数据：先把活表写进空闲的快照槽
+        （带 SHA-256），正被上一份续训档引用的槽不动。"""
+        out = {}
+        for n_, m_ in enumerate(self.mems):
+            t = m_.table
+            if getattr(m_.table, 'persist', '') == 'snapshot':
+                other = 'sb' if self._snap_slot == 'sa' else 'sa'
+                out[str(n_)] = t.snapshot(os.path.join(self.cfg['table_dir'], 'pkm_L%d_%s.tbl' % (self.cfg['layers'][n_], other)))
+            else:
+                out[str(n_)] = t.state()
+        if self.mems and getattr(m_.table, 'persist', '') == 'snapshot':
+            self._snap_slot = other
+        return out
 
     def load_extra_state(self, st):
         for n_, m_ in enumerate(self.mems):
-            m_.table.load_state(st[str(n_)])
+            m_.table.load_state(st[str(n_)])            # 快照式表：load_state → restore_from，把快照恢复成新的活表
+        if self.mems and getattr(m_.table, 'persist', '') == 'snapshot':
+            self._snap_slot = 'sa' if os.path.basename(st['0']['file']).endswith('_sa.tbl') else 'sb'
+
+    def export_final_tables(self, out_dir):
+        """训练结束时：把每个快照式表写成 final 快照，并把元数据（路径 + SHA-256）写到 out_dir/pkm_tables_final.json，
+        供 eval_bpb.py 加载终态（活表在进程结束后就不在了）。"""
+        metas = {}
+        for n_, m_ in enumerate(self.mems):
+            t = m_.table
+            if getattr(m_.table, 'persist', '') == 'snapshot':
+                metas[str(n_)] = t.snapshot(os.path.join(self.cfg['table_dir'], 'pkm_L%d_final.tbl' % self.cfg['layers'][n_]))
+        if metas:
+            p = os.path.join(out_dir, 'pkm_tables_final.json')
+            json.dump(metas, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            os.replace(p + '.tmp', p)
+        return metas
 
     def export_ssd_bins(self, out_dir, tag='final'):
         paths = []

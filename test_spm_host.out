@@ -9,7 +9,7 @@
   [PASS] after 30 steps vs GpuSparseTable [file]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
   [PASS] step with nothing pending returns 0 
   [PASS] zero_grad drops pending grads 
-  [PASS] exported bf16 files are byte-identical 
+  [PASS] exported bf16 files are byte-identical (file table and host_moments table vs GpuSparseTable) 
   [PASS] live file changed after the snapshot 
   [PASS] a different seed gives a different table 
   [PASS] restore: V / m / v / row_step equal the snapshot-time state 
@@ -18,6 +18,8 @@
   [PASS] second snapshot: another slot, hash matches the file 
   [PASS] restore twice: equals the second snapshot 
   [PASS] both snapshots still intact 
+  [PASS] snapshot metadata is JSON-serializable (no tensors): file, file_backed, num_rows, row_bytes, row_dim, row_step_file, row_step_sha256, sha256, state_dtype 
+  [PASS] restore refuses a corrupted row_step side file row_step side file sha256 mismatch
   [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
   [PASS] host mode: anonymous table, persists through snapshots 
   [PASS] host mode: state() is refused (snapshots only) 
@@ -37,7 +39,7 @@
   [PASS] after 30 steps vs GpuSparseTable [file]: V diff 0 (rel 0) | m diff 0 | v diff 0 | row_step mismatches 0 
   [PASS] step with nothing pending returns 0 
   [PASS] zero_grad drops pending grads 
-  [PASS] exported bf16 files are byte-identical 
+  [PASS] exported bf16 files are byte-identical (file table and host_moments table vs GpuSparseTable) 
   [PASS] live file changed after the snapshot 
   [PASS] a different seed gives a different table 
   [PASS] restore: V / m / v / row_step equal the snapshot-time state 
@@ -46,6 +48,8 @@
   [PASS] second snapshot: another slot, hash matches the file 
   [PASS] restore twice: equals the second snapshot 
   [PASS] both snapshots still intact 
+  [PASS] snapshot metadata is JSON-serializable (no tensors): file, file_backed, num_rows, row_bytes, row_dim, row_step_file, row_step_sha256, sha256, state_dtype 
+  [PASS] restore refuses a corrupted row_step side file row_step side file sha256 mismatch
   [PASS] restore refuses a corrupted snapshot snapshot sha256 mismatch
   [PASS] host mode: anonymous table, persists through snapshots 
   [PASS] host mode: state() is refused (snapshots only) 

@@ -68,12 +68,20 @@ def eval_ufw_dir(out_dir, docs):
         cfg = mdl['pkm_cfg']
         m = GDNPKMWrapper(layers=tuple(cfg['layers']), n_side=cfg['n_side'], d_half=cfg['d_half'],
                           d_v=cfg['d_v'], k=cfg['k'], shrink_ffn=cfg['shrink_ffn'], device='cuda',
-                          num_layers=int(cfg.get('num_layers') or 5)).cuda()
-        tb_p = os.path.join(out_dir, 'pkm_tables.pt')
-        tb = torch.load(tb_p, map_location='cpu', weights_only=True)
-        with torch.no_grad():
+                          num_layers=int(cfg.get('num_layers') or 5),
+                          opt_dtype=str(cfg.get('opt_dtype') or 'fp32'),                 # 行布局依赖矩的精度：与训练时一致
+                          table_kind=str(cfg.get('table_kind') or 'gpu'), table_dir=(cfg.get('table_dir') or None)).cuda()
+        fin = os.path.join(out_dir, 'pkm_tables_final.json')
+        if getattr(m.mems[0].table, 'persist', '') == 'snapshot':      # 快照式表：从训练结束时的 final 快照恢复终态
+            metas = json.load(open(fin, encoding='utf-8'))
             for n_, mem in enumerate(m.mems):
-                mem.table.V.copy_(tb[str(n_)].to(device='cuda', dtype=mem.table.V.dtype))
+                mem.table.load_state(metas[str(n_)])
+        else:
+            tb_p = os.path.join(out_dir, 'pkm_tables.pt')
+            tb = torch.load(tb_p, map_location='cpu', weights_only=True)
+            with torch.no_grad():
+                for n_, mem in enumerate(m.mems):
+                    mem.table.V.copy_(tb[str(n_)].to(device='cuda', dtype=mem.table.V.dtype))
     elif kind == 'cm3':
         from cm_moe_v3 import GDNCMMoEV3Wrapper
         m = GDNCMMoEV3Wrapper(num_experts=mdl['num_experts'], shared_inter=1024, expert_inter=1024).cuda()

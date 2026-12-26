@@ -36,6 +36,26 @@ def _cpu(t):
     return t.detach().to('cpu', copy=True)
 
 
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 22), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _export_bf16_rows(V, num_rows, path):
+    """推理用的 bf16 裸文件（每行 dv × 2 字节），分块写出；与 GpuSparseTable.export_ssd_bin 的格式相同。"""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        for s in range(0, num_rows, 65536):
+            f.write(V[s:s + 65536].to('cpu', dtype=torch.bfloat16).contiguous().view(torch.uint8).numpy().tobytes())
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 class _HostGather(torch.autograd.Function):
     """与 spm._SparseGather 相同的约定：前向取 V 行；反向把 (idx, grad_out) 暂存给 table.step（步末统一处理）。"""
 
@@ -172,6 +192,9 @@ class HostMomentTable:
             self.m.copy_(st['m'].to(dtype=self.m.dtype))
             self.v.copy_(st['v'].to(dtype=self.v.dtype))
             self.row_step.copy_(st['row_step'].to(device=self.V.device, dtype=self.row_step.dtype))
+
+    def export_ssd_bin(self, path):
+        _export_bf16_rows(self.V, self.V.shape[0], path)
 
 
 class FileBackedTable:
@@ -332,9 +355,11 @@ class FileBackedTable:
         return self.path is not None
 
     def _meta(self, file, sha):
+        """快照元数据：全部是字符串和整数（可以直接写进 JSON）。逐行步数不在主文件里，存在 <快照>.rowstep，这里只放它的路径与哈希。"""
+        rs = file + '.rowstep'
         return {'file_backed': True, 'file': file, 'sha256': sha, 'num_rows': self.num_rows, 'row_dim': self.dv,
                 'row_bytes': self.row_bytes, 'state_dtype': 'bf16' if self.state_dtype == torch.bfloat16 else 'fp32',
-                'row_step': _cpu(self.row_step)}
+                'row_step_file': rs, 'row_step_sha256': _sha256_file(rs)}
 
     def state(self):
         raise AssertionError('FileBackedTable persists only through snapshot() / restore_from() (see the module docstring)')
@@ -354,6 +379,8 @@ class FileBackedTable:
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, dst)
+        torch.save(_cpu(self.row_step), tmp + '.rs')
+        os.replace(tmp + '.rs', dst + '.rowstep')
         return self._meta(dst, h.hexdigest())
 
     def load_state(self, st):
@@ -369,6 +396,7 @@ class FileBackedTable:
         assert int(meta['num_rows']) == self.num_rows and int(meta['row_dim']) == self.dv and int(meta['row_bytes']) == self.row_bytes, \
             'snapshot geometry differs from this table'
         assert os.path.getsize(meta['file']) == nbytes, 'snapshot file size mismatch'
+        assert _sha256_file(meta['row_step_file']) == meta['row_step_sha256'], 'row_step side file sha256 mismatch'
         h = hashlib.sha256()
         if self.path is None:
             mv = self.buf.numpy()
@@ -399,17 +427,9 @@ class FileBackedTable:
             self.buf = torch.from_file(self.path, shared=True, size=nbytes, dtype=torch.uint8)
             self._bind()
         with torch.no_grad():
-            self.row_step.copy_(meta['row_step'].to(device=self.dev, dtype=torch.int32))
+            self.row_step.copy_(torch.load(meta['row_step_file'], map_location='cpu', weights_only=True).to(device=self.dev, dtype=torch.int32))
         self._pending = []
         return self
 
     def export_ssd_bin(self, path):
-        """推理用的 bf16 裸文件（每行 dv × 2 字节），分块写出；与 GpuSparseTable.export_ssd_bin 的格式相同。"""
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        tmp = path + '.tmp'
-        with open(tmp, 'wb') as f:
-            for s in range(0, self.num_rows, 65536):
-                f.write(self.V[s:s + 65536].to(torch.bfloat16).contiguous().view(torch.uint8).numpy().tobytes())
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, path)
+        _export_bf16_rows(self.V, self.num_rows, path)

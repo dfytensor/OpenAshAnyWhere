@@ -1,0 +1,40 @@
+wire_spm_host.py synced (eval_bpb edit passes opt_dtype)
+test rc=0 | ALL PASS | 59 PASS lines, 0 FAIL lines
+all compile
+=== 3) table backends (PKM, bf16 moments) ===
+--model rc=0 | 1 done
+--model rc=0 | 1 done
+--model rc=0 | 1 done
+--- eval_bpb.py on the three runs ---
+_gate_tgpu (pkm)                                           tokens  403644 | nats/token 9.3867 | BPB 4.2375
+_gate_thm (pkm)                                            tokens  403644 | nats/token 9.3867 | BPB 4.2375
+_gate_thost (pkm)                                          tokens  403644 | nats/token 9.3867 | BPB 4.2374
+--- default-path regression: eval_bpb.py on DA10 with no new options (must still give BPB 1.2233) ---
+ufw_da10 (gm6)                                             tokens  403644 | nats/token 2.7099 | BPB 1.2233
+--- files: host run ---
+log.jsonl model.pt model_step120.pt pkm_final_L1.bin pkm_final_L2.bin pkm_final_L3.bin pkm_final_L4.bin pkm_tables_final.json resume.pt resume.pt.sha 
+.. 0 MB
+pkm_L1_final.tbl 1024 MB
+pkm_L1_final.tbl.rowstep 1 MB
+pkm_L1_sa.tbl 1024 MB
+pkm_L1_sa.tbl.rowstep 1 MB
+pkm_L2_final.tbl 1024 MB
+pkm_L2_final.tbl.rowstep 1 MB
+pkm_L2_sa.tbl 1024 MB
+pkm_L2_sa.tbl.rowstep 1 MB
+pkm_L3_final.tbl 1024 MB
+pkm_L3_final.tbl.rowstep 1 MB
+pkm_L3_sa.tbl 1024 MB
+pkm_L3_sa.tbl.rowstep 1 MB
+pkm_L4_final.tbl 1024 MB
+pkm_L4_final.tbl.rowstep 1 MB
+pkm_L4_sa.tbl 1024 MB
+pkm_L4_sa.tbl.rowstep 1 MB
+--- files: host_moments run ---
+log.jsonl model.pt model_step120.pt pkm_final_L1.bin pkm_final_L2.bin pkm_final_L3.bin pkm_final_L4.bin pkm_tables.pt pkm_tables_step120.pt resume.pt resume.pt.sha 
+=== summary ===
+
+[backends] ppl@384 at step 120: gpu 10783.2876 | host_moments 10782.9534 (-0.00%) | host 10784.0229 (+0.01%) | VRAM 14.17 / 12.02 / 9.88 GB | ms/step 193 / 329 / 552
+
+GATE: SOMETHING IS OFF - inspect before relying on the wiring
+gate (PKM part) done; scratch removed
