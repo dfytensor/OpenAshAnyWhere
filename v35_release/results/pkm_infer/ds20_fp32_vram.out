@@ -1,0 +1,31 @@
+{
+ "run": "ufw_ds20",
+ "source": "vram",
+ "direct": true,
+ "autocast_bf16": false,
+ "no_pkm": false,
+ "no_ptr": false,
+ "cfg": {
+  "layers": [
+   3,
+   5,
+   7,
+   9
+  ],
+  "n_side": 512,
+  "d_half": 128,
+  "d_v": 512,
+  "k": 8,
+  "shrink_ffn": 1504,
+  "opt_dtype": "bf16",
+  "num_layers": 10
+ },
+ "prompt_len": 256,
+ "gen": 256,
+ "prefill_s": 0.096,
+ "prefill_tok_per_s": 2667.2,
+ "decode_ms_per_tok": 26.705,
+ "decode_tok_per_s": 37.45,
+ "peak_vram_gb": 1.903,
+ "total_params": 713151682
+}
