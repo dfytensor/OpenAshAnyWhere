@@ -7098,7 +7098,7 @@ a42f2e06f64250330d4e559a23b7602d8ac873de8fcf3d519d27c7b334cb8205  via.npy
 
 **风险与回退**：非官方的固件级利用，4090 D 在本项目没有实机全链记录。失败形态是卡住、黑屏或进不了系统——同一次开机内不重试；长按电源完全断电、拔掉 U 盘、正常开机即恢复原状（解锁状态不跨断电保留）。只在两条链之间做，需要人在机器旁；用「重启」而不是「关机」进一次性启动菜单（本机快速启动是开着的）。U 盘保持未武装（画面上 30 秒内按空格才执行，超时零写入）。
 
-**归档**：`v35_release/results/gpu_unlock/`——`unlock_ab.sh`、`ab_locked.sh`、`ab_compare.py`、`PRE_REGISTRATION.md`（本节副本）、`KIT_SHA256.txt`（U 盘布局与发布资产的 SHA-256）；判读时追加 `ab_compare.out`、每次运行的功耗 CSV、`loader.log`。
+**归档**：`v35_release/results/gpu_unlock/`——`unlock_ab.sh`、`ab_locked.sh`、`ab_compare.py`、`gemm_bench.py`（同日补充、仍先于任何结果：直接测张量吞吐的探针——8192³ 的 cuBLAS 方阵，bf16 / fp16 / tf32 / fp32 的中位 TFLOPS，重启前后各测一次，用来单独回答「算力到底解锁了没有」，与训练快不快分开；只作诊断，不进采用规则）、`PRE_REGISTRATION.md`（本节副本）、`KIT_SHA256.txt`（U 盘布局、发布资产与脚本的 SHA-256）；判读时追加 `ab_compare.out`、每次运行的功耗 CSV、`gemm_*.json`、`loader.log`。
 
 
 
