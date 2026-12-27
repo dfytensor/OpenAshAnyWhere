@@ -36,13 +36,13 @@
 1. **版本代号与 `arch` 键**（如 `v53dye2`、`GM-5 (gdnm5)`、`GM-6 (gdnm6)`、`v53dmk`、`decay_max_scan`）；
 2. **精确 Git Commit SHA**（下表「实现/预注册 SHA」与「判读 SHA」均已逐条核对）；
 3. **对应提交的永久树链接**：`https://github.com/dfytensor/OpenAshAnyWhere/tree/<commit_sha>`；
-4. **若引用的是依赖上游 FLA/GDN 的版本（如 `GM-1..GM-6` 或 `v3.6+`），请按学术惯例同时引用对应的原始论文与软件库（见第二节 `[R1]`–`[R16]`）**。
+4. **若引用的是依赖上游 FLA/GDN 的版本（如 `GM-1..GM-6` 或 `v3.6+`），请按学术惯例同时引用对应的原始论文与软件库（见第二节 `[R1]`–`[R17]`）**。
 
 具体版本的现成 BibTeX 模板见本文[**第五节**](#五逐版本可直接复制的-bibtex-模板)。
 
 ---
 
-## 二、外部学术文献与软件依赖（External References `[R1]`–`[R16]`）
+## 二、外部学术文献与软件依赖（External References `[R1]`–`[R17]`）
 
 本仓库所有版本对外部论文、算子库、数据集与评测基准的依赖统一编号如下，后文版本表中以 `[R#]` 交叉引用：
 
@@ -64,6 +64,7 @@
 | **`[R14]`** | **Memory Layers at Scale** | Vincent-Pierre Berges, Barlas Oğuz, Daniel Haziza, Wen-tau Yih, Luke Zettlemoyer, and Gargi Ghosh. *Memory Layers at Scale*. arXiv:2412.09764 (2024 / 2025). | `spm.py`（UFW-1）输入硅门控 `silu(W_g h) ⊙ Σ softmax(s) V_i`、等活跃参数替换部分 FFN 与逐行稀疏更新思路 |
 | **`[R15]`** | **Ultra-FineWeb & MiniCPM5-1B** | OpenBMB. *Ultra-FineWeb* (`OpenBMB/Ultra-FineWeb`, `ultrafineweb_zh`) & *MiniCPM5-1B-Base* (ModelScope). 2025–2026. | UFW-1 起的中文大规模预训练语料（5.70B token，10 分片）与外部 BPB 标尺参照（1.08B / >1T token，留出 BPB 1.0304） |
 | **`[R16]`** | **jieba / rjieba（中文分词）** | Sun Junyi. *jieba: 中文分词组件*. GitHub, 2012. `https://github.com/fxsjy/jieba`；messense. *jieba-rs*（Rust 实现，0.12.1）与 *rjieba-py*（PyO3 绑定，Python 包 `rjieba` 0.2.2）. `https://github.com/messense/jieba-rs` | 两代分词器的切分引擎：初代 `open_ash_voc.py`（Python jieba）与 OpenASHVoc2（`openashvoc2/`，rjieba）；UFW-TA 起用于训练语料分词 |
+| **`[R17]`** | **nv-uefi-unlocker（UEFI 预驱动 GPU 解锁）** | physicsdolphin. *nv-uefi-unlocker v2.2.1*. GitHub, 2026. `https://github.com/physicsdolphin/nv-uefi-unlocker`（GPL-2.0-only） | 只用于「GPU 固件级解锁 A/B」这一次硬件条件变更实验：在 NVIDIA 驱动加载之前解除 GeForce 张量核心 FP32 累加路径的限速（不刷 VBIOS，断电即复原）。它不是模型的依赖；是否在解锁状态下训练由预注册判据决定，见 REPORT「GPU 固件级解锁 A/B」各节 |
 
 ---
 
@@ -212,6 +213,7 @@ OpenASH v1 (85M, cummax 无 softmax, ee5dc0f)
 | **公开参照模型阶梯（同一批留出文档，2026-12-24）** | DS10 vs 10 个公开基座模型 | `[R15]` | 用 `eval_bpb_ref.py` 把 10 个公开模型放到与 MiniCPM 基线完全相同的 512 篇留出文档上量 BPB（各模型用自己的分词器，按字节归一；CPU fp32，MiniCPM 的 CPU 校准 1.0300 对 GPU 1.0304），用来按「超过某个模型」的新目标选定对手 | — | 见本次提交 (2026-12-24) | **DS10（1.2022）已超过 Llama-3.2-1B（1.2530，12.4 亿参数）与 Qwen3-0.6B 对话版（1.2055）**；再往上依次是 Gemma-3-1B-pt `1.1482`（还差 4.5%，选定为下一个目标）、Qwen2.5-0.5B 基座 `1.0790`、Qwen3-0.6B-Base `1.0472`、MiniCPM5-1B-Base `1.0300`、Qwen2.5-1.5B `0.9521`；SmolLM2-135M / 360M 远在我们之下 | `eval_bpb_ref.py`, `v35_release/results/bpb_refs/LADDER.md` |
 | **UFW-LR / UFW-DS40 / UFW-DA40（预注册，2026-12-24）** | UFW-DS20 / UFW-DA20 | `[R1,R2,R5,R12,R13,R14,R15]` | 学习率筛选（5 层稠密，104,088 步 = 1.28B token，峰值 3e-4 / 6e-4 / 1e-3；3e-4 从未在这套数据上调过）+ 从 DS20 / DA20 的终点接着训：21 个没见过的分片（019、021–040，11.97B token，971,858 步），两条谱系累计 22.23B token；新代码 `--init_resume_from`（步号连续，学习率计划与数据顺序重启）、表后端与梯度累积的接线 | 同 DS20 / DA20 | 预注册 `0844291` → 事故记录与学习率判读见本次提交 (2026-12-27) | **UFW-LR 判读：继续用 3e-4**（2026-12-27 04:42）：1.28B token 上 6e-4 的 ppl@384 比 3e-4 低 −1.92%、1e-3 低 −1.89%，都没过预注册的 2% 线；BPB 1.3568 / 1.3479 / 1.3463；预判（6e-4 低 1%–3%、1e-3 不确定）命中；DS40 / DA40 保持 3e-4。**DA20 进行中**（12-27 04:44 起）。顺序：DS20 → 学习率筛选 → DA20 → DS40 → DA40。**数据完整性事故（2026-12-27 00:31）**：分片 001 的 token 文件发生静默损坏——571,201,521 个 token 里 4 个各翻转同 1 个比特位，文件大小与修改时间都不变；第三臂启动时被哈希校验门拦下（失败即拒），没有运行在坏数据上训练。用原始 parquet 重新分词得到的文件与登记哈希逐位一致，替换后 40 片全量重校验通过，队列 00:49 重启。`ufw_lr3e4` 早于损坏完赛，不受影响；`ufw_lr6e4` 的结果保留（影响上限：12.8 亿训练 token 里的 4 个）。证据 `F:\OpenASH_loom_archive\_corrupt_20261227\`，比对输出 `v35_release/results/data_incident_20261227/`判据：学习率——更高的值比 3e-4 低 ≥ 2.0% 才采用；DS40 对 DA40 的终点 ppl@384 改善 ≥ 2.0%（均值 ≥ 1.5%），并与 DS20 的增益比趋势；目标：DS40 的 BPB ≤ 1.1482（在同一批留出文档上越过 Gemma-3-1B-pt），同时如实报告 DA40 是否也在线下。预期（如实）：DS40 约 1.142，贴线，余量约 0.5%；DA40 约 1.162 | `ufw_lr3e4.chain_args.sh`, `ufw_lr6e4.chain_args.sh`, `ufw_lr1e3.chain_args.sh`, `ufw_ds40.chain_args.sh`, `ufw_da40.chain_args.sh`, `verdict_lr.py`, `verdict_ds40.py` |
 | **工程验证：表搬出显存、梯度累积、接着训（2026-12-26）** | DS20 之后的空档 | `[R1,R2,R12]` | 表后端 `--pkm_table gpu|host_moments|host|file`（值表与 Adam 矩可放到主机内存；快照式后端用「活表 + 两个轮换快照槽」保证续训档与表严格同步）、梯度累积 `--accum`、接着训 `--init_resume_from`（步号连续、学习率计划与数据顺序重启）；默认路径不变 | — | 见本次提交 (2026-12-26) | **通过**：CPU 单元测试 58 项；GPU 上 `host_moments` 对现有实现的差等于现有实现自己跑两遍的差（8.3e-05）；每记忆层每步的表开销 `gpu` 11–24 ms、`host_moments` 44–62 ms、`file` 98–128 ms；梯度累积 ppl@384 差 +0.02%、显存 8.11 → 5.21 GB；接着训的学习率与数据顺序正确重启；三种后端训练 120 步 ppl@384 相差 ≤ 0.01%；默认路径回归 DA10 BPB 1.2233。验证抓到 6 个 bug（含一个把默认评测路径弄坏的函数内 `import json`），全部上线前修掉。硬盘冷随机 4 KB 读实测仅 644–15,696 IOPS → 超出内存的表无法按可接受速度训练，活表必须在内存里 | `spm_host.py`, `test_spm_host.py`, `test_spm_host_gpu.py`, `bench_nvme_4k.py`, `train_ufw.py`, `spm.py`, `eval_bpb.py`, `v35_release/results/spm_host/` |
+| **GPU 固件级解锁 A/B（预注册，2026-12-27）** | DS20 → DA40 之间的硬件条件变更 | `[R1,R2,R12,R17]` | 社区工具 nv-uefi-unlocker v2.2.1（UEFI 预驱动阶段解除张量核心 FP32 累加路径的半速限制；不刷 VBIOS，断电即复原）。用冻结的 DS40 参数从 DS20 的终点续训档真实训 1000 步做 A/B：锁定臂 × 3、解锁臂 × 2 / 档（425 W；530 W 仅在用户同意时）。等价性 = 终点续训档逐张量最大差与终点 val384 的跨组差 ≤ 2 × 组内差 + 下限；速度 = 稳态步时之比；读回以 U 盘 `loader.log` 为准（`ssdiag` 完整模式在本机不用：VBS 运行时它拒绝加载驱动） | — | 预注册见本次提交 (2026-12-27) | **预注册，尚无结果**。采用规则（全部成立才在解锁状态下跑 DS40 / DA40）：读回有效、EQUIVALENT、稳态步时快 ≥ 10%、对照期间无 CUDA / 驱动 / WHEA 错误；任一不成立则不插 U 盘正常重启（即原状）。预期（如实）：425 W 档 0%–8%——锁定态已贴 89%–91% 的功耗墙，收益主要靠提高功耗墙；530 W 档 5%–17%。2685 在工具兼容矩阵里是 🟢「上游硅验证」，没有实机全链记录 | `v35_release/results/gpu_unlock/`, `ufw_ds40.chain_args.sh` |
 
 ### 4.7 独立上游开源算子贡献（FLA PR #1706）
 

@@ -1,0 +1,74 @@
+===== ssdiag inventory v0.8.24 (read-only; no admin, no driver) =====
+OS:      Windows 11 24H2 build 26100.6899
+CPU:     Intel(R) Core(TM) i7-14700KF (family 6 model 0xb7 stepping 1, 20 cores / 28 threads)
+BOARD:   ASUS System Product Name (board: ASUSTeK COMPUTER INC. PRIME Z790-V WIFI)
+BIOS:    1846 (10/16/2026)
+CHASSIS: desktop/tower (SMBIOS chassis type 3)
+RAM: 65292 MiB physical, 4 SMBIOS slots
+RAM SLOT: Controller0-DIMM0 16384 MiB @ 4200 MT/s (Gloway International Co Ltd VGM5UX48C40AG-DTACWN)
+RAM SLOT: Controller0-DIMM1 16384 MiB @ 4200 MT/s (Gloway International Co Ltd VGM5UX48C40AG-DTACWN)
+RAM SLOT: Controller1-DIMM0 16384 MiB @ 4200 MT/s (Gloway International Co Ltd VGM5UX48C40AG-DTACWN)
+RAM SLOT: Controller1-DIMM1 16384 MiB @ 4200 MT/s (Gloway International Co Ltd VGM5UX48C40AG-DTACWN)
+DISK: #0 YMTC PC411-1024GB-B - 953.8 GiB
+DISK: #1 CF700 2TB - 1907.7 GiB
+PART: disk 0 @ 1 MiB size 100 MiB (no letter) FAT32 free 43 MiB / 96 MiB
+PART: disk 0 @ 101 MiB size 270.8 GiB C: NTFS free 5.8 GiB / 270.8 GiB
+PART: disk 0 @ 270.9 GiB size 256.0 GiB D: NTFS free 73.9 GiB / 255.9 GiB
+PART: disk 0 @ 526.9 GiB size 426.8 GiB E: NTFS free 57.4 GiB / 426.8 GiB
+PART: disk 1 @ 16 MiB size 1907.7 GiB F: NTFS "鏂板姞鍗? free 115.7 GiB / 1907.7 GiB
+PCI DEV: High Definition Audio 鎺у埗鍣?(10de:22ba)
+PCI DEV: High Definition Audio 鎺у埗鍣?(8086:7a50)
+PCI DEV: Intel RST VMD Controller A77F (8086:a77f)
+PCI DEV: Intel(R) Crashlog - A77D (8086:a77d)
+PCI DEV: Intel(R) LPC Controller/eSPI Controller - 7A04 (8086:7a04)
+PCI DEV: Intel(R) Management Engine Interface #1 (8086:7a68)
+PCI DEV: Intel(R) PCI Express Root Port #1 - 7A38 (8086:7a38)
+PCI DEV: Intel(R) PCI Express Root Port #13 - 7A34 (8086:7a34)
+PCI DEV: Intel(R) PCI Express Root Port #17 - 7A40 (8086:7a40)
+PCI DEV: Intel(R) PCI Express Root Port #25 - 7A48 (8086:7a48)
+PCI DEV: Intel(R) PCI Express Root Port #9 - 7A30 (8086:7a30)
+PCI DEV: Intel(R) SMBus - 7A23 (8086:7a23)
+PCI DEV: Intel(R) SPI (flash) Controller - 7A24 (8086:7a24)
+PCI DEV: Intel(R) Serial IO I2C Host Controller - 7A4C (8086:7a4c)
+PCI DEV: Intel(R) Serial IO I2C Host Controller - 7A4D (8086:7a4d)
+PCI DEV: Intel(R) Serial IO I2C Host Controller - 7A4E (8086:7a4e)
+PCI DEV: Intel(R) Shared SRAM - 7A27 (8086:7a27)
+PCI DEV: NVIDIA GeForce RTX 4090 D (10de:2685)
+PCI DEV: PCI Express 鏍圭鍙?(8086:7a3a)
+PCI DEV: PCI Express 鏍圭鍙?(8086:7a3b)
+PCI DEV: PCI Express 鏍圭鍙?(8086:a70d)
+PCI DEV: PCI Express 鏍圭鍙?(8086:a74d)
+PCI DEV: PCI 鏍囧噯涓绘満 CPU 妗?(8086:a740)
+PCI DEV: Realtek 8822CE Wireless LAN 802.11ac PCI-E NIC (10ec:c822)
+PCI DEV: Realtek PCIe GbE Family Controller (10ec:8168)
+PCI DEV: 鏍囧噯 NVM Express 鎺у埗鍣?(10ec:5772)
+PCI DEV: 鏍囧噯 NVM Express 鎺у埗鍣?(1e49:1071)
+PCI DEV: 鏍囧噯 SATA AHCI 鎺у埗鍣?(8086:7a62)
+PCI DEV: 绗﹀悎 USB xHCI 鐨勪富鏈烘帶鍒跺櫒 (8086:7a60)
+GPU 1: NVIDIA GeForce RTX 4090 D
+GPU 1 PCI: 10de:2685 SUBSYS 89841043 BDF 01:00.0
+GPU 1 family: ad10x (Ada) - IN-SCOPE (unlock transaction family)
+GPU 1 VBIOS: 95.02.74.00.be (nvapi)
+GPU 1 driver: 32.0.15.9597 (595.97), dated 3-17-2026; EnableGpuFirmware unset (LEGACY mode)
+GPU 1 RTD3: EnableRuntimePowerManagement = absent (driver default: runtime D3 allowed) - a cleared canary pairs with this line; fix = FAQ #relock-winrtd3 / tools/disable-rtd3.ps1
+===== end inventory =====
+PLATFORM: vulnerable-driver blocklist = ON
+PLATFORM: core isolation (HVCI)       = unknown (value absent - the Windows default applies)
+PLATFORM: HVCI runtime (CodeIntegrity) = clear
+PLATFORM: Secure Boot                 = OFF
+PLATFORM: VBS status (kernel readback)  = unverified (registry value absent - WMI may still say 2; fail-closed below)
+PLATFORM: Secure Launch (SystemGuard)   = not provisioned
+PLATFORM: SDEV table (ACPI)             = absent
+PLATFORM: blocklist/HVCI gate is ON, but that alone refuses nothing here.
+  The pinned pmxdrv hash is NOT on the current Microsoft blocklist (checked
+  2026-11 against the OS-delivered and downloadable policies); it loads or
+  fails on the signature gate above, not on this one.
+NOTE: a signed kernel driver is installed for the duration of the probe; SCM logs
+      a driver install (event 7045) and managed/EDR machines may alert on it.
+USB4: Usb4HostRouter Start = 3 (Manual)
+USB4: Usb4DeviceRouter Start = 3 (Manual)
+USB4: no USB4 devnodes enumerated
+USB4: device-router driver ENABLED - the takeover will reset the tunnel at bind; a cleared canary is expected
+ADVISORY: none of the known pre-flight cautions apply
+inventory complete - read-only, nothing was loaded or written
+posting this block? review it and redact anything you consider personal first
