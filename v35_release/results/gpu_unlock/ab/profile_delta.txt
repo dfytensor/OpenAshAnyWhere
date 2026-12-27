@@ -1,0 +1,35 @@
+=== GPU kernel time per training step: locked (292.6 ms/step) vs unlocked 425 W (280.5 ms/step) ===
+--- by category ---
+  custom Triton kernels          locked  181.1 ms | unlocked  176.5 ms | delta   -4.7 ms (-2.6%)
+  tensor GEMM (cuBLAS)           locked   89.2 ms | unlocked   80.3 ms | delta   -8.9 ms (-10.0%)
+  elementwise / copy / index     locked   19.6 ms | unlocked   18.2 ms | delta   -1.4 ms (-7.2%)
+  norm                           locked    0.0 ms | unlocked    0.0 ms | delta   -0.0 ms (-0.5%)
+  ALL kernels                    locked  289.9 ms | unlocked  275.0 ms | delta  -15.0 ms (-5.2%)
+--- kernels whose per-step time moved by more than 0.3 ms ---
+  custom Triton kernels          locked  23.10 ms | unlocked  18.21 ms | delta  -4.89 ms (-21%)  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+  tensor GEMM (cuBLAS)           locked  12.06 ms | unlocked   9.41 ms | delta  -2.64 ms (-22%)  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+  elementwise / copy / index     locked   0.94 ms | unlocked  -0.94 ms | delta  -1.89 ms (-200%)  Memcpy DtoH 
+  tensor GEMM (cuBLAS)           locked   6.16 ms | unlocked   4.51 ms | delta  -1.65 ms (-27%)  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_nn
+  tensor GEMM (cuBLAS)           locked   6.16 ms | unlocked   4.73 ms | delta  -1.43 ms (-23%)  ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn
+  tensor GEMM (cuBLAS)           locked   3.30 ms | unlocked   2.27 ms | delta  -1.03 ms (-31%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2>
+  tensor GEMM (cuBLAS)           locked  19.58 ms | unlocked  18.81 ms | delta  -0.77 ms (-4%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>
+  tensor GEMM (cuBLAS)           locked   3.22 ms | unlocked   2.70 ms | delta  -0.52 ms (-16%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_nn_align2>
+  tensor GEMM (cuBLAS)           locked   7.64 ms | unlocked   7.32 ms | delta  -0.32 ms (-4%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>
+  custom Triton kernels          locked  13.63 ms | unlocked  13.32 ms | delta  -0.30 ms (-2%)  chunk_bwd_kernel_dqkwg
+  custom Triton kernels          locked  13.84 ms | unlocked  14.32 ms | delta  +0.47 ms (+3%)  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+--- GEMM kernels only, sorted by locked time (per step) ---
+  locked  25.99 ms | unlocked  25.70 ms | delta  -0.29 ms (-1%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>
+  locked  19.58 ms | unlocked  18.81 ms | delta  -0.77 ms (-4%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>
+  locked  12.06 ms | unlocked   9.41 ms | delta  -2.64 ms (-22%)  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+  locked   7.64 ms | unlocked   7.32 ms | delta  -0.32 ms (-4%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>
+  locked   6.16 ms | unlocked   4.51 ms | delta  -1.65 ms (-27%)  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_nn
+  locked   6.16 ms | unlocked   4.73 ms | delta  -1.43 ms (-23%)  ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn
+  locked   3.30 ms | unlocked   2.27 ms | delta  -1.03 ms (-31%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2>
+  locked   3.22 ms | unlocked   2.70 ms | delta  -0.52 ms (-16%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_nn_align2>
+  locked   3.18 ms | unlocked   2.89 ms | delta  -0.30 ms (-9%)  cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2>
+  locked   0.82 ms | unlocked   0.85 ms | delta  +0.03 ms (+3%)  cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x1_nt_align2>
+  locked   0.68 ms | unlocked   0.70 ms | delta  +0.02 ms (+3%)  cutlass::Kernel2<cutlass_75_tensorop_bf16_s1688gemm_bf16_128x64_nn_align1>
+  locked   0.19 ms | unlocked   0.19 ms | delta  +0.00 ms (+1%)  cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x2_tn_align2>
+  locked   0.12 ms | unlocked   0.12 ms | delta  -0.00 ms (-1%)  ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_nt
+  locked   0.05 ms | unlocked   0.05 ms | delta  -0.00 ms (-1%)  cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_b
+  GEMM total: locked 89.2 ms -> unlocked 80.3 ms (-10.0%)

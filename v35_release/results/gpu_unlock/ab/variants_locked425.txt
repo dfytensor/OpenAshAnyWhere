@@ -1,0 +1,131 @@
+--- sustained bf16 8192^3 with power / clock sampling (locked425) ---
+bf16 8192^3 sustained 5.1 s: 608 matmuls, 132.0 TFLOPS
+samples 75 | power avg 145 max 434 W | SM clock avg 1211 min 210 max 2520 MHz | temp max 56 C | throttle reasons [('0x0000000000000001', 48), ('0x0000000000000004', 19), ('0x0000000000000000', 8)]
+--- code-path variants matrix (locked425) ---
+8192^3:
+   cublas|red=1|mm_TN                      140.8 TF
+   cublas|red=1|mm_NN                      130.8 TF
+   cublas|red=1|addmm_TN                   137.5 TF
+   cublas|red=0|mm_TN                      131.5 TF
+   cublas|red=0|mm_NN                      132.1 TF
+   cublas|red=0|addmm_TN                   138.5 TF
+   cublaslt|red=1|mm_TN                    137.8 TF
+   cublaslt|red=1|mm_NN                    130.9 TF
+   cublaslt|red=1|addmm_TN                 137.1 TF
+   cublaslt|red=0|mm_TN                    137.8 TF
+   cublaslt|red=0|mm_NN                    130.5 TF
+   cublaslt|red=0|addmm_TN                 136.9 TF
+   fp16|mm_TN|cublas                        92.0 TF
+   bf16|bmm_64x2048^3                      105.1 TF
+qk_12288x1536x768:
+   cublas|red=1|mm_TN                      113.9 TF
+   cublas|red=1|mm_NN                      106.1 TF
+   cublas|red=1|addmm_TN                   110.6 TF
+   cublas|red=0|mm_TN                      114.1 TF
+   cublas|red=0|mm_NN                      119.7 TF
+   cublas|red=0|addmm_TN                   117.1 TF
+   cublaslt|red=1|mm_TN                    108.7 TF
+   cublaslt|red=1|mm_NN                    120.1 TF
+   cublaslt|red=1|addmm_TN                 117.4 TF
+   cublaslt|red=0|mm_TN                    116.6 TF
+   cublaslt|red=0|mm_NN                    122.4 TF
+   cublaslt|red=0|addmm_TN                 118.2 TF
+   fp16|mm_TN|cublas                       120.9 TF
+head_12288x23004x768:
+   cublas|red=1|mm_TN                      115.8 TF
+   cublas|red=1|mm_NN                      119.0 TF
+   cublas|red=1|addmm_TN                   126.9 TF
+   cublas|red=0|mm_TN                      129.4 TF
+   cublas|red=0|mm_NN                      131.5 TF
+   cublas|red=0|addmm_TN                   129.0 TF
+   cublaslt|red=1|mm_TN                    129.5 TF
+   cublaslt|red=1|mm_NN                    131.2 TF
+   cublaslt|red=1|addmm_TN                 128.4 TF
+   cublaslt|red=0|mm_TN                    129.0 TF
+   cublaslt|red=0|mm_NN                    131.0 TF
+   cublaslt|red=0|addmm_TN                 128.4 TF
+   fp16|mm_TN|cublas                       113.3 TF
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Exception No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 131072 Hardware limit:101376 Reducing block sizes or `num_stages` may help. for benchmark choice TritonTemplateCaller(/tmp/torchinductor_root/6n/c6nq3pbpdbwfuafuqsitq5juues4govfijztn5fnk4333nk3wrei.py, ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=128, BLOCK_M=64, BLOCK_N=64, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=4)
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Traceback (most recent call last):
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     result = self.fn(*self.args, **self.kwargs)
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 3464, in precompile_with_captured_stdout
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     choice.precompile()
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 2388, in precompile
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self.bmreq.precompile()
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/autotune_process.py", line 714, in precompile
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     getattr(mod, self.kernel_name).precompile()
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 503, in precompile
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self._make_launchers()
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 664, in _make_launchers
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     raise RuntimeError(f"No valid triton configs. {type(exc).__name__}: {exc}")
+E1227 14:03:49.909000 497 torch/_inductor/select_algorithm.py:3541] [0/0] RuntimeError: No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 131072 Hardware limit:101376 Reducing block sizes or `num_stages` may help.
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Exception No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 131072 Hardware limit:101376 Reducing block sizes or `num_stages` may help. for benchmark choice TritonTemplateCaller(/tmp/torchinductor_root/oc/cocmxfemtrshewcdnsgg2truu5bpk7eiwgzhiijii52sbrvbm27u.py, ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=64, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=8)
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Traceback (most recent call last):
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     result = self.fn(*self.args, **self.kwargs)
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 3464, in precompile_with_captured_stdout
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     choice.precompile()
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 2388, in precompile
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self.bmreq.precompile()
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/autotune_process.py", line 714, in precompile
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     getattr(mod, self.kernel_name).precompile()
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 503, in precompile
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self._make_launchers()
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 664, in _make_launchers
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     raise RuntimeError(f"No valid triton configs. {type(exc).__name__}: {exc}")
+E1227 14:03:49.945000 497 torch/_inductor/select_algorithm.py:3541] [0/0] RuntimeError: No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 131072 Hardware limit:101376 Reducing block sizes or `num_stages` may help.
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Exception No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 147456 Hardware limit:101376 Reducing block sizes or `num_stages` may help. for benchmark choice TritonTemplateCaller(/tmp/torchinductor_root/cm/ccmachdnbt5grjkclte4fnwi75ietsyozaa2fc5dkqvxo7knq7zb.py, ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=128, BLOCK_M=64, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=4)
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Traceback (most recent call last):
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     result = self.fn(*self.args, **self.kwargs)
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 3464, in precompile_with_captured_stdout
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     choice.precompile()
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 2388, in precompile
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self.bmreq.precompile()
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/autotune_process.py", line 714, in precompile
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     getattr(mod, self.kernel_name).precompile()
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 503, in precompile
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self._make_launchers()
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 664, in _make_launchers
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     raise RuntimeError(f"No valid triton configs. {type(exc).__name__}: {exc}")
+E1227 14:03:49.951000 497 torch/_inductor/select_algorithm.py:3541] [0/0] RuntimeError: No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 147456 Hardware limit:101376 Reducing block sizes or `num_stages` may help.
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Exception No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 196608 Hardware limit:101376 Reducing block sizes or `num_stages` may help. for benchmark choice TritonTemplateCaller(/tmp/torchinductor_root/e7/ce72etyxdbv7o6ig4wo4xr7jymzzztytl5rd7rhfkoaveltsbylh.py, ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=128, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=8)
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0] Traceback (most recent call last):
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     result = self.fn(*self.args, **self.kwargs)
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 3464, in precompile_with_captured_stdout
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     choice.precompile()
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/select_algorithm.py", line 2388, in precompile
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self.bmreq.precompile()
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/autotune_process.py", line 714, in precompile
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     getattr(mod, self.kernel_name).precompile()
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 503, in precompile
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     self._make_launchers()
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]   File "/mnt/f/OpenASH2605/wsl_venv/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 664, in _make_launchers
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0]     raise RuntimeError(f"No valid triton configs. {type(exc).__name__}: {exc}")
+E1227 14:03:49.957000 497 torch/_inductor/select_algorithm.py:3541] [0/0] RuntimeError: No valid triton configs. OutOfMemoryError: out of resource: triton_mm Required: 196608 Hardware limit:101376 Reducing block sizes or `num_stages` may help.
+  current_out_size = out_base.storage().size()
+Autotune Choices Stats:
+{"num_choices": 17, "num_triton_choices": 16, "best_kernel": "triton_mm_17", "best_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=64, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4", "best_time": 8.679360389709473, "best_triton_pos": 0}
+AUTOTUNE mm(8192x8192, 8192x8192)
+strides: [8192, 1], [1, 8192]
+dtypes: torch.bfloat16, torch.bfloat16
+  triton_mm_17 8.6794 ms 100.0% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=64, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4
+  triton_mm_16 8.7542 ms 99.1% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4
+  triton_mm_15 8.9047 ms 97.5% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=128, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=2, num_warps=8
+  triton_mm_13 9.2078 ms 94.3% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=128, BLOCK_N=64, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4
+  triton_mm_14 9.3676 ms 92.7% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=128, BLOCK_N=64, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=8
+  triton_mm_9 9.5805 ms 90.6% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=64, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4
+  triton_mm_10 9.7516 ms 89.0% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=64, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=8
+  triton_mm_11 9.8816 ms 87.8% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=64, BLOCK_M=64, BLOCK_N=128, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=4
+  triton_mm_6 10.0987 ms 85.9% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=32, BLOCK_M=64, BLOCK_N=64, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=2, num_warps=4
+  triton_mm_7 10.5728 ms 82.1% ACC_TYPE='tl.float32', ALLOW_TF32=False, BLOCK_K=64, BLOCK_M=64, BLOCK_N=64, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=3, num_warps=8
+SingleProcess AUTOTUNE benchmarking takes 2.1276 seconds and 1.6805 seconds precompiling for 17 choices
+   torch.compile max-autotune TN            84.2 TF  (compile + measure 21 s)
+saved /mnt/f/nvuu_kit/ab/gemmvariants_locked425.json
+2026-12-27 14:04:07

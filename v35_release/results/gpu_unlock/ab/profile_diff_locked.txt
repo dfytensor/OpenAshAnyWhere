@@ -1,0 +1,55 @@
+per-step GPU kernel time: 289.9 ms in 2978 kernel launches | measured steady step time: 292.6 ms -> GPU busy 99%, idle (launch gaps / CPU) 1%
+=== by category (per step) ===
+     99.7 ms   34.4% of kernel time     354 calls  custom / Triton kernels (named)
+     89.2 ms   30.8% of kernel time     399 calls  tensor GEMM / conv (cuBLAS, cuDNN)
+     82.7 ms   28.5% of kernel time    2135 calls  elementwise / reduce / copy / index
+     11.6 ms    4.0% of kernel time      70 calls  norm / softmax / pooling (cuDNN-style)
+      6.7 ms    2.3% of kernel time      20 calls  optimizer (foreach / multi-tensor)
+=== top 45 kernels (per step) ===
+    25.99 ms     92 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nt_align8>(cutlass_80_tensorop_bf16_s1681
+    23.10 ms     20 calls  [custom / Triton ke]  chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+    19.58 ms     80 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_nn_align8>(cutlass_80_tensorop_bf16_s1681
+    13.84 ms     10 calls  [custom / Triton ke]  chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+    13.63 ms     10 calls  [custom / Triton ke]  chunk_bwd_kernel_dqkwg
+    12.06 ms     40 calls  [tensor GEMM / conv]  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_tn
+     9.31 ms     10 calls  [custom / Triton ke]  causal_conv1d_bwd_kernel
+     8.29 ms    132 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::
+     7.64 ms     32 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_bf16_s1681
+     7.54 ms     98 calls  [elementwise / redu]  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+     7.52 ms    260 calls  [elementwise / redu]  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:
+     7.33 ms     20 calls  [elementwise / redu]  void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<2u>
+     6.93 ms    268 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd
+     6.75 ms     20 calls  [custom / Triton ke]  causal_conv1d_fwd_kernel
+     6.23 ms     10 calls  [custom / Triton ke]  chunk_fwd_kernel_o
+     6.16 ms     20 calls  [tensor GEMM / conv]  ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_nn
+     6.16 ms     28 calls  [tensor GEMM / conv]  ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn
+     5.90 ms      9 calls  [optimizer (foreach]  void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::FusedOptimizerTenso
+     5.40 ms     20 calls  [custom / Triton ke]  recompute_w_u_fwd_kernel
+     5.30 ms     10 calls  [custom / Triton ke]  prepare_wy_repr_bwd_kernel
+     4.67 ms      8 calls  [elementwise / redu]  void at::native::indexFuncLargeIndex<float, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::Reduc
+     4.50 ms     10 calls  [norm / softmax / p]  layer_norm_gated_bwd_kernel
+     3.63 ms     32 calls  [elementwise / redu]  void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+     3.53 ms     29 calls  [elementwise / redu]  Memcpy DtoD (Device -> Device)
+     3.30 ms      1 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x256_32x3_tn_align2>(cutlass_80_tensorop_bf16_s16816ge
+     3.30 ms     21 calls  [norm / softmax / p]  layer_norm_bwd_kernel_row
+     3.22 ms      1 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_128x64_64x3_nn_align2>(cutlass_80_tensorop_bf16_s16816gem
+     3.18 ms      1 calls  [tensor GEMM / conv]  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_bf16_64x128_64x3_nt_align2>(cutlass_80_tensorop_bf16_s16816gem
+     3.00 ms     10 calls  [custom / Triton ke]  swiglu_fwdbwd_kernel
+     2.94 ms     81 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte
+     2.90 ms     13 calls  [elementwise / redu]  void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)
+     2.73 ms     16 calls  [elementwise / redu]  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+     2.58 ms     10 calls  [custom / Triton ke]  chunk_bwd_kernel_dv_local
+     2.54 ms     20 calls  [custom / Triton ke]  l2norm_bwd_kernel
+     2.51 ms     10 calls  [norm / softmax / p]  layer_norm_gated_fwd_kernel
+     2.19 ms     86 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte
+     2.04 ms      4 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte
+     2.04 ms      4 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::addcmul_cuda_kernel(at::TensorIteratorBase&, c10::Scalar c
+     1.86 ms     59 calls  [elementwise / redu]  void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+     1.59 ms     10 calls  [custom / Triton ke]  swiglu_fwd_kernel
+     1.59 ms      8 calls  [elementwise / redu]  void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<2> >(at::Ten
+     1.54 ms     20 calls  [custom / Triton ke]  l2norm_fwd_kernel
+     1.51 ms     25 calls  [elementwise / redu]  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(i
+     1.50 ms     41 calls  [elementwise / redu]  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_fun
+     1.46 ms      1 calls  [custom / Triton ke]  cross_entropy_bwd_kernel
+=== kernels with NEGATIVE per-step time (one-time work that landed in A only) ===
+    -0.10 ms      0 calls  Memcpy HtoD (Pageable -> Device)

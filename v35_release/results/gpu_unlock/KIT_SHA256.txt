@@ -50,3 +50,9 @@ a46f15aeb05211b3d613ac2a434b44fcd2adc8af5b091628177408c6ccc45e48          2292  
 b1da49dbb9be78f8b61c8fc6b298d72f16953bc10b9fff556746e5a950903f2f           642  scripts/ab_locked.sh
 758bbbd58c33385bcb495474add36e92a5a4678be18e9c268ab1591c10d367a7          8155  scripts/ab_compare.py
 a9da580cf56a7bc8ab18cf7fe264f39e1008d595286dc32d18d3034db470d59a          2104  scripts/gemm_bench.py
+1b1abbb10561a9146ebb6589a63b6fb1480e1ed42e0e21c17a66abffe857263c          2456  scripts/gemm_shapes.py
+e0f8b0eadba58264dee915d01c6c0f79e9abb11a393bed20fc061d8a312b6ad2          3668  scripts/gemm_variants.py
+703f947797618aac3666c0a20dfe59d1df064f1c193c9a8209e3dfea67310855           653  scripts/gemm_sustain.py
+80d69aa09386d189643a982ca8fbb24773cd299e703aa203f3c4e29a545516d3          2561  scripts/profile_step.py
+5f220855f8c5305bbe7d86eb17366a2197410322bafadea1f990011b1fc0ecac          3139  scripts/profile_diff.py
+bed515b1100541a420604cf1275272eaef581d267ce978380965e6e172ba1bba          3171  scripts/profile_delta.py
