@@ -1,0 +1,26 @@
+=== UFW-DS20 / UFW-DA20 Mechanical Verdict (data doubled again: 9 -> 18 shards, 10-layer backbone) ===
+DA10: step 416,353 / 416,353 | ppl 17.529 / 15.743 / 15.601 | recall +3.297 | BPB 1.2233 | done True | killed False
+DS10: step 416,353 / 416,353 | ppl 16.675 / 15.011 / 14.875 | recall +3.292 | BPB 1.2022 | done True | killed False
+DS20: step 832,731 / 832,731 | ppl 15.423 / 13.879 / 13.748 | recall +3.229 | BPB 1.1660 | done True | killed False
+DA20: step 832,731 / 832,731 | ppl 16.343 / 14.660 / 14.538 | recall +3.254 | BPB 1.1909 | done True | killed False
+
+Reference at 5.13B tokens: DS10 vs DA10 = -4.87% (three-length mean -4.73%), recall -0.005
+
+=== Readout (not a criterion): data effect on the PKM recipe, DS20 vs DS10 ===
+  ppl -7.50% / -7.54% / -7.58% (mean -7.54%) | recall -0.063 | BPB 1.2022 -> 1.1660 (-3.01%)
+  PKM L3: active_k 512/512 | ent 0.999/0.999 | max_row 0.0002 | out/h 0.2869
+  PKM L5: active_k 512/512 | ent 0.999/0.999 | max_row 0.0002 | out/h 0.2705
+  PKM L7: active_k 512/512 | ent 0.999/0.999 | max_row 0.0003 | out/h 0.2080
+  PKM L9: active_k 512/512 | ent 0.997/0.997 | max_row 0.0004 | out/h 0.1694
+
+=== Readout (not a criterion): data effect on the dense backbone, DA20 vs DA10 ===
+  ppl -6.76% (three-length mean -6.82%) | BPB 1.2233 -> 1.1909 (-2.65%)
+
+=== Criteria ===
+  Paired at 10.26B tokens: DS20 vs DA20 = -5.63% (three-length mean -5.46%), recall -0.025
+  DS20 vs DA20 at common full-eval steps (ppl@384): 25,000: +0.13% | 50,000: -0.51% | 75,000: -1.05% | 100,000: -1.38% | 125,000: -2.07% | 150,000: -2.34% | 175,000: -2.49% | 200,000: -3.19% | 225,000: -3.54% | 250,000: -3.73% | 275,000: -3.91% | 300,000: -4.07% | 325,000: -4.40% | 350,000: -4.50% | 375,000: -4.52% | 400,000: -4.58% | 425,000: -4.89% | 450,000: -4.80% | 475,000: -5.05% | 500,000: -5.30% | 525,000: -5.17% | 550,000: -5.29% | 575,000: -5.49% | 600,000: -5.58% | 625,000: -5.51% | 650,000: -5.38% | 675,000: -5.56% | 700,000: -5.69% | 725,000: -5.55% | 750,000: -5.60% | 775,000: -5.59% | 800,000: -5.58% | 825,000: -5.67% | 832,731: -5.63%
+  [1] Quality (d384 <= -2.0% & mean <= -1.5%): PASS (d384 -5.63%, mean -5.46%)
+  [2] Trend vs 5.13B tokens (-4.87% -> -5.63%, difference -0.75 pp): UNCHANGED (within +/-1.5 pp)
+
+OVERALL VERDICT: PASS (on-disk capacity still pays at 4x data)
+  BPB: DA20 1.1909 | DS20 1.1660 | (5.13B tokens: DA10 1.2233, DS10 1.2022) | MiniCPM5-1B-Base 1.0304
