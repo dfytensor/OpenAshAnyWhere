@@ -310,6 +310,20 @@ def main():
                 sched_origin = start_step                     # 接着训：学习率计划与数据顺序从这里重新开始，步号连续
                 log({'msg': 'continued', 'from_file': a.init_resume_from, 'origin_step': start_step, 'new_steps': a.steps,
                      'new_train_parts': train_parts})
+            elif 'sched_origin' in st:
+                sched_origin = int(st['sched_origin'])        # 续训自己：沿用接着训的起点（步号 / 学习率计划 / 数据顺序连续）
+            else:
+                # 旧版续训档没有 sched_origin（2027-01-01 修复前存的）：从本目录日志的 continued 记录恢复起点
+                lp = os.path.join(a.out, 'log.jsonl')
+                if os.path.exists(lp):
+                    for l_ in open(lp, encoding='utf-8'):
+                        try:
+                            r_ = json.loads(l_)
+                        except ValueError:
+                            continue
+                        if r_.get('msg') == 'continued' and 'origin_step' in r_:
+                            sched_origin = int(r_['origin_step'])
+                log({'msg': 'sched_origin_recovered', 'sched_origin': sched_origin})
             del st
             break
     if os.environ.get('UFW_DRY_RUN') == '1':          # 空跑：只验证参数、数据加载与哈希校验、模型构建（不碰 GPU）
@@ -394,7 +408,7 @@ def main():
             os.replace(rpath + '.sha', ppath + '.sha')
         tmp = rpath + '.tmp'
         st = {'model': {k: v.detach().to('cpu') for k, v in model.state_dict().items()}, 'opt': opt.state_dict(),
-              'step': step, 'args': vars(a)}
+              'step': step, 'sched_origin': sched_origin, 'args': vars(a)}
         if a.model == 'sest':
             tb = model.sest_table
             st['sest_table'] = (tb.weight.clone(), tb.exp_avg.clone(), tb.exp_avg_sq.clone(), tb.row_step.clone())
