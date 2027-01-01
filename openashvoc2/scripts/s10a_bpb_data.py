@@ -61,6 +61,10 @@ def load_tokenizer(name):
         from tokenizers import Tokenizer
         tok = Tokenizer.from_file(os.path.join(C.DATA, 'ext', 'minimind', 'hf_v2_tokenizer.json'))
         return (lambda t: tok.encode(t, add_special_tokens=False).ids), tok.get_vocab_size(), 'MiniMind2-V 官方分词器'
+    if name.startswith('exp:'):                       # 实验用的改道分词器（s13_exp_tokenizer.py），产物不变、只改尾部的编码路线
+        import s13_exp_tokenizer
+        obj, _ = s13_exp_tokenizer.load(name)
+        return obj.encode, obj.vocab_size, '实验改道 %s' % name
     obj, V, desc, _ = s05_evaluate.load_tokenizer(name)
     return obj.encode, V, desc
 
@@ -208,6 +212,10 @@ def load_decoder(name):
                  else os.path.join(C.DATA, 'ext', 'minimind', 'hf_v2_tokenizer.json'))
             tok = Tokenizer.from_file(p)
             return lambda i: tok.decode(i)
+        if name.startswith('exp:'):
+            import s13_exp_tokenizer
+            obj, _ = s13_exp_tokenizer.load(name)
+            return obj.decode
         obj, _, _, _ = s05_evaluate.load_tokenizer(name)
         return obj.decode
     except Exception:
