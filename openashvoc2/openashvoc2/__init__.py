@@ -6,7 +6,7 @@
     voc = load('u16_ml')                    # artifacts/u16_ml：65,536 个 id，全语言权重，12 个留出集全部超过 BPE o200k
     voc = load('u16_ml_dp')                 # artifacts/u16_ml_dp：同样 65,536 个 id 的 ghead 版——头部 = 同语料 BPE 的高频片 + 西里尔片，
                                              # 编码是整段文本上的全局 DP（不分词、不查尾部词典）；给 LM 训练用：1 亿 token 的 BPB 对照里
-                                             # 13 个评测集全部低于 BPE / o200k / cl100k（docs/04 §10A）。压缩率低于 u16_ml，编码是纯 Python
+                                             # 13 个评测集全部低于 BPE / o200k / cl100k（docs/04 §10A）。压缩率低于 u16_ml；编码有 C 扩展时约 10 M 字符/s
     voc = load('u16')                       # artifacts/u16：65,536 个 id，中文为主权重（中文混合比初代高 62%）
     ids = voc.encode('您好，Transformer 模型！')
     assert voc.decode(ids) == '您好，Transformer 模型！'

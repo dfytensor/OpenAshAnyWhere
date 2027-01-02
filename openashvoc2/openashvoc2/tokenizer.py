@@ -178,6 +178,8 @@ class OpenASHVoc2:
             self._gH = max(1, len(self._pieces))          # 与 s13_exp_tokenizer 的实验编码器同一口径：代价里的序号用 id、分母用 S+H
             self._grp = float(meta.get('rank_pen', 2.0))
             self._gcc = float(meta.get('char_cost', 2.5))
+            # C 扩展里的同一套 DP（逐个决策相同）；没有新版的 _fast 时为 None，走纯 Python
+            self._gtab = _fast.ghead_table(self._gpieces) if (_fast is not None and hasattr(_fast, 'ghead_table')) else None
         # Rust 单趟编码器（可选）：表只建一份在 Rust 侧（约 45 MB），_enc 仍是 _slow 路线的唯一来源
         self._rs = None if self.ghead else (self._build_rs(merges) if _rs is not None else None)
 
@@ -480,10 +482,19 @@ class OpenASHVoc2:
         """ghead 产物的编码：整段文本上的动态规划，不依赖分词单元边界。
         每个头部片 1 个 token，代价 1 + rank_pen * id / (S+H) —— 头部按常用程度排序，所以越常用的片越便宜；
         不在头部的字符走单字兜底（2–3 个数位码），代价 char_cost。头部里的单字永远比兜底省，不走兜底。
-        片长上限 meta.max_piece。纯 Python 实现（实验用，约 0.3–0.5 M 字符/s）。"""
+        片长上限 meta.max_piece。有 C 扩展时走 _fast.ghead_dp（结果相同，快循环不持有 GIL），没有就是纯 Python（约 0.9 M 字符/s）。"""
         n = len(text)
         if n == 0:
             return []
+        tab = self._gtab
+        if tab is not None:                                # C 版：结果与下面的纯 Python 版逐 id 相同，快循环不持有 GIL
+            out = []
+            for v in _fast.ghead_dp(text, tab, self._gH, self._gmp, self._gcc, self._grp):
+                if v >= 0:
+                    out.append(v)
+                else:
+                    self._char(text[-v - 1], out)
+            return out
         pieces, get = self._gpieces, self._gpieces.get
         pre = self._gpre
         H, maxp, char_cost, rank_pen = self._gH, self._gmp, self._gcc, self._grp
@@ -590,11 +601,14 @@ class OpenASHVoc2:
         state['_word_cache'] = {}
         state['_ucache'] = {}
         state['_rs'] = None                 # Rust 对象不能 pickle；反 pickle 时重建
+        state['_gtab'] = None               # ghead 的 C 表（capsule）也不能 pickle；反 pickle 时重建
         return state
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         self._rs = None if getattr(self, 'ghead', False) else (self._build_rs() if _rs is not None else None)
+        if getattr(self, 'ghead', False) and getattr(self, '_gpieces', None) is not None:
+            self._gtab = _fast.ghead_table(self._gpieces) if (_fast is not None and hasattr(_fast, 'ghead_table')) else None
 
 
 class IncrementalDecoder:

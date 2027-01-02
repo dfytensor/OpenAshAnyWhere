@@ -11,6 +11,9 @@
  *       冷区词典查找的二分 + 按字节核对（tokenizer._cold），哈希 h 仍由 Python 的 h64 算
  *   decode(ids, pieces, tailb, off, S, H, a, b, N)
  *       与 tokenizer.OpenASHVoc2.decode 等价的状态机，输出按 UTF-8 字节累积后一次解码
+ *   ghead_table(pieces) / ghead_dp(text, table, H, max_piece, char_cost, rank_pen)
+ *       ghead 产物（meta.encode = "ghead"）的整段文本全局 DP，与 tokenizer._encode_global 的纯 Python 版逐个决策相同；
+ *       返回片 id，兜底字符用 -(i+1) 表示，由 Python 侧调用 _char
  *
  * 没有这个扩展时包会自动退回纯 Python（结果完全相同）。编译：scripts/build_fast.py。
  */
@@ -18,6 +21,7 @@
 #include <Python.h>
 #include <stdint.h>
 #include <string.h>
+#include <float.h>
 
 /* ------------------------------------------------------------------ 小工具 */
 
@@ -635,6 +639,283 @@ fail:
     return NULL;
 }
 
+/* ------------------------------------------------------------------ 6. ghead 全局 DP */
+
+/* ghead 产物的编码表（见 tokenizer._encode_global）：片 = 头部里 1..max_piece 字符的词条。
+ *   片哈希表：开放寻址（线性探测），键是"码点序列的 FNV-1a 32 位哈希"，命中后按码点逐个核对，所以不会有碰撞误判；
+ *   两张布隆位图：word（是片）/ pre（是某个片的真前缀），让内层循环在没有片的地方提前停下。
+ * 全部只读，建好之后可以在多个线程里同时用。 */
+typedef struct {
+    int32_t nb, nb_mask;
+    int np;
+    uint32_t wmask, pmask;
+    uint8_t *word, *pre;      /* 位图 */
+    int32_t *slot;            /* nb 个槽：片序号或 -1 */
+    uint32_t *h;              /* 每个片的哈希 */
+    int32_t *pid;             /* 每个片的 id */
+    int32_t *off;             /* np + 1 */
+    Py_UCS4 *cps;             /* 所有片的码点串接 */
+} GTable;
+
+#define GT_FNV_OFFS 2166136261u
+#define GT_FNV_PRIME 16777619u
+
+static void
+gt_free(PyObject *capsule)                    /* PyCapsule_Destructor：参数是 capsule 对象本身 */
+{
+    GTable *t = (GTable *)PyCapsule_GetPointer(capsule, "openashvoc2._fast.gtable");
+    if (!t) {
+        PyErr_Clear();
+        return;
+    }
+    PyMem_Free(t->word);
+    PyMem_Free(t->pre);
+    PyMem_Free(t->slot);
+    PyMem_Free(t->h);
+    PyMem_Free(t->pid);
+    PyMem_Free(t->off);
+    PyMem_Free(t->cps);
+    PyMem_Free(t);
+}
+
+static inline void
+gt_set(uint8_t *bits, uint32_t idx)
+{
+    bits[idx >> 3] |= (uint8_t)(1u << (idx & 7));
+}
+
+static inline int
+gt_test(const uint8_t *bits, uint32_t idx)
+{
+    return (bits[idx >> 3] >> (idx & 7)) & 1;
+}
+
+/* ghead_table(pieces) -> capsule。pieces: {片: id}。 */
+static PyObject *
+fast_ghead_table(PyObject *self, PyObject *args)
+{
+    PyObject *pieces;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "O", &pieces))
+        return NULL;
+    if (!PyDict_Check(pieces)) {
+        PyErr_SetString(PyExc_TypeError, "ghead_table(pieces: dict)");
+        return NULL;
+    }
+    Py_ssize_t np = PyDict_GET_SIZE(pieces);
+    GTable *t = (GTable *)PyMem_Calloc(1, sizeof(GTable));
+    if (!t)
+        return PyErr_NoMemory();
+    int32_t nb = 1024;
+    while (nb < 2 * (np + 1))
+        nb <<= 1;
+    t->nb = nb;
+    t->nb_mask = nb - 1;
+    t->np = (int32_t)np;
+    t->wmask = (1u << 24) - 1;
+    t->pmask = (1u << 23) - 1;
+    t->word = (uint8_t *)PyMem_Calloc(1 << 21, 1);
+    t->pre = (uint8_t *)PyMem_Calloc(1 << 20, 1);
+    t->slot = (int32_t *)PyMem_Malloc((size_t)nb * sizeof(int32_t));
+    t->h = (uint32_t *)PyMem_Malloc((size_t)(np + 1) * sizeof(uint32_t));
+    t->pid = (int32_t *)PyMem_Malloc((size_t)(np + 1) * sizeof(int32_t));
+    t->off = (int32_t *)PyMem_Malloc((size_t)(np + 2) * sizeof(int32_t));
+    if (!t->word || !t->pre || !t->slot || !t->h || !t->pid || !t->off) {
+        gt_free(t);
+        return PyErr_NoMemory();
+    }
+    for (int32_t i = 0; i < nb; i++)
+        t->slot[i] = -1;
+    Py_ssize_t total = 0, pos = 0, idx = 0;
+    PyObject *key, *val;
+    t->off[0] = 0;
+    while (PyDict_Next(pieces, &pos, &key, &val)) {   /* 第一遍：总码点数 */
+        if (!PyUnicode_Check(key) || !PyLong_Check(val)) {
+            gt_free(t);
+            PyErr_SetString(PyExc_TypeError, "ghead_table: pieces must map str -> int");
+            return NULL;
+        }
+        total += PyUnicode_GET_LENGTH(key);
+    }
+    t->cps = (Py_UCS4 *)PyMem_Malloc((size_t)(total + 1) * sizeof(Py_UCS4));
+    if (!t->cps) {
+        gt_free(t);
+        return PyErr_NoMemory();
+    }
+    pos = 0;
+    while (PyDict_Next(pieces, &pos, &key, &val)) {
+        Py_ssize_t len = PyUnicode_GET_LENGTH(key);
+        int kind = PyUnicode_KIND(key);
+        const void *data = PyUnicode_DATA(key);
+        int32_t base = t->off[idx];
+        uint32_t h = GT_FNV_OFFS;
+        for (Py_ssize_t k = 0; k < len; k++) {
+            Py_UCS4 c = PyUnicode_READ(kind, data, k);
+            t->cps[base + (int32_t)k] = c;
+            h = (h ^ c) * GT_FNV_PRIME;
+            if (k + 1 < len)
+                gt_set(t->pre, h & t->pmask);      /* 真前缀 */
+        }
+        long id = PyLong_AsLong(val);
+        if (id < 0 || id > INT32_MAX) {
+            gt_free(t);
+            PyErr_SetString(PyExc_ValueError, "ghead_table: piece id out of range");
+            return NULL;
+        }
+        t->h[idx] = h;
+        t->pid[idx] = (int32_t)id;
+        gt_set(t->word, h & t->wmask);
+        int32_t s = (int32_t)(h & (uint32_t)t->nb_mask);
+        while (t->slot[s] >= 0)
+            s = (s + 1) & t->nb_mask;
+        t->slot[s] = (int32_t)idx;
+        idx++;
+        t->off[idx] = t->off[idx - 1] + (int32_t)len;
+    }
+    return PyCapsule_New(t, "openashvoc2._fast.gtable", gt_free);
+}
+
+static inline int32_t
+gt_lookup(const GTable *t, const Py_UCS4 *s, int32_t len, uint32_t h)
+{
+    int32_t i = (int32_t)(h & (uint32_t)t->nb_mask);
+    while (t->slot[i] >= 0) {
+        int32_t p = t->slot[i];
+        if (t->h[p] == h && t->off[p + 1] - t->off[p] == len) {
+            const Py_UCS4 *q = t->cps + t->off[p];
+            int32_t k = 0;
+            while (k < len && q[k] == s[k])
+                k++;
+            if (k == len)
+                return t->pid[p];
+        }
+        i = (i + 1) & t->nb_mask;
+    }
+    return -1;
+}
+
+/* ghead_dp(text, table, H, max_piece, char_cost, rank_pen) -> list[int]
+ * 与 tokenizer._encode_global 的纯 Python 版逐个决策相同（同样的代价式、同样的遍历顺序、同样的小于号）：
+ * 每个片 1 个 token，代价 1 + rank_pen * id / H；不在头部的字符走兜底，代价 char_cost。
+ * 返回值里 >= 0 是片 id，-(i+1) 表示"下标 i 的字符走兜底"（由 Python 侧调用 _char）。 */
+static PyObject *
+fast_ghead_dp(PyObject *self, PyObject *args)
+{
+    PyObject *text, *cap;
+    double char_cost, rank_pen;
+    long H, max_piece;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "OOlldd", &text, &cap, &H, &max_piece, &char_cost, &rank_pen))
+        return NULL;
+    if (!PyUnicode_Check(text)) {
+        PyErr_SetString(PyExc_TypeError, "ghead_dp(text: str, table, H, max_piece, char_cost, rank_pen)");
+        return NULL;
+    }
+    GTable *t = (GTable *)PyCapsule_GetPointer(cap, "openashvoc2._fast.gtable");
+    if (!t)
+        return NULL;
+    Py_ssize_t n = PyUnicode_GET_LENGTH(text);
+    PyObject *out = PyList_New(0);
+    if (!out)
+        return NULL;
+    if (n == 0)
+        return out;
+    int kind = PyUnicode_KIND(text);
+    const void *data = PyUnicode_DATA(text);
+    double Hd = (double)H, rpd = rank_pen, cc = char_cost, INF = (double)DBL_MAX;
+    int32_t ni = (int32_t)n, mp = (int32_t)max_piece;
+    Py_UCS4 *s = (Py_UCS4 *)PyMem_Malloc((size_t)n * sizeof(Py_UCS4));
+    double *best = (double *)PyMem_Malloc((size_t)(n + 1) * sizeof(double));
+    int32_t *back = (int32_t *)PyMem_Malloc((size_t)(n + 1) * sizeof(int32_t));
+    int32_t *bid = (int32_t *)PyMem_Malloc((size_t)(n + 1) * sizeof(int32_t));
+    if (!s || !best || !back || !bid) {
+        PyMem_Free(s);
+        PyMem_Free(best);
+        PyMem_Free(back);
+        PyMem_Free(bid);
+        Py_DECREF(out);
+        return PyErr_NoMemory();
+    }
+    for (Py_ssize_t i = 0; i < n; i++)
+        s[i] = PyUnicode_READ(kind, data, i);
+    int32_t *rev = (int32_t *)PyMem_Malloc((size_t)(ni > 0 ? ni : 1) * sizeof(int32_t));
+    int32_t m = 0;
+    if (!rev) {
+        PyMem_Free(s);
+        PyMem_Free(best);
+        PyMem_Free(back);
+        PyMem_Free(bid);
+        Py_DECREF(out);
+        return PyErr_NoMemory();
+    }
+    Py_BEGIN_ALLOW_THREADS
+    for (int32_t j = 0; j <= ni; j++) {
+        best[j] = INF;
+        bid[j] = -1;
+    }
+    best[0] = 0.0;
+    for (int32_t i = 0; i < ni; i++) {
+        double bi = best[i];
+        if (bi == INF)
+            continue;
+        uint32_t h1 = GT_FNV_OFFS;
+        h1 = (h1 ^ s[i]) * GT_FNV_PRIME;
+        int32_t one = (gt_test(t->word, h1 & t->wmask)) ? gt_lookup(t, s + i, 1, h1) : -1;
+        int32_t end = (ni - i <= mp) ? ni : i + mp;
+        uint32_t h = GT_FNV_OFFS;
+        for (int32_t j = i + 1; j <= end; j++) {
+            h = (h ^ s[j - 1]) * GT_FNV_PRIME;
+            if (gt_test(t->word, h & t->wmask)) {
+                int32_t k = gt_lookup(t, s + i, j - i, h);
+                if (k >= 0) {
+                    double c = bi + 1.0 + (rpd * (double)k) / Hd;
+                    if (c < best[j]) {
+                        best[j] = c;
+                        back[j] = i;
+                        bid[j] = k;
+                    }
+                }
+            }
+            if (!gt_test(t->pre, h & t->pmask))
+                break;                          /* 没有任何片以 text[i:j] 为前缀：再长也不可能有片 */
+        }
+        if (one < 0) {                          /* 不在头部的字符才走兜底 */
+            double c = bi + cc;
+            if (c < best[i + 1]) {
+                best[i + 1] = c;
+                back[i + 1] = i;
+                bid[i + 1] = -1;
+            }
+        }
+    }
+    /* 回溯：倒着写进临时数组（下标 0 是最后一个 token） */
+    for (int32_t j = ni; j > 0; j = back[j]) {
+        int32_t i = back[j];
+        rev[m++] = (bid[j] >= 0) ? bid[j] : -(i + 1);
+    }
+    Py_END_ALLOW_THREADS
+    int ok = 1;
+    for (int32_t k = m - 1; k >= 0; k--) {
+        PyObject *v = PyLong_FromLong(rev[k]);
+        if (!v || PyList_Append(out, v) != 0) {
+            Py_XDECREF(v);
+            ok = 0;
+            break;
+        }
+        Py_DECREF(v);
+    }
+    PyMem_Free(rev);
+    PyMem_Free(s);
+    PyMem_Free(best);
+    PyMem_Free(back);
+    PyMem_Free(bid);
+    if (!ok) {
+        Py_DECREF(out);
+        return NULL;
+    }
+    return out;
+}
+
 static PyMethodDef fast_methods[] = {
     {"merge", fast_merge, METH_VARARGS,
      "merge(toks, tok_id, first_child, child_tok, child_node, phrases, max_n, max_ws) -> list of units"},
@@ -643,6 +924,9 @@ static PyMethodDef fast_methods[] = {
     {"map_ids", fast_map_ids, METH_VARARGS, "map_ids(units, enc, ucache, slow) -> ids"},
     {"cold_lookup", fast_cold_lookup, METH_VARARGS, "cold_lookup(h, s, hashes, hidx, off, tailb) -> tail index or -1"},
     {"decode", fast_decode, METH_VARARGS, "decode(ids, pieces, tailb, off, S, H, a, b, N) -> str"},
+    {"ghead_table", fast_ghead_table, METH_VARARGS, "ghead_table(pieces) -> capsule"},
+    {"ghead_dp", fast_ghead_dp, METH_VARARGS,
+     "ghead_dp(text, table, H, max_piece, char_cost, rank_pen) -> list[int]: piece ids, or -(i+1) for a fallback character"},
     {NULL, NULL, 0, NULL}
 };
 

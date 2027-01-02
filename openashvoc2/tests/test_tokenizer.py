@@ -202,6 +202,18 @@ def main():
         check('回灌 %r' % t[:20], v2.decode(ee) == t and all(0 <= i < v2.vocab_size for i in ee))
     pv = pickle.loads(pickle.dumps(v2))
     check('pickle 往返后仍走全局 DP、不建 Rust 编码器', pv.encode('abc') == e2 and pv._rs is None)
+    try:
+        from openashvoc2 import _fast as _F
+        has_c = _F is not None and hasattr(_F, 'ghead_table')
+    except ImportError:
+        has_c = False
+    check('有 C 扩展时 ghead 产物建了 C 表', (v2._gtab is not None) == has_c, 'gtab=%s' % (v2._gtab is not None))
+    if has_c:
+        v2._gtab = None                                  # 临时切到纯 Python 路径
+        py = [v2.encode(t) for t in ['abc', '閃𠀀', ' ab閃 λ𠀀', 'abab' * 13, 'cab ab']]
+        v2._gtab = _F.ghead_table(v2._gpieces)
+        c = [v2.encode(t) for t in ['abc', '閃𠀀', ' ab閃 λ𠀀', 'abab' * 13, 'cab ab']]
+        check('C 扩展的 ghead DP 与纯 Python 逐 id 相同', py == c)
     hp = os.path.join(C.DATA, 'bpb', 'heads', '_mini_ghead_mini.json')
     try:
         os.makedirs(os.path.dirname(hp), exist_ok=True)

@@ -48,7 +48,7 @@ def build_windows():
     os.makedirs(tmp, exist_ok=True)
     obj = os.path.join(tmp, '_fast.obj')
     # 整条命令行作为一个字符串交给 cmd.exe（/s /c "..."），否则 subprocess 会把里面的引号转义成 \" ，cmd 不认
-    cmdline = ('cmd.exe /d /s /c "call "%s" >nul && cl /nologo /LD /O2 /MD /utf-8 /W3 /I"%s" /Fo"%s" /Fe"%s" "%s" /link /LIBPATH:"%s" %s"'
+    cmdline = ('cmd.exe /d /s /c "call "%s" >nul && cl /nologo /LD /O2 /fp:precise /MD /utf-8 /W3 /I"%s" /Fo"%s" /Fe"%s" "%s" /link /LIBPATH:"%s" %s"'
                % (vcvars, include, obj, OUT, SRC, libdir, lib))
     print(cmdline)
     r = subprocess.run(cmdline, cwd=tmp)
@@ -62,7 +62,8 @@ def build_windows():
 def build_posix():
     cc = os.environ.get('CC', 'cc')
     include = sysconfig.get_paths()['include']
-    r = subprocess.run([cc, '-shared', '-fPIC', '-O2', '-fvisibility=hidden', '-I', include, SRC, '-o', OUT])
+    # -ffp-contract=off：ghead_dp 的代价计算要与纯 Python 版逐位相同（不做 FMA 融合）
+    r = subprocess.run([cc, '-shared', '-fPIC', '-O2', '-ffp-contract=off', '-fvisibility=hidden', '-I', include, SRC, '-o', OUT])
     if r.returncode != 0:
         raise SystemExit('%s 失败（exit %d）' % (cc, r.returncode))
     return OUT
