@@ -1,0 +1,234 @@
+﻿--- minidumps present ---
+100126-8031-01.dmp  2026/10/1 3:53:34  7290356 bytes
+101526-7984-01.dmp  2026/10/15 22:57:39  8788634 bytes
+122026-8093-01.dmp  2026/12/20 14:50:21  7469741 bytes
+010127-7859-01.dmp  2027/1/1 18:48:26  7286109 bytes
+010227-7765-01.dmp  2027/1/2 9:53:00  6353417 bytes
+--- triage parse ---
+====================================================================================================
+file 100126-8031-01.dmp
+BugCheck 119 params ['a000', 'ffffe407dbcaa000', '9', 'a']
+RSP ffffbb8d55bb7528 RIP fffff803dc6f6430
+modules 238  unnamed 0  overlapping 0
+RIP in: ntoskrnl.exe +0x4f6430  ~ nt!KeBugCheckEx+0x0
+stack hits: 20
+  [rsp+0000] watchdog.sys     +0x1316   
+  [rsp+0060] dxgmms2.sys      +0x33894  
+  [rsp+0090] dxgmms2.sys      +0x53644  
+  [rsp+00d0] nvlddmkm.sys     +0x1917d19
+  [rsp+00f8] nvlddmkm.sys     +0x1917c5e
+  [rsp+0130] dxgkrnl.sys      +0x24a75  
+  [rsp+0240] dxgkrnl.sys      +0x60000  
+  [rsp+0260] dxgmms2.sys      +0xaed00  
+  [rsp+0270] dxgmms2.sys      +0x4bfbb  
+  [rsp+02b0] dxgmms2.sys      +0xa61c7  
+  [rsp+0300] dxgmms2.sys      +0xaebf6  
+  [rsp+0390] dxgmms2.sys      +0x116bf8 
+  [rsp+0460] dxgmms2.sys      +0x2405d  
+  [rsp+0520] dxgmms2.sys      +0x36261  
+  [rsp+0570] dxgmms2.sys      +0xaf5b2  
+  [rsp+05c0] dxgmms2.sys      +0xa63d1  
+  [rsp+05d8] dxgmms2.sys      +0xa62f0  
+  [rsp+0600] ntoskrnl.exe     +0x481afa   ~ nt!PsGetCurrentThreadStackBase+0x57a
+  [rsp+0650] ntoskrnl.exe     +0x69ef84   ~ nt!KeSaveStateForHibernate+0x1084
+  [rsp+0668] ntoskrnl.exe     +0x481aa0   ~ nt!PsGetCurrentThreadStackBase+0x520
+non-nt/hal modules referenced on stack: ['dxgkrnl.sys', 'dxgmms2.sys', 'nvlddmkm.sys', 'watchdog.sys']
+ascii runs in ProcessOffset block: ['System']
+.exe names on crashing thread stack: []
+====================================================================================================
+file 101526-7984-01.dmp
+BugCheck 119 params ['a000', 'ffffd3035dd30000', '4efc', '4efd']
+RSP ffffac0ffd7bf528 RIP fffff806806f6430
+modules 240  unnamed 0  overlapping 0
+RIP in: ntoskrnl.exe +0x4f6430  ~ nt!KeBugCheckEx+0x0
+stack hits: 20
+  [rsp+0000] watchdog.sys     +0x1316   
+  [rsp+0060] dxgmms2.sys      +0x33894  
+  [rsp+0090] dxgmms2.sys      +0x53644  
+  [rsp+00d0] nvlddmkm.sys     +0x1917d19
+  [rsp+00f8] nvlddmkm.sys     +0x1917c5e
+  [rsp+0130] dxgkrnl.sys      +0x24a75  
+  [rsp+0240] dxgkrnl.sys      +0x60000  
+  [rsp+0260] dxgmms2.sys      +0xaed00  
+  [rsp+0270] dxgmms2.sys      +0x4bfbb  
+  [rsp+02b0] dxgmms2.sys      +0xa61c7  
+  [rsp+0300] dxgmms2.sys      +0xaebf6  
+  [rsp+0390] dxgmms2.sys      +0x116bf8 
+  [rsp+0460] dxgmms2.sys      +0x2405d  
+  [rsp+0520] dxgmms2.sys      +0x36261  
+  [rsp+0570] dxgmms2.sys      +0xaf5b2  
+  [rsp+05c0] dxgmms2.sys      +0xa63d1  
+  [rsp+05d8] dxgmms2.sys      +0xa62f0  
+  [rsp+0600] ntoskrnl.exe     +0x481afa   ~ nt!PsGetCurrentThreadStackBase+0x57a
+  [rsp+0650] ntoskrnl.exe     +0x69ef84   ~ nt!KeSaveStateForHibernate+0x1084
+  [rsp+0668] ntoskrnl.exe     +0x481aa0   ~ nt!PsGetCurrentThreadStackBase+0x520
+non-nt/hal modules referenced on stack: ['dxgkrnl.sys', 'dxgmms2.sys', 'nvlddmkm.sys', 'watchdog.sys']
+ascii runs in ProcessOffset block: ['System']
+.exe names on crashing thread stack: []
+====================================================================================================
+file 122026-8093-01.dmp
+BugCheck 12b params ['ffffffffc00002c4', 'de9', '209645e5a60', 'ffffdc812bbac000']
+RSP fffff1045e7ae878 RIP fffff802e60f6430
+modules 232  unnamed 0  overlapping 0
+RIP in: ntoskrnl.exe +0x4f6430  ~ nt!KeBugCheckEx+0x0
+stack hits: 44
+  [rsp+0000] ntoskrnl.exe     +0x5fe0b5   ~ nt!SeSetSecurityAttributesTokenEx+0x3095
+  [rsp+0050] ntoskrnl.exe     +0x6ca561   ~ nt!strncpy+0x16d01
+  [rsp+00b0] ntoskrnl.exe     +0x329829   ~ nt!KeStackAttachProcess+0x739
+  [rsp+0120] ntoskrnl.exe     +0x32950a   ~ nt!KeStackAttachProcess+0x41a
+  [rsp+01e0] ntoskrnl.exe     +0x328ed1   ~ nt!RtlWalkFrameChain+0xa51
+  [rsp+0240] ntoskrnl.exe     +0x3282b2   ~ nt!KeExpandKernelStackAndCalloutEx+0x232
+  [rsp+0250] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0280] ntoskrnl.exe     +0x328acb   ~ nt!RtlWalkFrameChain+0x64b
+  [rsp+02b0] ntoskrnl.exe     +0x328167   ~ nt!KeExpandKernelStackAndCalloutEx+0xe7
+  [rsp+0320] ntoskrnl.exe     +0x32809d   ~ nt!KeExpandKernelStackAndCalloutEx+0x1d
+  [rsp+0328] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0360] ntoskrnl.exe     +0x32905f   ~ nt!RtlWalkFrameChain+0xbdf
+  [rsp+0430] ntoskrnl.exe     +0x25cf30   ~ nt!MmMapLockedPagesSpecifyCache+0x1de0
+  [rsp+0440] ntoskrnl.exe     +0x29cee2   ~ nt!CcSetDirtyPinnedData+0x1d12
+  [rsp+0480] ntoskrnl.exe     +0x25b139   ~ nt!KeResetEvent+0xc9
+  [rsp+04b0] ntoskrnl.exe     +0x2596f0   ~ nt!KeQueryActiveProcessorCountEx+0x700
+  [rsp+0530] ntoskrnl.exe     +0x317973   ~ nt!PsGetCurrentServerSilo+0x11e3
+  [rsp+0570] ntoskrnl.exe     +0x3132aa   ~ nt!MmProtectMdlSystemAddress+0x3f5a
+  [rsp+05f0] ntoskrnl.exe     +0x312d2e   ~ nt!MmProtectMdlSystemAddress+0x39de
+  [rsp+0640] ntoskrnl.exe     +0x311e15   ~ nt!MmProtectMdlSystemAddress+0x2ac5
+  [rsp+0740] ntoskrnl.exe     +0x2402e2   ~ nt!ExReleaseSpinLockSharedFromDpcLevel+0x842
+  [rsp+0780] ntoskrnl.exe     +0x26d931   ~ nt!KeQueryUnbiasedInterruptTimePrecise+0x8921
+  [rsp+08b0] ntoskrnl.exe     +0x9fbc09   ~ nt!PsGetThreadSessionId+0x489
+  [rsp+08c0] ntoskrnl.exe     +0x3525b5   ~ nt!KeIsEqualAffinityEx+0x1275
+  [rsp+0960] ntoskrnl.exe     +0x9fba0b   ~ nt!PsGetThreadSessionId+0x28b
+  [rsp+09d0] ntoskrnl.exe     +0x24c2ec   ~ nt!KeReleaseGuardedMutex+0x158c
+  [rsp+0a50] ntoskrnl.exe     +0x41b0f5   ~ nt!IoGetStackLimits+0xb75
+  [rsp+0a90] ntoskrnl.exe     +0x41aeca   ~ nt!IoGetStackLimits+0x94a
+  [rsp+0b10] ntoskrnl.exe     +0xa03847   ~ nt!FsRtlOplockIsSharedRequest+0x19a7
+  [rsp+0ba0] ntoskrnl.exe     +0x26d931   ~ nt!KeQueryUnbiasedInterruptTimePrecise+0x8921
+  [rsp+0d20] Vid.sys          +0xab0cc  
+  [rsp+0f00] Vid.sys          +0xaab23  
+  [rsp+0f50] ntoskrnl.exe     +0x249d74   ~ nt!ExReleaseFastMutexUnsafe+0x504
+  [rsp+0fb0] ntoskrnl.exe     +0x2dd464   ~ nt!KeSetActualBasePriorityThread+0x164
+  [rsp+0ff0] Vid.sys          +0xaa8c4  
+  [rsp+1070] Vid.sys          +0x263b8  
+  [rsp+1120] ntoskrnl.exe     +0x2cb946   ~ nt!ExReleasePushLockSharedEx+0xa6
+  [rsp+1160] winhvr.sys       +0xb297   
+  [rsp+1190] Vid.sys          +0x42bb   
+  [rsp+11c0] Vid.sys          +0x2daf0  
+  [rsp+12b0] ntoskrnl.exe     +0x481afa   ~ nt!PsGetCurrentThreadStackBase+0x57a
+  [rsp+12c0] Vid.sys          +0x2d900  
+  [rsp+1300] ntoskrnl.exe     +0x69ef84   ~ nt!KeSaveStateForHibernate+0x1084
+  [rsp+1318] ntoskrnl.exe     +0x481aa0   ~ nt!PsGetCurrentThreadStackBase+0x520
+non-nt/hal modules referenced on stack: ['Vid.sys', 'winhvr.sys']
+ascii runs in ProcessOffset block: ['MemCompression']
+UTF-16 "MemCompression" at file offset 1cebc
+.exe names on crashing thread stack: []
+====================================================================================================
+file 010127-7859-01.dmp
+BugCheck 12b params ['ffffffffc00002c4', 'd8a', '1b593836940', 'ffffe1018ee2f000']
+RSP fffff4820b536878 RIP fffff8037f6f6430
+modules 235  unnamed 0  overlapping 0
+RIP in: ntoskrnl.exe +0x4f6430  ~ nt!KeBugCheckEx+0x0
+stack hits: 45
+  [rsp+0000] ntoskrnl.exe     +0x5fe0b5   ~ nt!SeSetSecurityAttributesTokenEx+0x3095
+  [rsp+0050] ntoskrnl.exe     +0x6ca561   ~ nt!strncpy+0x16d01
+  [rsp+00b0] ntoskrnl.exe     +0x329829   ~ nt!KeStackAttachProcess+0x739
+  [rsp+0120] ntoskrnl.exe     +0x32950a   ~ nt!KeStackAttachProcess+0x41a
+  [rsp+01e0] ntoskrnl.exe     +0x328ed1   ~ nt!RtlWalkFrameChain+0xa51
+  [rsp+0240] ntoskrnl.exe     +0x3282b2   ~ nt!KeExpandKernelStackAndCalloutEx+0x232
+  [rsp+0250] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0280] ntoskrnl.exe     +0x328acb   ~ nt!RtlWalkFrameChain+0x64b
+  [rsp+02b0] ntoskrnl.exe     +0x328167   ~ nt!KeExpandKernelStackAndCalloutEx+0xe7
+  [rsp+0320] ntoskrnl.exe     +0x32809d   ~ nt!KeExpandKernelStackAndCalloutEx+0x1d
+  [rsp+0328] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0360] ntoskrnl.exe     +0x32905f   ~ nt!RtlWalkFrameChain+0xbdf
+  [rsp+0430] ntoskrnl.exe     +0x25cf30   ~ nt!MmMapLockedPagesSpecifyCache+0x1de0
+  [rsp+0440] ntoskrnl.exe     +0x29cee2   ~ nt!CcSetDirtyPinnedData+0x1d12
+  [rsp+0480] ntoskrnl.exe     +0x25b139   ~ nt!KeResetEvent+0xc9
+  [rsp+04b0] ntoskrnl.exe     +0x2596f0   ~ nt!KeQueryActiveProcessorCountEx+0x700
+  [rsp+0530] ntoskrnl.exe     +0x317973   ~ nt!PsGetCurrentServerSilo+0x11e3
+  [rsp+0570] ntoskrnl.exe     +0x3132aa   ~ nt!MmProtectMdlSystemAddress+0x3f5a
+  [rsp+05f0] ntoskrnl.exe     +0x312d2e   ~ nt!MmProtectMdlSystemAddress+0x39de
+  [rsp+0640] ntoskrnl.exe     +0x311e15   ~ nt!MmProtectMdlSystemAddress+0x2ac5
+  [rsp+0740] ntoskrnl.exe     +0x2402e2   ~ nt!ExReleaseSpinLockSharedFromDpcLevel+0x842
+  [rsp+0770] ntoskrnl.exe     +0x24c40d   ~ nt!HalSendSoftwareInterrupt+0xfd
+  [rsp+08b0] ntoskrnl.exe     +0x9fbc09   ~ nt!PsGetThreadSessionId+0x489
+  [rsp+08c0] ntoskrnl.exe     +0x3525b5   ~ nt!KeIsEqualAffinityEx+0x1275
+  [rsp+0960] ntoskrnl.exe     +0x9fba0b   ~ nt!PsGetThreadSessionId+0x28b
+  [rsp+0a50] ntoskrnl.exe     +0x41b0f5   ~ nt!IoGetStackLimits+0xb75
+  [rsp+0a90] ntoskrnl.exe     +0x41aeca   ~ nt!IoGetStackLimits+0x94a
+  [rsp+0b10] ntoskrnl.exe     +0xa03847   ~ nt!FsRtlOplockIsSharedRequest+0x19a7
+  [rsp+0ba0] ntoskrnl.exe     +0x26d931   ~ nt!KeQueryUnbiasedInterruptTimePrecise+0x8921
+  [rsp+0d20] Vid.sys          +0xab0cc  
+  [rsp+0d50] ntoskrnl.exe     +0x6a3c71   ~ nt!KeSaveStateForHibernate+0x5d71
+  [rsp+0e10] ntoskrnl.exe     +0xfd0ec0   ~ nt!IoStatisticsLock+0x2600
+  [rsp+0f00] Vid.sys          +0xaab23  
+  [rsp+0f50] ntoskrnl.exe     +0x249d74   ~ nt!ExReleaseFastMutexUnsafe+0x504
+  [rsp+0fb0] ntoskrnl.exe     +0x2dd464   ~ nt!KeSetActualBasePriorityThread+0x164
+  [rsp+0ff0] Vid.sys          +0xaa8c4  
+  [rsp+1070] Vid.sys          +0x263b8  
+  [rsp+1120] ntoskrnl.exe     +0x2cb946   ~ nt!ExReleasePushLockSharedEx+0xa6
+  [rsp+1160] winhvr.sys       +0xb297   
+  [rsp+1190] Vid.sys          +0x42bb   
+  [rsp+11c0] Vid.sys          +0x2daf0  
+  [rsp+12b0] ntoskrnl.exe     +0x481afa   ~ nt!PsGetCurrentThreadStackBase+0x57a
+  [rsp+12c0] Vid.sys          +0x2d900  
+  [rsp+1300] ntoskrnl.exe     +0x69ef84   ~ nt!KeSaveStateForHibernate+0x1084
+  [rsp+1318] ntoskrnl.exe     +0x481aa0   ~ nt!PsGetCurrentThreadStackBase+0x520
+non-nt/hal modules referenced on stack: ['Vid.sys', 'winhvr.sys']
+ascii runs in ProcessOffset block: ['MemCompression']
+UTF-16 "MemCompression" at file offset 1d0cc
+.exe names on crashing thread stack: []
+====================================================================================================
+file 010227-7765-01.dmp
+BugCheck 12b params ['ffffffffc00002c4', '925', '1e74dfe1500', 'ffffb6832ae0c000']
+RSP fffffa08b5f46878 RIP fffff80589ef6430
+modules 233  unnamed 0  overlapping 0
+RIP in: ntoskrnl.exe +0x4f6430  ~ nt!KeBugCheckEx+0x0
+stack hits: 45
+  [rsp+0000] ntoskrnl.exe     +0x5fe0b5   ~ nt!SeSetSecurityAttributesTokenEx+0x3095
+  [rsp+0050] ntoskrnl.exe     +0x6ca561   ~ nt!strncpy+0x16d01
+  [rsp+00b0] ntoskrnl.exe     +0x329829   ~ nt!KeStackAttachProcess+0x739
+  [rsp+0120] ntoskrnl.exe     +0x32950a   ~ nt!KeStackAttachProcess+0x41a
+  [rsp+01e0] ntoskrnl.exe     +0x328ed1   ~ nt!RtlWalkFrameChain+0xa51
+  [rsp+0240] ntoskrnl.exe     +0x3282b2   ~ nt!KeExpandKernelStackAndCalloutEx+0x232
+  [rsp+0250] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0280] ntoskrnl.exe     +0x328acb   ~ nt!RtlWalkFrameChain+0x64b
+  [rsp+02b0] ntoskrnl.exe     +0x328167   ~ nt!KeExpandKernelStackAndCalloutEx+0xe7
+  [rsp+0320] ntoskrnl.exe     +0x32809d   ~ nt!KeExpandKernelStackAndCalloutEx+0x1d
+  [rsp+0328] ntoskrnl.exe     +0x328aa0   ~ nt!RtlWalkFrameChain+0x620
+  [rsp+0360] ntoskrnl.exe     +0x32905f   ~ nt!RtlWalkFrameChain+0xbdf
+  [rsp+0430] ntoskrnl.exe     +0x25cf30   ~ nt!MmMapLockedPagesSpecifyCache+0x1de0
+  [rsp+0440] ntoskrnl.exe     +0x29cee2   ~ nt!CcSetDirtyPinnedData+0x1d12
+  [rsp+0480] ntoskrnl.exe     +0x25b139   ~ nt!KeResetEvent+0xc9
+  [rsp+04b0] ntoskrnl.exe     +0x2596f0   ~ nt!KeQueryActiveProcessorCountEx+0x700
+  [rsp+0530] ntoskrnl.exe     +0x317973   ~ nt!PsGetCurrentServerSilo+0x11e3
+  [rsp+0570] ntoskrnl.exe     +0x3132aa   ~ nt!MmProtectMdlSystemAddress+0x3f5a
+  [rsp+05f0] ntoskrnl.exe     +0x312d2e   ~ nt!MmProtectMdlSystemAddress+0x39de
+  [rsp+0640] ntoskrnl.exe     +0x311e15   ~ nt!MmProtectMdlSystemAddress+0x2ac5
+  [rsp+0740] ntoskrnl.exe     +0x2402e2   ~ nt!ExReleaseSpinLockSharedFromDpcLevel+0x842
+  [rsp+08b0] ntoskrnl.exe     +0x9fbc09   ~ nt!PsGetThreadSessionId+0x489
+  [rsp+08c0] ntoskrnl.exe     +0x3525b5   ~ nt!KeIsEqualAffinityEx+0x1275
+  [rsp+0960] ntoskrnl.exe     +0x9fba0b   ~ nt!PsGetThreadSessionId+0x28b
+  [rsp+0990] ntoskrnl.exe     +0x2ed4e4   ~ nt!EtwEventEnabled+0x24
+  [rsp+09c0] ntoskrnl.exe     +0x2ef05a   ~ nt!EtwEventEnabled+0x1b9a
+  [rsp+0a50] ntoskrnl.exe     +0x41b0f5   ~ nt!IoGetStackLimits+0xb75
+  [rsp+0a90] ntoskrnl.exe     +0x41aeca   ~ nt!IoGetStackLimits+0x94a
+  [rsp+0b10] ntoskrnl.exe     +0xa03847   ~ nt!FsRtlOplockIsSharedRequest+0x19a7
+  [rsp+0ba0] ntoskrnl.exe     +0x26d931   ~ nt!KeQueryUnbiasedInterruptTimePrecise+0x8921
+  [rsp+0d20] Vid.sys          +0xab0cc  
+  [rsp+0d50] ntoskrnl.exe     +0x6a3c71   ~ nt!KeSaveStateForHibernate+0x5d71
+  [rsp+0f00] Vid.sys          +0xaab23  
+  [rsp+0f50] ntoskrnl.exe     +0x249d74   ~ nt!ExReleaseFastMutexUnsafe+0x504
+  [rsp+0fb0] ntoskrnl.exe     +0x2dd464   ~ nt!KeSetActualBasePriorityThread+0x164
+  [rsp+0ff0] Vid.sys          +0xaa8c4  
+  [rsp+1070] Vid.sys          +0x263b8  
+  [rsp+1120] ntoskrnl.exe     +0x2cb946   ~ nt!ExReleasePushLockSharedEx+0xa6
+  [rsp+1160] winhvr.sys       +0xb297   
+  [rsp+1190] Vid.sys          +0x42bb   
+  [rsp+11c0] Vid.sys          +0x2daf0  
+  [rsp+12b0] ntoskrnl.exe     +0x481afa   ~ nt!PsGetCurrentThreadStackBase+0x57a
+  [rsp+12c0] Vid.sys          +0x2d900  
+  [rsp+1300] ntoskrnl.exe     +0x69ef84   ~ nt!KeSaveStateForHibernate+0x1084
+  [rsp+1318] ntoskrnl.exe     +0x481aa0   ~ nt!PsGetCurrentThreadStackBase+0x520
+non-nt/hal modules referenced on stack: ['Vid.sys', 'winhvr.sys']
+ascii runs in ProcessOffset block: ['MemCompression']
+UTF-16 "MemCompression" at file offset 1cf5c
+.exe names on crashing thread stack: []

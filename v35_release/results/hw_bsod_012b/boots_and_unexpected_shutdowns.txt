@@ -1,0 +1,64 @@
+collected 2027-01-02 10:31:15 | boots (Kernel-General 12) and unexpected-shutdown markers (Kernel-Power 41) since 2026-07-01
+2026-07-19 12:51:11  BOOT
+2026-07-19 12:51:13  previous shutdown UNEXPECTED: BugcheckCode=190 P1=0xffffaf804dc51118 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-07-21 20:56:21  BOOT
+2026-07-23 16:24:11  BOOT
+2026-07-29 07:34:55  BOOT
+2026-07-29 07:34:57  previous shutdown UNEXPECTED: BugcheckCode=0 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-05 11:11:46  BOOT
+2026-08-05 11:11:48  previous shutdown UNEXPECTED: BugcheckCode=0 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-06 15:55:00  BOOT
+2026-08-06 15:55:02  previous shutdown UNEXPECTED: BugcheckCode=0 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-07 22:14:45  BOOT
+2026-08-07 22:14:47  previous shutdown UNEXPECTED: BugcheckCode=281 P1=0xa000 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-08 18:21:52  BOOT
+2026-08-08 18:21:54  previous shutdown UNEXPECTED: BugcheckCode=0 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-22 23:40:42  BOOT
+2026-08-22 23:40:44  previous shutdown UNEXPECTED: BugcheckCode=190 P1=0xffffc98040b2f088 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-22 23:53:51  BOOT
+2026-08-22 23:53:53  previous shutdown UNEXPECTED: BugcheckCode=0 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-08-28 03:08:18  BOOT
+2026-08-28 03:08:20  previous shutdown UNEXPECTED: BugcheckCode=299 P1=0xffffffffc00002c4 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-09-02 03:32:20  BOOT
+2026-09-03 23:11:30  BOOT
+2026-09-10 11:14:06  BOOT
+2026-09-10 11:14:29  BOOT
+2026-09-12 23:39:13  BOOT
+2026-09-13 17:46:10  BOOT
+2026-09-20 04:18:03  BOOT
+2026-09-20 04:18:05  previous shutdown UNEXPECTED: BugcheckCode=6 P1=0x0 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-09-28 10:51:02  BOOT
+2026-09-28 10:59:34  BOOT
+2026-09-28 11:15:07  BOOT
+2026-10-01 03:53:29  BOOT
+2026-10-01 03:53:31  previous shutdown UNEXPECTED: BugcheckCode=281 P1=0xa000 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-10-08 01:09:35  BOOT
+2026-10-15 22:57:34  BOOT
+2026-10-15 22:57:36  previous shutdown UNEXPECTED: BugcheckCode=281 P1=0xa000 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-10-21 20:14:53  BOOT
+2026-10-21 23:54:56  BOOT
+2026-10-26 18:31:11  BOOT
+2026-12-05 12:04:07  BOOT
+2026-12-05 12:08:52  BOOT
+2026-12-09 22:38:07  BOOT
+2026-12-10 00:17:18  BOOT
+2026-12-11 22:16:45  BOOT
+2026-12-11 22:45:11  BOOT
+2026-12-11 23:01:13  BOOT
+2026-12-11 23:01:57  BOOT
+2026-12-11 23:11:15  BOOT
+2026-12-11 23:48:11  BOOT
+2026-12-11 23:51:48  BOOT
+2026-12-20 14:50:16  BOOT
+2026-12-20 14:50:18  previous shutdown UNEXPECTED: BugcheckCode=299 P1=0xffffffffc00002c4 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2026-12-27 11:36:07  BOOT
+2026-12-27 11:38:12  BOOT
+2026-12-27 11:43:04  BOOT
+2026-12-27 11:45:15  BOOT
+2026-12-27 11:53:59  BOOT
+2026-12-27 12:32:22  BOOT
+2026-12-27 13:58:40  BOOT
+2027-01-01 18:48:21  BOOT
+2027-01-01 18:48:24  previous shutdown UNEXPECTED: BugcheckCode=299 P1=0xffffffffc00002c4 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0
+2027-01-02 09:52:55  BOOT
+2027-01-02 09:52:57  previous shutdown UNEXPECTED: BugcheckCode=299 P1=0xffffffffc00002c4 P2=0x0 P3=0x0 P4=0x0 PowerButtonTimestamp=0

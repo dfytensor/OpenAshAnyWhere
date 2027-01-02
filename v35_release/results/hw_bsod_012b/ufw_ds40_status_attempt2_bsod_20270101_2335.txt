@@ -1,0 +1,8 @@
+ufw_ds40 supervisor: chain not running and not finished -> relaunch 2027-01-01 19:12:56
+ufw_ds40 chain start 2027-01-01 19:12:56
+ufw_ds40 go marker present 2027-01-01 19:12:56
+ufw_ds40 supervisor: chain alive after relaunch 2027-01-01 19:13:00
+ufw_ds40 source integrity gate passed (HEAD abb3200) 2027-01-01 19:13:22
+ufw_ds40 E: free 31717576 KB 2027-01-01 19:13:22
+ufw_ds40 SMOKE skipped: resume.pt present 2027-01-01 19:13:22
+ufw_ds40 attempt 1 start 2027-01-01 19:13:36

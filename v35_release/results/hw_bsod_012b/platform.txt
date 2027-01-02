@@ -1,0 +1,12 @@
+collected 2027-01-02 10:31:17
+BIOS 1846 date 10/16/2026 08:00:00 | board ASUSTeK COMPUTER INC. PRIME Z790-V WIFI
+CPU Intel(R) Core(TM) i7-14700KF | microcode Update Revision 33 01 00 00
+DIMM Controller0-DIMM0 16 GB rated 4200 configured 4200 Gloway International Co Ltd VGM5UX48C40AG-DTACWN
+DIMM Controller0-DIMM1 16 GB rated 4200 configured 4200 Gloway International Co Ltd VGM5UX48C40AG-DTACWN
+DIMM Controller1-DIMM0 16 GB rated 4200 configured 4200 Gloway International Co Ltd VGM5UX48C40AG-DTACWN
+DIMM Controller1-DIMM1 16 GB rated 4200 configured 4200 Gloway International Co Ltd VGM5UX48C40AG-DTACWN
+pagefile AutomaticManaged=False
+pagefile D:\pagefile.sys alloc 65536 MB current 0 MB
+CrashControl AutoReboot=1 CrashDumpEnabled=3 (AutoReboot was set to 1 at 2027-01-02 10:06 by another session; previous value not recorded)
+Winlogon AutoAdminLogon=
+Windows Memory Diagnostic result events: 0

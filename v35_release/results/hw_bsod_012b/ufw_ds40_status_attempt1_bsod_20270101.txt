@@ -1,0 +1,9 @@
+ufw_ds40 supervisor: chain not running and not finished -> relaunch 2026-12-29 16:08:14
+ufw_ds40 chain start 2026-12-29 16:08:15
+ufw_ds40 go marker present 2026-12-29 16:08:15
+ufw_ds40 supervisor: chain alive after relaunch 2026-12-29 16:08:19
+ufw_ds40 source integrity gate passed (HEAD 44620e3) 2026-12-29 16:08:43
+ufw_ds40 E: free 53343688 KB 2026-12-29 16:08:43
+ufw_ds40 SMOKE start 2026-12-29 16:08:43
+ufw_ds40 SMOKE PASS (60 steps from scratch + resume to 120) 2026-12-29 16:19:43
+ufw_ds40 attempt 1 start 2026-12-29 16:19:58
