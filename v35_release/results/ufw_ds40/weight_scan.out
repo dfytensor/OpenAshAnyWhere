@@ -1,0 +1,4 @@
+ds40_weight_scan.sh output (run 2027-01-02 14:30, CPU only, before the DA40 data load):
+DS40 model.pt (final, step 1,804,589) vs DS20 resume.pt model: tensors 235, flagged tensors 0
+DS40 pkm_tables.pt (bf16 value tables) vs DS20 resume.pt pkm_tables: tensors 4, flagged tensors 0
+done

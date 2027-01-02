@@ -1,0 +1,11 @@
+=== UFW-DS40 / UFW-DA40 Mechanical Verdict (continue on 21 unseen shards: 10.26B -> 22.23B tokens) ===
+DS20: step 832,731 | ppl 15.423 / 13.879 / 13.748 | recall +3.229 | BPB 1.1660 | done True
+DA20: step 832,731 | ppl 16.343 / 14.660 / 14.538 | recall +3.254 | BPB 1.1909 | done True
+DS40: step 1,804,589 | ppl 14.415 / 12.966 / 12.863 | recall +3.182 | BPB 1.1347 | done True
+DA40: not started
+DS40 continued from 832,731 (971,858 new steps; first new part 19)
+
+First stage (10.26B tokens): DS20 vs DA20 = -5.63% (three-length mean -5.46%), recall -0.025
+Readout (not a criterion), data effect of the second stage, DS40 vs DS20: ppl@384 -6.54% | BPB 1.1660 -> 1.1347 (-2.68%)
+
+PENDING: the paired criterion needs both DS40 and DA40 to finish step 1,804,589. No pass/fail is declared.

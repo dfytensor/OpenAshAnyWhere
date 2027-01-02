@@ -1,0 +1,14 @@
+first record 12-29 16:21:47 | last record 01-02 14:23:57 | wall 94.04 h
+downtime gaps > 10 min: 3, total 12.59 h
+   01-01 17:27:38 -> 01-01 19:07:44  (1.67 h)
+   01-01 23:35:16 -> 01-02 10:19:51  (10.74 h)
+   01-02 10:38:05 -> 01-02 10:48:43  (0.18 h)
+active time (wall - downtime) 81.45 h
+loss records 1963 | first step 832,732 | last step 1,804,589
+resumed records: [(832731, '12-29 16:23:21'), (1710000, '01-01 19:09:15'), (1710000, '01-01 19:16:57'), (1760000, '01-02 10:21:58')]
+sched_origin_recovered: [(832731, '01-01 19:16:57')]
+resume saves 98 | readback ok 98 | mismatched 0 | candidates rejected 0
+full evals 40 | first 850,000 | last 1,804,589
+   steps 832,732..1,710,000: 877268 steps, 297.5 ms/step
+   steps 1,710,500..1,760,000: 49500 steps, 477.5 ms/step
+   steps 1,760,500..1,804,589: 44089 steps, 1206.5 ms/step
