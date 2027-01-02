@@ -8,7 +8,10 @@
 > 其它语言落后。**`_xl`（多语言版）**：99 种语言上 53 种排第一、几何平均比 gpt-oss（200k）高 12%（131k 个 id），中文、英文仍是第一；
 > 262k 的 `v262144_xl` 是 76 种排第一、高 18%，中英代码不比 `_ml` 差。
 > 速度：Rust 单趟编码器，中文热了以后是 tiktoken 的 1.6 倍，一个进程 16 线程 32 M 字符/s。
-> 另做了一组小规模的 BPB 训练对照（见"结果速览"）：同预算下优于 BPE，但压缩率的优势在 4.8M 参数的模型上没有等比例变成 BPB 的优势。
+> 另做了一组小规模的 BPB 训练对照（见"结果速览"）：CPU 上（4.8M 参数、10M token）同预算下优于 BPE，但压缩率的优势没有等比例地变成 BPB 的优势。
+> 2026-01-02 在 GPU 上按同样口径放大到 2,570 万参数、1 亿 token 复核：**原 `u16_ml` 路线被同语料 BPE 65k 反超 15%**（尾部数位码学不出规律）；
+> 为此做了升级版 **`u16_ml_dp`**（换头 + 整段文本上的全局 DP），**13 个评测集上全部低于 BPE / o200k / cl100k / 初代 / MiniMind**（bpb_set −1.2%、全部 −3.5%，seed 1）。
+> 它是给 LM 训练用的；只看压缩率仍是 `u16_ml` / `_xl` 高。详见 docs/04 §10A。
 
 | 文档 | 内容 |
 |---|---|
@@ -19,6 +22,7 @@
 | [`results/summary.md`](results/summary.md) | 由 `summarize.py` 自动生成的全部表格 |
 | [`results/public_bench.md`](results/public_bench.md) | 公开基准逐语言结果（Tokka-Bench 口径，99 种语言对 7 个已公布的分词器） |
 | [`results/bpb_report.md`](results/bpb_report.md) | BPB 训练对照：同 token 数 / 同字节数 / 同算力三种口径的表和训练曲线 |
+| [`results/bpb_gpu_report.md`](results/bpb_gpu_report.md) | BPB 训练对照的 GPU 规模一轮（2,570 万参数、1 亿 token）：含升级版 `u16_ml_dp`（ghead）对全部参照的逐集结果 |
 | [`results/minimind_fallback.md`](results/minimind_fallback.md) | MiniMind 官方分词器（ByteLevel BPE，6,400）实测：单独压缩率、当兜底的效果 |
 
 ## 目录结构
@@ -145,6 +149,13 @@ print(voc.vocab_size, voc.token_to_id['<|im_start|>'], voc.ts0)    # 65536 1 ...
 .\.venv\Scripts\python.exe scripts\s10a_bpb_data.py                                   # 训练池 + 各分词器的 token 流（约 15 分钟）
 .\.venv_bpb\Scripts\python.exe scripts\s10b_bpb_train.py --tok voc2_u16_ml --seed 1 --steps 611 --threads 14    # 每个分词器、每个 seed 一次；6,400–65,536 id 的约 1–5 小时
 .\.venv\Scripts\python.exe scripts\s10c_bpb_report.py                                  # → results/bpb_report.md
+# 7b. GPU 规模的 BPB 对照与升级版 u16_ml_dp（ghead）——模型 2,570 万参数、1 亿 token；详见 docs/04 §10A
+.\.venv\Scripts\python.exe scripts\s15a_ru_cyr_pieces.py 16000                                                  # ru 统计语料上的 BPE 16k（西里尔片）
+.\.venv\Scripts\python.exe scripts\s15_make_bpb_head.py --profile u16_ml --recipe poolcyr --cyr 12000 --cyr-source bpe16k   # 头部
+.\.venv\Scripts\python.exe scripts\s16_make_ghead_artifact.py --base u16_ml --recipe poolcyr12k --name u16_ml_dp --rank-pen 2.0   # 产物 + 自检
+.\.venv\Scripts\python.exe scripts\s10a_bpb_data.py --tokenizers exp:u16_ml:ghead:poolcyr12k:rp2.0 --skip-pool              # 对照实验用的 token 流
+.\.venv_bpb\Scripts\python.exe scripts\s10b_bpb_train.py --tok exp_u16_ml_ghead_poolcyr12k_rp2.0 --seed 1 --steps 3052 --batch 64 --ctx 512 --d 512 --layers 8 --heads 8 --device cuda --fp16 --loss-chunk 128 --accum 2 --keep-final   # 每个分词器、每个 seed 一次，RTX 2070 上约 57 分钟
+.\.venv\Scripts\python.exe scripts\s10c_bpb_report.py --runs results\bpb_gpu\runs --tag gpu                      # → results/bpb_gpu_report.md
 # 8. 打 Release 资产（词表 zip、预编译扩展、源码包、SHA256SUMS）到 dist/
 .\.venv\Scripts\python.exe scripts\make_release.py
 ```
@@ -180,6 +191,7 @@ manifest 记录词表 `meta.json` 的 SHA-256。`--workers` 是 row-group 并行
 ```python
 from openashvoc2 import load
 voc = load('u16_ml')                    # 或 'u16'（中文为主）、'v6400' / 'legacy23k' / 'v32768'（小模型）
+voc = load('u16_ml_dp')                 # 同样 65,536 个 id 的 ghead 版：给 LM 训练用（docs/04 §10A）；编码是纯 Python 的全局 DP，单进程约 0.9 M 字符/s
 ```
 
 之后 `voc.encode(...)`、`voc.decode(...)`、`voc.token_to_id.get("<|im_start|>")`、`voc.ts0`、`len(voc.token_to_id) + 1`
@@ -197,7 +209,8 @@ WSL 侧同样可用：`pip install rjieba`（manylinux abi3 wheel）；Rust 编�
 | `v32768` | 32,768 | 中文为主 | 小模型（≤ 100M 参数）想要更高压缩率 |
 | `u16` | 65,536 | 中文为主 | uint16 数据管线的上限；纯中文配比压缩率最高（中文混合 4.93，比 o200k 高 41%） |
 | `v98304` / `v131072` | 98,304 / 131,072 | 中文为主 | 大模型；需要 uint32 落盘 |
-| **`u16_ml`** | 65,536 | 全语言 | **中英代码混排：12 个留出集全部超过 o200k（200,019）**，中文混合仍高 32% |
+| **`u16_ml`** | 65,536 | 全语言 | **中英代码混排：12 个留出集全部超过 o200k（200,019）**，中文混合仍高 32%。注意：给 1 亿 token 规模的 LM 训练用时，BPB 比同语料 BPE 65k 差 15%（docs/04 §10A），那种用途请用 `u16_ml_dp` |
+| **`u16_ml_dp`** | 65,536 | 全语言（ghead） | **给 LM 训练用**：头部 = 同语料 BPE 的高频片 + 12k 西里尔片，整段文本上的全局 DP（`rank_pen` 2.0）；BPB 对照（2,570 万参数、1 亿 token）里 13 个评测集全部低于所有参照（bpb_set −1.2%、全部 −3.5%）。压缩率低于 `u16_ml`（英文、代码尤其），编码是纯 Python（约 0.9 M 字符/s）。docs/04 §10A |
 | `v131072_ml` | 131,072 | 全语言 | 同上，余量更大（最小 +8.9%，中文混合 +45%） |
 | `v131072_xl` | 131,072 | 多语言（99 种） | 公开基准上 **53 种语言排第一**、几何平均相对 gpt-oss +12%；中文、英文仍是第一。代价：中文 / 英文 / 代码比 `_ml` 低 5%–9% |
 | **`v262144_xl`** | 262,144 | 多语言（99 种） | **公开基准 76 种语言排第一、赢 gpt-oss 85 种、几何平均相对 gpt-oss +18%**；中文 4.831、英文 5.495 都是第一；自建 12 个留出集全部高于 o200k，中英代码不比 `_ml` 差。需要 uint32 落盘；id 数比 gpt-oss 多 31% |
@@ -245,12 +258,15 @@ WSL 侧同样可用：`pip install rjieba`（manylinux abi3 wheel）；Rust 编�
 （安加语它加载不了，已公布的那一行是占位文本）。按各语言 bytes/token 的简单平均（不计代码语言），`v262144_xl` 5.081、`v131072_xl` 4.801，
 高于已公布的 7 个（最高是 Gemma 3 的 4.298）。
 
-**LM 训练对照**（BPB，详见 [`results/bpb_report.md`](results/bpb_report.md) 与 docs/04 第 10 节）：固定模型（主干 4.8M 参数）、数据、步数
-（10M token），只换分词器，在 CPU 上做的小规模对照（12 个分词器，1–2 个 seed）。同 token 数下 **u16_ml（65k）好于 o200k（200k）**：
+**LM 训练对照**（BPB；CPU 小规模：[`results/bpb_report.md`](results/bpb_report.md) 与 docs/04 第 10 节；GPU 规模：[`results/bpb_gpu_report.md`](results/bpb_gpu_report.md) 与 docs/04 第 10A 节）。
+固定模型结构、数据、步数，只换分词器。CPU 小规模（主干 4.8M 参数、10M token、12 个分词器、1–2 个 seed）下 **u16_ml（65k）好于 o200k（200k）**：
 bpb_set −2.9%、中文 −4.0%、英文 −2.3%、代码 −7.0%、全部 −5.0%；也好于同语料、同预算的 BPE（按全部评测集：65k −6.2%，131k −3.9%，6,400 的 v6400 −1.1%；
-按 bpb_set 分别是 −2.4%、−2.0%、−2.7%，对 MiniMind 的分词器 −4.4%）。但**压缩率的优势没有等比例地变成 BPB 的优势**：同样 23k 个 id 换掉初代（两个 seed 都是），
-中文打平、英文差 7.7%、代码好 3.6%；按算力（FLOP）算，这个规模下把 id 花在大词表上不划算。仓库里的模型比它大几十倍，
-该不该换词表、用多大的词表，要在 GPU 上按同样口径再跑一轮才能回答（`s10b_bpb_train.py --device cuda --bf16`）。
+按 bpb_set 分别是 −2.4%、−2.0%、−2.7%，对 MiniMind 的分词器 −4.4%）。**但这个结论只在那个规模上成立。** 放大到 GPU 规模（主干 25.7M 参数、1 亿 token、RTX 2070 fp16、
+同训练池、同评测集）之后，**原 `u16_ml` 被同语料 BPE 65k 反超 15%**（bpb_set 2.076 对 1.804；中文 +28%、英文 +21%、代码 +20%）：41% 的字节走的"尾部词典 2–3 码"只反映词条序号，
+1 亿 token 里学不出规律，而 BPE 的高频子词学得很好。按这个诊断做的升级版 **`u16_ml_dp`**（头部换成同语料 BPE 的高频片 + 12k 西里尔片，整段文本上的全局 DP，
+`rank_pen` 2.0，产物格式与 decode 不变）在 **13 个评测集上全部低于所有参照**：对同语料 BPE 65k——bpb_set **−1.2%**、中文 −2.1%、英文 −2.8%、代码 −5.3%、其它 −11.4%、全部 **−3.5%**；
+对 o200k——bpb_set −2.1%、全部 −6.4%；对 BPE 6,400 / MiniMind——全部 −3.3% / −3.7%。逐篇配对检验 bpb_set −1.16% ± 0.17%（128 篇，103 篇更好；这一项测的是不带西里尔片的 rp2.0 版本）。种子 2 在跑。
+`u16_ml_dp` 的代价是压缩率低于 `u16_ml`（英文网页 4.15 对 5.31 字节/token），编码还是纯 Python；`rank_pen` 只在 1 亿 token 这一个规模上定过。
 
 **速度**（同机单进程，空闲机器，留出集全文，带 Rust 单趟编码器）：`u16_ml` 首次编码中文 3.2 M 字符/s、英文 7.8 M 字符/s、代码 5.9 M 字符/s
 （缓存热了以后 5.2 / 16.7 / 11.2；初代 0.36–0.75，快 8–12 倍，热了以后 11–26 倍），解码 16 M id/s；一个进程 16 线程 32 M 字符/s

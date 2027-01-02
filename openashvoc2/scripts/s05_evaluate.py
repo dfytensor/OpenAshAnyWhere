@@ -143,6 +143,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tokenizers', default='voc2:u16')
     ap.add_argument('--sets', default='')
+    ap.add_argument('--out', default='eval_table.json', help='结果文件名（results/ 下）；只想补测一个分词器时换个名字，别覆盖汇总表')
     a = ap.parse_args()
     sets = [s for s in a.sets.split(',') if s] or C.eval_sets()
     results = {}
@@ -154,7 +155,7 @@ def main():
         results[name] = run(name, sets, 0)
         print('   done %.0fs' % (time.time() - t0), flush=True)
     table(results, sets)
-    json.dump(results, open(os.path.join(C.RESULTS, 'eval_table.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(results, open(os.path.join(C.RESULTS, a.out), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

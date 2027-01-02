@@ -7,6 +7,8 @@
     （同一个分词器的"字节 / token"在整条曲线上是常数，所以字节数 = 步数 × 每 step token 数 × 字节 / token）
 多 seed 取平均。没跑完的 run（final.json 里没有 final）不计入，除非加 --partial。
 用法：  .venv\\Scripts\\python.exe scripts\\s10c_bpb_report.py [--runs results/bpb/runs] [--partial]
+        GPU 那轮（2027-01-01/02，d=512 / 8 层 / 1 亿 token，fp16）的 run 放在 results/bpb_gpu/runs，加 --tag gpu
+        -> results/bpb_gpu_report.md + results/bpb_gpu.json（CPU 的 bpb_report.md / bpb.json 不受影响）。
 """
 import argparse
 import glob
@@ -23,21 +25,45 @@ GROUPS = [('bpbset', ('bpbset',)), ('zh', ('zh_ufw', 'zh_mm', 'zh_sft', 'zh_wiki
 NICE = {'legacy': '初代 OpenASHVoc（jieba）', 'voc2_legacy23k': 'OpenASHVoc2 legacy23k', 'voc2_v6400': 'OpenASHVoc2 v6400',
         'voc2_u16_ml': 'OpenASHVoc2 u16_ml', 'voc2_u16': 'OpenASHVoc2 u16', 'voc2_v131072_ml': 'OpenASHVoc2 v131072_ml',
         'bpe_6400': '同语料 BPE 6,400', 'minimind': 'MiniMind2-V 分词器（6,400）', 'bpe_65536_ml': '同语料 BPE 65,536',
-        'bpe_131072_ml': '同语料 BPE 131,072', 'o200k': 'BPE o200k（GPT-4o）', 'cl100k': 'BPE cl100k（GPT-4）'}
+        'bpe_131072_ml': '同语料 BPE 131,072', 'o200k': 'BPE o200k（GPT-4o）', 'cl100k': 'BPE cl100k（GPT-4）',
+        # 2027-01-01/02 的升级实验（scripts/s13_exp_tokenizer.py）：头部换成同语料 BPE 的片 + 西里尔片，全局 DP（ghead）
+        'bpe_65536_ml_r2': '同语料 BPE 65,536（种子 1 复跑，留 checkpoint）',
+        'bpe_65536_pool': 'BPE 65,536（直接在 LM 训练池上训练）',
+        'exp_u16_ml_sub': 'u16_ml · sub（尾部不走数位码）', 'exp_u16_ml_subc4400': 'u16_ml · subc4400', 'exp_u16_ml_subc4400w8000': 'u16_ml · subc4400w8000',
+        'exp_u16_ml_subc4400w16000': 'u16_ml · subc4400w16000',
+        'exp_u16_ml_ghead_poolcyr4000': 'ghead poolcyr4000（全局 DP，rp0.5）',
+        'exp_u16_ml_ghead_poolcyr4000_rp2.0': 'ghead poolcyr4000 · rp2.0',
+        'exp_u16_ml_ghead_poolcyr4000_rp3.0': 'ghead poolcyr4000 · rp3.0',
+        'exp_u16_ml_ghead_poolcyr12k_rp2.0': 'ghead poolcyr12k · rp2.0（12k 西里尔片）',
+        'exp_u16_ml_ghead_mlcyr12k_rp2.0': 'ghead mlcyr12k · rp2.0（同语料 BPE-ml 的词条按 merge 顺序 + 12k 西里尔片，不用训练池）',
+        'exp_u16_ml_ghead_phr8kru300': 'ghead phr8kru300（rp0.5）', 'exp_u16_ml_ghead_phr8kru300sm4k': 'ghead phr8kru300sm4k（rp0.5）'}
+
+
+def nice(tok):
+    """显示名：NICE 里有的用 NICE，其它 exp_ 名字缩短成 'ghead …'。"""
+    if tok in NICE:
+        return NICE[tok]
+    return tok.replace('exp_u16_ml_', '') + '（实验）'
 
 
 def group_values(rec):
-    """一个评测点 → {组名: BPB}（逐集 BPB 按该集字节数加权）。"""
+    """一个评测点 → {组名: BPB}（逐集 BPB 按该集字节数加权）。'all' = 13 个评测集按字节加权（不用日志里的 bpb_all：
+    早期的 sub / subc4400 两个 run 的评测文件还是 39 组的旧格式，bpb_all 不可比）。"""
     ev, nb = rec['eval'], rec['_bytes']
     out = {}
     for g, sets in GROUPS:
         num = den = 0.0
         for s in sets:
-            if s in ev:
+            if s in ev and s in nb:
                 num += ev[s] * nb[s]
                 den += nb[s]
         out[g] = num / den if den else float('nan')
-    out['all'] = rec.get('bpb_all', float('nan'))
+    num = den = 0.0
+    for s, b in nb.items():
+        if s in ev:
+            num += ev[s] * b
+            den += b
+    out['all'] = num / den if den else float('nan')
     return out
 
 
@@ -102,6 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--runs', default=os.path.join(C.ROOT, 'results', 'bpb', 'runs'))
     ap.add_argument('--partial', action='store_true')
+    ap.add_argument('--tag', default='', help='输出文件名后缀（如 gpu -> results/bpb_gpu_report.md、results/bpb_gpu.json）')
     a = ap.parse_args()
     runs = {}
     for p in sorted(glob.glob(os.path.join(a.runs, '*', 'final.json'))):
@@ -110,6 +137,8 @@ def main():
         except Exception:
             continue
         if 'final' not in cfg and not a.partial:
+            continue
+        if cfg.get('stopped'):                  # 被提前停掉的 run（"被超过就不再训练"的规则）：步数不够，不进表
             continue
         log = []
         try:
@@ -143,10 +172,11 @@ def main():
     n_seeds = sorted({len(rs) for rs in runs.values()})
     L = []
     L.append('# BPB 训练对照：固定模型、数据、步数，只换分词器\n')
+    dev = ('GPU，fp16 autocast（交叉熵 fp32）' if cfg0.get('fp16') else 'GPU，bf16 autocast（交叉熵 fp32）' if cfg0.get('bf16') else 'CPU，fp32')
     L.append('模型：标准 pre-norm Transformer（RMSNorm + RoPE + SwiGLU），d=%d，%d 层，%d 头，ctx=%d；主干 %.2fM 参数对每个分词器**逐位相同**'
              '（同一个种子下先建主干再建 embedding / 输出头），输入 embedding 与输出头不共享，占 2·V·d。AdamW(0.9, 0.95)，warmup + 余弦，'
-             '峰值学习率 %g，fp32，CPU。每个 step %s 个 token，共 %d 步 = **%.1fM token**。' % (
-                 cfg0['d'], cfg0['layers'], cfg0['heads'], cfg0['ctx'], cfg0['backbone_params'] / 1e6, cfg0['lr'],
+             '峰值学习率 %g，%s。每个 step %s 个 token，共 %d 步 = **%.1fM token**。' % (
+                 cfg0['d'], cfg0['layers'], cfg0['heads'], cfg0['ctx'], cfg0['backbone_params'] / 1e6, cfg0['lr'], dev,
                  format(tps, ','), tokens_final // tps, tokens_final / 1e6))
     L.append('数据：与词表的统计语料、留出集都不重叠的新切片（中文 %.0f%% / 英文 %.0f%% / 代码 %.0f%%，共 %.0f MB），'
              '所有分词器读同一批文档、同一个顺序，看到的字节完全相同。评测原文与分词器无关：仓库的 bpb_set（每 4 篇取 1，%d 篇）'
@@ -165,10 +195,11 @@ def main():
     sep = '|' + '---|' * (5 + len(GROUPS) + 1)
     gf_final = {tok: min(c[-1]['GFLOP_seen'] for (t, s), c in curves.items() if t == tok) for tok in runs}
     gf_common = min(gf_final.values())
+    flops_note = ' / '.join('%s 个 id → %.0f MFLOP' % (format(v, ','), f / 1e6) for v, f in
+                            sorted({(next(iter(runs[t].values()))['cfg']['vocab'], next(iter(runs[t].values()))['cfg']['flops_per_token_train']) for t in runs}))
     for title, pick, note in (
             ('同训练 token 数（各 %.1fM token）' % (tokens_final / 1e6), lambda c: c[-1],
-             '同步数、同 batch。每个 token 的算力与词表大小有关（输出头 V·d 的矩阵乘），所以词表大的分词器在这里其实多花了算力：'
-             'id 数 6,400 / 23,005 / 65,536 / 131,072 / 200,019 对应每 token 40 / 65 / 130 / 231 / 337 MFLOP。'),
+             '同步数、同 batch。每个 token 的算力与词表大小有关（输出头 V·d 的矩阵乘），所以词表大的分词器在这里其实多花了算力：%s。' % flops_note),
             ('同看过的字节数（各 %.1f MB）' % mb_common, lambda c: at_bytes(c, mb_common),
              '字节 / token 小的分词器在这里多花了算力和步数（同样的字节要用更多 token）。'),
             ('同算力（各 %.0f TFLOP = token 数 × 每 token FLOP）' % (gf_common / 1e3), lambda c: at_flops(c, gf_common),
@@ -197,7 +228,7 @@ def main():
                 s = ' ±%.3f' % row[g + '_sp'] if row[g + '_sp'] >= 0.0005 else ''
                 pre = '≥' if row.get(g + '_early') else ''
                 return pre + ('**%.4f**' % v if v <= best[g] + 1e-9 else '%.4f' % v) + s
-            L.append('| %s | %s | %.1fM | %.3f | ' % (NICE.get(tok, tok), format(cfg['vocab'], ','), cfg['params'] / 1e6, cfg['bytes_per_token_train'])
+            L.append('| %s | %s | %.1fM | %.3f | ' % (nice(tok), format(cfg['vocab'], ','), cfg['params'] / 1e6, cfg['bytes_per_token_train'])
                      + ' | '.join(cell(g) for g, _ in GROUPS) + ' | %s |' % cell('all'))
         L.append('\n加粗 = 该列最好；"±" 是 seed 之间的极差（只有一个 seed 时不显示）。')
     L.append('\n## 相对各列最好者（同训练 token 数；负数 = BPB 更高 = 更差）\n')
@@ -211,10 +242,10 @@ def main():
             if v == v:
                 base[g] = min(base.get(g, 9e9), v)
     for tok in order:
-        L.append('| %s | ' % NICE.get(tok, tok) + ' | '.join('%.1f%%' % (100 * (vals[tok][g] / base[g] - 1)) for g, _ in GROUPS)
+        L.append('| %s | ' % nice(tok) + ' | '.join('%.1f%%' % (100 * (vals[tok][g] / base[g] - 1)) for g, _ in GROUPS)
                  + ' | %.1f%% |' % (100 * (vals[tok]['all'] / base['all'] - 1)))
     L.append('\n## 训练曲线（bpb_set 的 BPB，seed 平均）\n')
-    L.append('| step | ' + ' | '.join(NICE.get(t, t).replace('OpenASHVoc2 ', '') for t in order) + ' |')
+    L.append('| step | ' + ' | '.join(nice(t).replace('OpenASHVoc2 ', '') for t in order) + ' |')
     L.append('|---|' + '---|' * len(order))
     for st in sorted({x['step'] for cs in curves.values() for x in cs}):
         row = []
@@ -223,12 +254,14 @@ def main():
             row.append('%.4f' % v if v == v else '—')
         L.append('| %d | ' % st + ' | '.join(row) + ' |')
     out = '\n'.join(L) + '\n'
-    path = os.path.join(C.RESULTS, 'bpb_report.md')
+    sfx = ('_' + a.tag) if a.tag else ''
+    path = os.path.join(C.RESULTS, 'bpb%s_report.md' % sfx)
     open(path, 'w', encoding='utf-8').write(out)
     json.dump({'config': {k: cfg0[k] for k in ('d', 'layers', 'heads', 'ctx', 'batch', 'lr', 'backbone_params')},
+               'device': {'device': cfg0.get('device'), 'fp16': bool(cfg0.get('fp16')), 'bf16': bool(cfg0.get('bf16'))},
                'tokens_final': tokens_final, 'MB_common': mb_common,
                'runs': {'%s_s%d' % (t, s): {'cfg': runs[t][s]['cfg'], 'log': c} for (t, s), c in curves.items()}},
-              open(os.path.join(C.RESULTS, 'bpb.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+              open(os.path.join(C.RESULTS, 'bpb%s.json' % sfx), 'w', encoding='utf-8'), ensure_ascii=False)
     print(out)
     print('→ %s' % path)
 

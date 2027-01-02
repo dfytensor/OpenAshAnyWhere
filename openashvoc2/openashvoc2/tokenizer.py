@@ -33,6 +33,11 @@ ID 布局：
     tail_hidx.npy        与哈希对应的词典下标（uint32）
     tail_single_cp.npy   单字符条目的码点（uint32）
     tail_single_idx.npy  单字符条目的词典下标（uint32）
+
+ghead 产物（meta.encode == "ghead"，2027-01-02 起）：
+    头部换成「同语料 BPE 的片 + 其它文字的常用片」并按常用程度排序，编码不再分词、不查尾部词典，
+    而是整段文本上的全局 DP：每个头部片代价 1 + rank_pen * 序号 / H（越常用越便宜），不在头部的字符走单字兜底。
+    尾部文件、数位码、special id、decode 都不变（见 docs/04_results.md 的 BPB 对照）。
 """
 import bisect
 import hashlib
@@ -136,14 +141,23 @@ class OpenASHVoc2:
         tbl = np.full(0x110000, -1, np.int32)
         tbl[cps] = idxs
         self._cptab = array('i', tbl.tobytes())                 # 码点 -> 尾部下标（-1 表示不存在）
-        # 热区不能小于产物里记的 hot_k：冷区哈希表是从第 meta['hot_k'] 条开始的，比它靠前的尾部条目只存在于热区
-        K = DEFAULT_HOT_K if hot_k is None else int(hot_k)
-        K = max(0, min(max(K, int(meta['hot_k'])), N))
+        # ghead 产物（meta.encode == 'ghead'，2027-01-02）：编码是整段文本上的全局 DP（见 _encode_global），只用头部片 + 单字兜底，
+        # 不查尾部词典 —— 热区表和冷区哈希表都不建（省内存和加载时间）。尾部文件照旧保留：单字兜底（_char）和 decode 不变。
+        self.ghead = meta.get('encode') == 'ghead'
+        if self.ghead:
+            K = 0
+        else:
+            # 热区不能小于产物里记的 hot_k：冷区哈希表是从第 meta['hot_k'] 条开始的，比它靠前的尾部条目只存在于热区
+            K = DEFAULT_HOT_K if hot_k is None else int(hot_k)
+            K = max(0, min(max(K, int(meta['hot_k'])), N))
         self.hot_k = K
         for i in range(K):
             enc[self.piece(i)] = self._ids_for_tail(i)
-        self._hashes = array('Q', np.load(os.path.join(path, 'tail_hash.npy')).tobytes())     # 升序 uint64 哈希
-        self._hidx = array('I', np.load(os.path.join(path, 'tail_hidx.npy')).astype(np.uint32).tobytes())
+        if self.ghead:
+            self._hashes, self._hidx = array('Q'), array('I')
+        else:
+            self._hashes = array('Q', np.load(os.path.join(path, 'tail_hash.npy')).tobytes())     # 升序 uint64 哈希
+            self._hidx = array('I', np.load(os.path.join(path, 'tail_hidx.npy')).astype(np.uint32).tobytes())
         self._cold_cache = {}
         self._miss = set()                 # 诊断/加速：冷区查不到的单元（负缓存）
         self._word_cache = {}              # 未登录词的子词路线缓存
@@ -155,8 +169,17 @@ class OpenASHVoc2:
         self._sw_orig = {}
         if os.path.exists(sw_path):
             self._init_subwords(json.load(open(sw_path, encoding='utf-8')))
+        # 全局 DP 的表（ghead 产物）：{片: id}，只收 1..max_piece 字符的头部片；代价 = 1 + rank_pen * id序 / H
+        self._gpieces = None
+        if self.ghead:
+            self._gmp = int(meta.get('max_piece', 20))
+            self._gpieces = {t: i for i, t in enumerate(self._pieces) if i >= S and 1 <= len(t) <= self._gmp}
+            self._gpre = {t[:l] for t in self._gpieces for l in range(1, len(t))}   # 所有片的真前缀：DP 里用来提前终止内层循环
+            self._gH = max(1, len(self._pieces))          # 与 s13_exp_tokenizer 的实验编码器同一口径：代价里的序号用 id、分母用 S+H
+            self._grp = float(meta.get('rank_pen', 2.0))
+            self._gcc = float(meta.get('char_cost', 2.5))
         # Rust 单趟编码器（可选）：表只建一份在 Rust 侧（约 45 MB），_enc 仍是 _slow 路线的唯一来源
-        self._rs = self._build_rs(merges) if _rs is not None else None
+        self._rs = None if self.ghead else (self._build_rs(merges) if _rs is not None else None)
 
     def _build_rs(self, merges=None):
         """建 Rust 侧的编码器：jieba 实例 + 回并 trie + 单元 → id 表。merges 省略时从 self.seg 的 trie 还原（反 pickle 之后）。"""
@@ -190,7 +213,8 @@ class OpenASHVoc2:
     def stats(self):
         return {'vocab_size': self.vocab_size, 'S': self.S, 'H': self.H, 'a': self.a, 'b': self.b,
                 'tail': self.N, 'hot_k': self.hot_k, 'merges': self.n_merges,
-                'addressable': self.agent_vocab_size, 'subwords': dict(getattr(self, '_sw_orig', {}))}
+                'addressable': self.agent_vocab_size, 'subwords': dict(getattr(self, '_sw_orig', {})),
+                **({'encode': 'ghead', 'rank_pen': self._grp, 'max_piece': self._gmp} if self.ghead else {})}
 
     # ------------------------------------------------------------------ 尾部寻址
     def _ids_for_tail(self, i):
@@ -412,7 +436,10 @@ class OpenASHVoc2:
     # ------------------------------------------------------------------ encode
     def encode(self, text):
         """文本 -> token id 列表（无损：decode(encode(x)) == x，孤立代理字符除外）。
-        有 Rust 单趟编码器时整段交给它（热循环不持有 GIL，多线程可以并行）；结果与下面的 C / Python 路径逐 id 相同。"""
+        有 Rust 单趟编码器时整段交给它（热循环不持有 GIL，多线程可以并行）；结果与下面的 C / Python 路径逐 id 相同。
+        ghead 产物：整段文本上的全局 DP（_encode_global），不分词、不查尾部词典。"""
+        if self.ghead:
+            return self._encode_global(text)
         rs = self._rs
         if rs is not None:
             try:
@@ -448,6 +475,57 @@ class OpenASHVoc2:
             else:
                 ids += v
         return ids
+
+    def _encode_global(self, text):
+        """ghead 产物的编码：整段文本上的动态规划，不依赖分词单元边界。
+        每个头部片 1 个 token，代价 1 + rank_pen * id / (S+H) —— 头部按常用程度排序，所以越常用的片越便宜；
+        不在头部的字符走单字兜底（2–3 个数位码），代价 char_cost。头部里的单字永远比兜底省，不走兜底。
+        片长上限 meta.max_piece。纯 Python 实现（实验用，约 0.3–0.5 M 字符/s）。"""
+        n = len(text)
+        if n == 0:
+            return []
+        pieces, get = self._gpieces, self._gpieces.get
+        pre = self._gpre
+        H, maxp, char_cost, rank_pen = self._gH, self._gmp, self._gcc, self._grp
+        INF = float('inf')
+        best = [INF] * (n + 1)
+        back = [0] * (n + 1)
+        best[0] = 0.0
+        for i in range(n):
+            bi = best[i]
+            if bi == INF:
+                continue
+            end = n if n - i <= maxp else i + maxp
+            j = i + 1
+            while j <= end:
+                s = text[i:j]
+                k = get(s)
+                if k is not None:
+                    c = bi + 1.0 + rank_pen * k / H
+                    if c < best[j]:
+                        best[j] = c
+                        back[j] = i
+                if s not in pre:                      # 没有任何片以它为前缀：再长也不可能有片
+                    break
+                j += 1
+            if text[i] not in pieces:                 # 头部单字永远比兜底的数位码（2–3 个 token）省；只有不在头部的字才走兜底
+                c = bi + char_cost
+                if c < best[i + 1]:
+                    best[i + 1] = c
+                    back[i + 1] = i
+        segs = []
+        j = n
+        while j > 0:
+            i = back[j]
+            if i + 1 == j and text[i] not in pieces:
+                tmp = []
+                self._char(text[i], tmp)
+                segs.append(tmp)
+            else:
+                segs.append([pieces[text[i:j]]])
+            j = i
+        segs.reverse()
+        return [x for seg in segs for x in seg]
 
     def encode_batch(self, texts):
         return [self.encode(t) for t in texts]
@@ -516,7 +594,7 @@ class OpenASHVoc2:
 
     def __setstate__(self, state):
         self.__dict__.update(state)
-        self._rs = self._build_rs() if _rs is not None else None
+        self._rs = None if getattr(self, 'ghead', False) else (self._build_rs() if _rs is not None else None)
 
 
 class IncrementalDecoder:

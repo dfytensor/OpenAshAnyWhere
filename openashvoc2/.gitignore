@@ -20,3 +20,7 @@ rs/target/
 # BPB 训练对照：模型 / 优化器检查点不进库（log.jsonl / final.json 进库）
 results/bpb/runs/**/*.pt
 results/bpb/runs/**/train.out.txt
+
+# GPU 那轮 BPB 对照（results/bpb_gpu/runs）同样只提交 log.jsonl / final.json / DONE.txt
+results/bpb_gpu/runs/**/*.pt
+results/bpb_gpu/runs/**/train.out.txt

@@ -10,6 +10,8 @@
   D. 流式解码：push/flush 的拼接 == decode
   E. pickle 往返；encode 与 token 数一致性；所有 id < vocab_size
   F. 冷区：热区之外的旧词典词走 2/3 码并可还原
+  G. ghead 产物（meta.encode = ghead）：整段文本上的全局 DP —— 排序惩罚让不常用的片被拆开、头部单字不走兜底、
+     不在头部的字走数位码、回灌、pickle、与实验编码器 s13_exp_tokenizer 逐 id 一致
 """
 import os
 import pickle
@@ -157,6 +159,64 @@ def main():
     for w in ['meteorologist', '閃電', '閃電炮', 'ꮭ', '𠀀']:
         e = v.encode(w)
         check('冷区词 %r → %d id' % (w, len(e)), v.decode(e) == w and len(e) <= 3)
+
+    print('\n' + '=' * 72)
+    print('G. ghead 产物（meta.encode = ghead：整段文本上的全局 DP，只用头部片 + 单字兜底）')
+    print('=' * 72)
+    import json
+    import shutil
+    from openashvoc2.tokenizer import ARTIFACT_FILES
+    g = os.path.join(C.ARTIFACTS, '_mini_ghead')
+    if os.path.isdir(g):
+        shutil.rmtree(g)
+    os.makedirs(g)
+    for f in ARTIFACT_FILES:
+        if f not in ('meta.json', 'head.json'):
+            shutil.copy2(os.path.join(d, f), os.path.join(g, f))
+    mh = json.load(open(os.path.join(d, 'meta.json'), encoding='utf-8'))
+    Hh = int(mh['H'])
+    # 头部按"常用程度"排：'ab'、'c' 最常用；'λ'（单字）和 'abc' 排在最后 = 最不常用
+    head = ['ab', 'c', ' ', 'a', 'b', 'abcabc'] + ['\ue000%d' % i for i in range(Hh - 8)] + ['λ', 'abc']
+    assert len(head) == Hh and len(set(head)) == Hh
+    json.dump(head, open(os.path.join(g, 'head.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
+    def mk(rp):
+        json.dump(dict(mh, encode='ghead', rank_pen=rp, max_piece=20, char_cost=2.5),
+                  open(os.path.join(g, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        return OpenASHVoc2(g)
+
+    S_, v05 = 35, mk(0.5)
+    check('ghead 标志 / 不建热区 / stats 带 encode', v05.ghead and v05.hot_k == 0 and v05.stats().get('encode') == 'ghead')
+    e = v05.encode('abc')
+    check('rp0.5：abc → 1 个 token（排在最后的片仍比两片便宜）', e == [S_ + Hh - 1] and v05.decode(e) == 'abc', repr(e))
+    v2 = mk(2.0)
+    e2 = v2.encode('abc')
+    check('rp2.0：排在最后的片太贵，abc → ab + c', e2 == [S_, S_ + 1] and v2.decode(e2) == 'abc', repr(e2))
+    e3 = v2.encode('λ')
+    check('rp2.0：头部单字即使排在最后也走头部（不走数位码兜底）', e3 == [S_ + Hh - 2], repr(e3))
+    e4 = v2.encode('閃𠀀')                       # mini 产物里这两个字只在尾部单字表里（不在头部）→ 数位码兜底
+    check('不在头部的字符走单字兜底（数位码）并可还原', v2.decode(e4) == '閃𠀀' and any(i >= v2.ts_b for i in e4)
+          and all(0 <= i < v2.vocab_size for i in e4), repr(e4))
+    for t in ['', 'ab', 'abab', 'cab', ' ab閃 λ𠀀', '閃𠀀 ab 𠀀閃', 'abcabc' * 30]:
+        ee = v2.encode(t)
+        check('回灌 %r' % t[:20], v2.decode(ee) == t and all(0 <= i < v2.vocab_size for i in ee))
+    pv = pickle.loads(pickle.dumps(v2))
+    check('pickle 往返后仍走全局 DP、不建 Rust 编码器', pv.encode('abc') == e2 and pv._rs is None)
+    hp = os.path.join(C.DATA, 'bpb', 'heads', '_mini_ghead_mini.json')
+    try:
+        os.makedirs(os.path.dirname(hp), exist_ok=True)
+        json.dump({'head': head}, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
+        sys.path.insert(0, os.path.join(C.ROOT, 'scripts'))
+        import s13_exp_tokenizer
+        exp, _ = s13_exp_tokenizer.load('exp:_mini_ghead:ghead:mini:rp2.0')
+        same = all(exp.encode(t) == v2.encode(t) for t in ['abc', '閃𠀀', 'abcabcabc λ', ' ab cab\n閃電'])
+        check('与实验编码器 s13_exp_tokenizer 的 ghead:rp2.0 逐 id 一致', same)
+    except Exception as ex:  # noqa: BLE001
+        check('与实验编码器 s13_exp_tokenizer 的 ghead:rp2.0 逐 id 一致', False, repr(ex))
+    finally:
+        if os.path.exists(hp):
+            os.remove(hp)
+    shutil.rmtree(g)
 
     if real:
         print('\n' + '=' * 72)
