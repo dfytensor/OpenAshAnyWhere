@@ -35,6 +35,9 @@ NICE = {'legacy': '初代 OpenASHVoc（jieba）', 'voc2_legacy23k': 'OpenASHVoc2
         'exp_u16_ml_ghead_poolcyr4000_rp2.0': 'ghead poolcyr4000 · rp2.0',
         'exp_u16_ml_ghead_poolcyr4000_rp3.0': 'ghead poolcyr4000 · rp3.0',
         'exp_u16_ml_ghead_poolcyr12k_rp2.0': 'ghead poolcyr12k · rp2.0（12k 西里尔片）',
+        'exp_u16_ml_ghead_poolcyr12k_rp3.0': 'ghead poolcyr12k · rp3.0',
+        'exp_u16_ml_ghead_poolcyr12k_rp4.0': 'ghead poolcyr12k · rp4.0',
+        'exp_u16_ml_ghead_poolcyr12k_rp6.0': 'ghead poolcyr12k · rp6.0',
         'exp_u16_ml_ghead_mlcyr12k_rp2.0': 'ghead mlcyr12k · rp2.0（同语料 BPE-ml 的词条按 merge 顺序 + 12k 西里尔片，不用训练池）',
         'exp_u16_ml_ghead_phr8kru300': 'ghead phr8kru300（rp0.5）', 'exp_u16_ml_ghead_phr8kru300sm4k': 'ghead phr8kru300sm4k（rp0.5）'}
 
