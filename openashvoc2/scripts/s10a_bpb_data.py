@@ -134,6 +134,8 @@ def eval_groups():
     docs = [json.loads(l)['text'] for l in open(BPB_SET, encoding='utf-8')][::BPBSET_STRIDE]
     groups.append(('bpbset', docs))
     for s in C.eval_sets():
+        if s.startswith('ml_'):
+            continue           # 26 个多语言留出集是给 _xl / 公开基准用的；BPB 对照沿用原来 12 个留出集 + bpbset（与 12-19 的基线数据一致）
         docs, got = [], 0
         for d in C.read_docs(C.eval_path(s)):
             if got >= EVAL_CHARS:
