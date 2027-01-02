@@ -29,8 +29,8 @@ def load(name):
             'cont': next((r for r in recs if r.get('msg') == 'continued'), None)}
 
 
-def fin(r):
-    return bool(r['exists'] and r['done'] and r['last'] and r['last']['step'] == END)
+def fin(r, end=END):
+    return bool(r['exists'] and r['done'] and r['last'] and r['last']['step'] == end)
 
 
 def bpb(name):
@@ -69,8 +69,8 @@ for k, r in (('DS40', ds40), ('DA40', da40)):
         print('%s continued from %s (%s new steps; first new part %s)' % (k, format(r['cont']['origin_step'], ','), format(r['cont']['new_steps'], ','),
                                                                         r['cont']['new_train_parts'][0]))
 print()
-if not (fin(ds20) and fin(da20)):
-    print('PENDING: the first stage is not finished yet (DS20 finished: %s, DA20 finished: %s). No readout.' % (fin(ds20), fin(da20)))
+if not (fin(ds20, ORIGIN) and fin(da20, ORIGIN)):        # first stage ends at ORIGIN (832,731), not at END
+    print('PENDING: the first stage is not finished yet (DS20 finished: %s, DA20 finished: %s). No readout.' % (fin(ds20, ORIGIN), fin(da20, ORIGIN)))
     sys.exit(0)
 ref = delta(ds20['last'], da20['last'])
 print('First stage (10.26B tokens): DS20 vs DA20 = %+.2f%% (three-length mean %+.2f%%), recall %+.3f' % ref)
